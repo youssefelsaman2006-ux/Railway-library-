@@ -1360,12 +1360,58 @@
         tb.addEventListener('click', () => { r.page = parseInt(tb.dataset.jumpPage, 10); renderReader(); body.scrollTop = 0; });
       });
     } else {
-      badge.textContent = r.pageCount ? `${r.pageCount} صفحة` : 'PDF';
+      const cleanUrl = (r.pdfUrl || '').split('#')[0].split('?')[0].toLowerCase();
+      const isImgFile = /\.(jpe?g|png|webp|gif)$/.test(cleanUrl);
+      const isHtmlFile = /\.html?$/.test(cleanUrl);
+      const isPptFile = /\.(pptx?|docx?|xlsx?)$/.test(cleanUrl);
+      const isPdfFile = /\.pdf$/.test(cleanUrl);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 900;
+      const isHttp = /^https?:$/i.test(window.location.protocol);
+
       thumbs.style.display = 'none';
-      const src = r.pdfUrl + (r.blobUrl ? '' : `#page=${r.page}`);
-      body.innerHTML = r.isDrive
-        ? `<iframe class="reader-iframe" src="${esc(r.pdfUrl)}" title="${esc(r.title)}" allow="autoplay" allowfullscreen></iframe>`
-        : `<iframe class="reader-iframe" src="${esc(src)}" title="${esc(r.title)}"></iframe>`;
+      if (isImgFile) {
+        badge.textContent = 'صورة';
+        body.innerHTML = `<div class="reader-img-wrap"><img class="reader-page-img" style="--rz:${r.zoom}" src="${esc(r.pdfUrl)}" alt="${esc(r.title)}" /></div>`;
+      } else if (r.isDrive) {
+        badge.textContent = 'Drive';
+        body.innerHTML = `<iframe class="reader-iframe" src="${esc(r.pdfUrl)}" title="${esc(r.title)}" allow="autoplay" allowfullscreen></iframe>`;
+      } else if (isHtmlFile) {
+        badge.textContent = 'HTML';
+        body.innerHTML = `<iframe class="reader-iframe" src="${esc(r.pdfUrl)}" title="${esc(r.title)}"></iframe>`;
+      } else if ((isPdfFile || isPptFile) && isHttp && !r.blobUrl && (isMobile || isPptFile || r.useGview)) {
+        const absUrl = new URL(r.pdfUrl, window.location.href).href;
+        const gviewUrl = `https://docs.google.com/gview?url=${encodeURIComponent(absUrl)}&embedded=true`;
+        badge.textContent = isPptFile ? 'Slides' : 'PDF';
+        body.innerHTML = `
+          <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;background:#f4f5f7;border-bottom:1px solid rgba(0,0,0,0.08);font-size:0.84rem;">
+            <a href="${esc(r.pdfUrl)}" target="_blank" rel="noopener" style="padding:5px 12px;border-radius:999px;background:#1a1a1c;color:#fff;text-decoration:none;font-weight:700;">افتح الملف مباشرة ↗</a>
+            ${isPdfFile ? `<button type="button" id="r-try-native" style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;cursor:pointer;font-weight:700;">العارض المباشر</button>` : ''}
+            <a href="${esc(r.pdfUrl)}" download style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;color:#1a1a1c;text-decoration:none;font-weight:700;">تحميل ↓</a>
+          </div>
+          <iframe class="reader-iframe" src="${esc(gviewUrl)}" title="${esc(r.title)}" allowfullscreen></iframe>
+        `;
+        $('#r-try-native')?.addEventListener('click', () => {
+          r.forceNative = true;
+          r.useGview = false;
+          const nativeSrc = r.pdfUrl + `#page=${r.page}`;
+          body.innerHTML = `<iframe class="reader-iframe" src="${esc(nativeSrc)}" title="${esc(r.title)}"></iframe>`;
+        });
+      } else {
+        badge.textContent = r.pageCount ? `${r.pageCount} صفحة` : 'PDF';
+        const src = r.pdfUrl + (r.blobUrl ? '' : `#page=${r.page}`);
+        body.innerHTML = `
+          <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;background:#f4f5f7;border-bottom:1px solid rgba(0,0,0,0.08);font-size:0.84rem;">
+            <a href="${esc(r.pdfUrl)}" target="_blank" rel="noopener" style="padding:5px 12px;border-radius:999px;background:#1a1a1c;color:#fff;text-decoration:none;font-weight:700;">افتح في تاب جديد ↗</a>
+            ${isHttp && isPdfFile ? `<button type="button" id="r-try-gview" style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;cursor:pointer;font-weight:700;">عرض بـ Google Viewer</button>` : ''}
+            <a href="${esc(r.pdfUrl)}" download style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;color:#1a1a1c;text-decoration:none;font-weight:700;">تحميل ↓</a>
+          </div>
+          <iframe class="reader-iframe" src="${esc(src)}" title="${esc(r.title)}"></iframe>
+        `;
+        $('#r-try-gview')?.addEventListener('click', () => {
+          r.useGview = true;
+          renderReader();
+        });
+      }
     }
   }
 
