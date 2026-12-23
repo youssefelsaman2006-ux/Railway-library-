@@ -1486,3 +1486,173 @@ img { display: block; max-width: 100%; }
   font-size: 0.78rem !important;
   opacity: 0.75;
 }
+
+
+/* ---------------- Assessment & Evaluation Dashboard ---------------- */
+.eval-panel {
+  max-width: 1120px;
+  margin: 44px auto 0;
+  padding: 24px clamp(16px, 3vw, 28px);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 20px;
+}
+.eval-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+}
+.eval-head h3 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #f4f2ec;
+  margin: 0 0 4px;
+}
+.eval-head span {
+  font-size: 0.84rem;
+  color: rgba(244, 242, 236, 0.68);
+}
+.eval-summary-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.eval-summary-pills span {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  color: #f4f2ec;
+}
+.eval-summary-pills b {
+  color: #e2a33a;
+}
+.eval-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+.eval-card {
+  background: rgba(20, 22, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 3px solid var(--ec, #e2a33a);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.eval-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.eval-card-names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.eval-card-names strong {
+  font-size: 0.96rem;
+  color: #f4f2ec;
+  direction: ltr;
+  text-align: right;
+  line-height: 1.2;
+}
+.eval-card-names small {
+  font-size: 0.78rem;
+  color: rgba(244, 242, 236, 0.66);
+}
+.eval-badge {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.eval-badge-high { background: rgba(19, 138, 94, 0.28); color: #5ce1b0; }
+.eval-badge-mid { background: rgba(226, 163, 58, 0.24); color: #f4c66a; }
+.eval-badge-low { background: rgba(214, 53, 40, 0.25); color: #ff8b80; }
+.eval-badge-none { background: rgba(255, 255, 255, 0.08); color: rgba(244, 242, 236, 0.68); }
+.eval-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.eval-metric {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.eval-metric span {
+  display: block;
+  font-size: 0.7rem;
+  color: rgba(244, 242, 236, 0.60);
+  margin-bottom: 2px;
+}
+.eval-metric b {
+  font-size: 0.98rem;
+  color: #f4f2ec;
+}
+.eval-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.eval-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ec, #e2a33a);
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+.eval-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+.eval-btn {
+  flex: 1;
+  border: none;
+  background: var(--ec, #e2a33a);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.eval-btn.ghost {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f2ec;
+}
+
+/* ---------------- Interactive Quiz Buttons on Sheet/QB Rows ---------------- */
+.btn-row.quiz-btn {
+  background: var(--accent-soft, rgba(19, 138, 94, 0.12));
+  color: var(--accent-dark, #0b5c3e);
+  border: 1.5px solid var(--accent, #138a5e);
+  font-weight: 800;
+}
+.btn-row.quiz-btn:hover {
+  background: var(--accent, #138a5e);
+  color: #fff;
+}
+.hl-quiz-btn {
+  margin-top: 8px;
+  width: 100%;
+  justify-content: center;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
