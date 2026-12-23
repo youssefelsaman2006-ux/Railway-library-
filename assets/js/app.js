@@ -347,6 +347,136 @@
     }
   }
 
+  const EXAM_SCORES_KEY = 'rsl_exam_scores_v1';
+  function loadExamScores() {
+    try { return JSON.parse(localStorage.getItem(EXAM_SCORES_KEY) || '{}') || {}; }
+    catch { return {}; }
+  }
+  const QUIZ_SCORES_KEY = 'rsl_quiz_scores_v1';
+
+  function loadQuizScores() {
+    try { return JSON.parse(localStorage.getItem(QUIZ_SCORES_KEY) || '{}'); } catch { return {}; }
+  }
+
+  function saveQuizScore(subjectId, sheetKey, correct, total) {
+    if (!total || sheetKey === 'all') return;
+    const all = loadQuizScores();
+    const k = `${subjectId}::${sheetKey}`;
+    const pct = Math.round((correct / total) * 100);
+    const prev = all[k];
+    all[k] = {
+      correct, total, pct,
+      best: prev ? Math.max(prev.best || 0, pct) : pct,
+      attempts: prev ? (prev.attempts || 0) + 1 : 1,
+      ts: Date.now()
+    };
+    try { localStorage.setItem(QUIZ_SCORES_KEY, JSON.stringify(all)); } catch {}
+  }
+
+  function filterQuestions(allQs, filterKey) {
+    if (!filterKey || filterKey === 'all') return allQs;
+    if (filterKey.startsWith('__prefix:')) {
+      const pref = filterKey.slice('__prefix:'.length);
+      return allQs.filter(q => (q.sheet || '').startsWith(pref));
+    }
+    return allQs.filter(q => q.sheet === filterKey);
+  }
+
+  function filterDisplayLabel(filterKey) {
+    if (!filterKey || filterKey === 'all') return 'كل المنهج';
+    if (filterKey.startsWith('__prefix:')) return filterKey.slice('__prefix:'.length) + ' (الكل)';
+    return filterKey;
+  }
+
+  function saveExamScore(subjectId, correct, total) {
+    if (!subjectId || !total) return;
+    const pct = Math.round((correct / total) * 100);
+    const all = loadExamScores();
+    const prev = all[subjectId] || { bestPct: 0, attempts: 0 };
+    all[subjectId] = {
+      lastPct: pct,
+      bestPct: Math.max(prev.bestPct || 0, pct),
+      lastCorrect: correct,
+      lastTotal: total,
+      attempts: (prev.attempts || 0) + 1,
+      updatedAt: new Date().toISOString()
+    };
+    try { localStorage.setItem(EXAM_SCORES_KEY, JSON.stringify(all)); } catch {}
+    renderEvalPanel();
+  }
+  function renderEvalPanel() {
+    const panel = $('#eval-panel');
+    if (!panel) return;
+    const scores = loadExamScores();
+    const totalSubj = DATA.subjects.length;
+    const testedSubj = DATA.subjects.filter(s => scores[s.id]).length;
+    const avgBest = testedSubj
+      ? Math.round(DATA.subjects.reduce((acc, s) => acc + (scores[s.id]?.bestPct || 0), 0) / testedSubj)
+      : 0;
+
+    const cards = DATA.subjects.map(s => {
+      const prog = calcProgress(s);
+      const sc = scores[s.id];
+      const qLen = (s.questions || []).length;
+      let statusCls = 'none', statusText = 'لسه ما امتحنتش';
+      if (sc) {
+        if (sc.bestPct >= 85) { statusCls = 'high'; statusText = 'جاهز 💪'; }
+        else if (sc.bestPct >= 65) { statusCls = 'mid'; statusText = 'كويس — راجع الغلط'; }
+        else { statusCls = 'low'; statusText = 'محتاج مراجعة ⚡'; }
+      }
+      return `
+        <div class="eval-card" style="--ec:${s.color}">
+          <div class="eval-card-top">
+            <div class="eval-card-names">
+              <strong>${esc(s.enTitle)}</strong>
+              <small>${esc(s.title)}</small>
+            </div>
+            <span class="eval-badge eval-badge-${statusCls}">${statusText}</span>
+          </div>
+          <div class="eval-metrics">
+            <div class="eval-metric">
+              <span>أعلى درجة</span>
+              <b class="tabular">${sc ? sc.bestPct + '%' : '—'}</b>
+            </div>
+            <div class="eval-metric">
+              <span>المحاولات</span>
+              <b class="tabular">${sc ? sc.attempts : 0}</b>
+            </div>
+            <div class="eval-metric">
+              <span>المذاكرة</span>
+              <b class="tabular">${prog.pct}%</b>
+            </div>
+          </div>
+          <div class="eval-bar"><span style="width:${sc ? sc.bestPct : 0}%"></span></div>
+          <div class="eval-actions">
+            ${qLen ? `<button type="button" class="eval-btn" data-eval-exam="${esc(s.id)}">ابدأ الامتحان (${qLen} سؤال) ←</button>` : ''}
+            <button type="button" class="eval-btn ghost" data-eval-open="${esc(s.id)}">افتح المادة</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="eval-head">
+        <div>
+          <h3>تقييم مستواك في المواد الستة</h3>
+          <span>كل امتحان تحلّه درجتك بتتحفظ تلقائيًا على جهازك وتقدر تعيد الأسئلة الغلط بس</span>
+        </div>
+        <div class="eval-summary-pills tabular">
+          <span>اختبرت: <b>${testedSubj} / ${totalSubj}</b></span>
+          <span>متوسط أعلى درجاتك: <b>${testedSubj ? avgBest + '%' : '—'}</b></span>
+        </div>
+      </div>
+      <div class="eval-grid">${cards}</div>
+    `;
+
+    $$('[data-eval-open]', panel).forEach(b => b.addEventListener('click', () => openSubject(b.dataset.evalOpen)));
+    $$('[data-eval-exam]', panel).forEach(b => b.addEventListener('click', () => {
+      const s = DATA.subjects.find(x => x.id === b.dataset.evalExam);
+      if (s) openExamModal(s);
+    }));
+  }
+
   /* ---------------- Countdown Timer (Auto-Advancing Exam Schedule) ---------------- */
   function renderExamSchedule() {
     const panel = $('#exam-schedule-panel');
@@ -775,7 +905,7 @@
           </div>
         </div>
         <span class="hl-arrow">افتح ←</span>
-      </button>
+      </button>${doc.quizSheet ? `<button type="button" class="btn-row quiz-btn hl-quiz-btn" data-open-quiz-sheet="${esc(doc.quizSheet)}">اختبار تفاعلي ←</button>` : ''}
     `;
   }
 
@@ -802,7 +932,11 @@
         <a class="btn-row outline icon-only" href="${esc(item.externalUrl)}" target="_blank" rel="noopener" title="فتح في نافذة جديدة">↗</a>
       `;
     } else {
+      const qScores = item.quizSheet ? loadQuizScores() : {};
+      const qsInfo = item.quizSheet ? qScores[`${subj.id}::${item.quizSheet}`] : null;
+      const qBadge = qsInfo ? ` (${qsInfo.pct}%)` : '';
       actions = `
+        ${item.quizSheet ? `<button type="button" class="btn-row quiz-btn" data-open-quiz-sheet="${esc(item.quizSheet)}">اختبار تفاعلي${qBadge} ←</button>` : ''}
         <button type="button" class="btn-row primary" data-open-item="${esc(item.id)}">افتح PDF</button>
         ${item.solvedPage ? `<button type="button" class="btn-row outline" data-open-solved-page="${item.solvedPage}">عرض الحل (ص ${item.solvedPage})</button>` : ''}
         <a class="btn-row outline icon-only" href="${esc(item.pdfUrl)}" download title="تحميل الملف">↓</a>
@@ -1068,12 +1202,20 @@
       btn.addEventListener('click', () => {
         const nowDone = toggleDone(subj.id, btn.dataset.toggleDone);
         renderSubjectView(subj);
+        renderEvalPanel();
         showToast(nowDone ? 'علمنا عليها ✓ كمذاكرة' : 'تم إلغاء التحديد');
       });
     });
 
     $$('[data-start-exam]').forEach(btn => {
       btn.addEventListener('click', () => openExamModal(subj));
+    });
+
+    $$('[data-open-quiz-sheet]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openExamModal(subj, btn.dataset.openQuizSheet);
+      });
     });
 
     $$('[data-open-bank]').forEach(btn => {
@@ -1237,14 +1379,17 @@
     return a;
   }
 
-  function openExamModal(subj) {
+  function openExamModal(subj, defaultFilter = 'all') {
     const qs = subj.questions || [];
     if (!qs.length) return;
+    const targetSubset = filterQuestions(qs, defaultFilter);
+    const activeFilter = (defaultFilter && targetSubset.length) ? defaultFilter : 'all';
+    const activeLen = filterQuestions(qs, activeFilter).length;
     state.exam = {
       subject: subj,
       phase: 'setup',
-      filter: 'all',
-      count: Math.min(15, qs.length),
+      filter: activeFilter,
+      count: activeFilter !== 'all' ? activeLen : Math.min(15, activeLen),
       instant: true,
       pool: [],
       index: 0,
@@ -1255,7 +1400,9 @@
     modal.style.setProperty('--accent', subj.color);
     modal.style.setProperty('--accent-dark', subj.colorDark);
     modal.style.setProperty('--accent-soft', subj.colorSoft);
-    $('#exam-modal-title').textContent = `امتحان ${subj.enTitle}`;
+    $('#exam-modal-title').textContent = activeFilter !== 'all'
+      ? `${subj.enTitle} — ${filterDisplayLabel(activeFilter)}`
+      : `امتحان ${subj.enTitle}`;
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
     renderExam();
@@ -1270,19 +1417,28 @@
     const ex = state.exam;
     const body = $('#exam-modal-body');
     const allQs = ex.subject.questions || [];
-    const sheets = ['all', ...Array.from(new Set(allQs.map(q => q.sheet)))];
+    const uniqueSheets = Array.from(new Set(allQs.map(q => q.sheet)));
+    const hasExamBankPrefix = uniqueSheets.some(s => (s || '').startsWith('Exam Bank'));
+    const sheets = ['all', ...(hasExamBankPrefix ? ['__prefix:Exam Bank'] : []), ...uniqueSheets];
+    const qScores = loadQuizScores();
 
     if (ex.phase === 'setup') {
-      const filteredLen = ex.filter === 'all' ? allQs.length : allQs.filter(q => q.sheet === ex.filter).length;
-      const counts = [10, 15, 25, allQs.length].filter((v, i, a) => v <= filteredLen && a.indexOf(v) === i);
+      const filteredQs = filterQuestions(allQs, ex.filter);
+      const filteredLen = filteredQs.length;
+      const counts = [10, 15, 25, 50, filteredLen].filter((v, i, a) => v <= filteredLen && a.indexOf(v) === i);
       if (!counts.includes(filteredLen)) counts.push(filteredLen);
       const effectiveCount = Math.min(ex.count, filteredLen);
 
       body.innerHTML = `
         <div class="setup-group">
-          <span class="setup-label">اختار المحور أو الشيت:</span>
+          <span class="setup-label">اختار بنك الأسئلة أو الشيت:</span>
           <div class="chip-row">
-            ${sheets.map(sh => `<button type="button" class="chip-opt ${ex.filter === sh ? 'active' : ''}" data-ex-filter="${esc(sh)}">${sh === 'all' ? `كل المنهج (${allQs.length})` : esc(sh)}</button>`).join('')}
+            ${sheets.map(sh => {
+              const cnt = filterQuestions(allQs, sh).length;
+              const sc = sh !== 'all' ? qScores[`${ex.subject.id}::${sh}`] : null;
+              const lbl = sh === 'all' ? `كل المنهج (${cnt})` : `${filterDisplayLabel(sh)} (${cnt})${sc ? ` • ${sc.best}%` : ''}`;
+              return `<button type="button" class="chip-opt ${ex.filter === sh ? 'active' : ''}" data-ex-filter="${esc(sh)}">${esc(lbl)}</button>`;
+            }).join('')}
           </div>
         </div>
         <div class="setup-group">
@@ -1305,14 +1461,14 @@
 
       $$('[data-ex-filter]', body).forEach(b => b.addEventListener('click', () => {
         ex.filter = b.dataset.exFilter;
-        const fl = ex.filter === 'all' ? allQs.length : allQs.filter(q => q.sheet === ex.filter).length;
-        if (ex.count > fl) ex.count = fl;
+        const fl = filterQuestions(allQs, ex.filter).length;
+        ex.count = ex.filter !== 'all' ? fl : Math.min(ex.count, fl);
         renderExam();
       }));
       $$('[data-ex-count]', body).forEach(b => b.addEventListener('click', () => { ex.count = parseInt(b.dataset.exCount, 10); renderExam(); }));
       $$('[data-ex-mode]', body).forEach(b => b.addEventListener('click', () => { ex.instant = b.dataset.exMode === 'instant'; renderExam(); }));
       $('#ex-begin')?.addEventListener('click', () => {
-        const subset = ex.filter === 'all' ? allQs : allQs.filter(q => q.sheet === ex.filter);
+        const subset = filterQuestions(allQs, ex.filter);
         ex.pool = shuffle(subset).slice(0, Math.min(ex.count, subset.length));
         ex.index = 0;
         ex.answers = {};
@@ -1372,7 +1528,7 @@
       $('#ex-restart')?.addEventListener('click', () => { ex.phase = 'setup'; renderExam(); });
       $('#ex-next')?.addEventListener('click', () => {
         if (ex.index < ex.pool.length - 1) { ex.index++; renderExam(); }
-        else { ex.phase = 'results'; renderExam(); }
+        else { ex._savedScore = false; ex.phase = 'results'; renderExam(); }
       });
       return;
     }
@@ -1385,6 +1541,11 @@
       else missed.push({ q, chosen: ex.answers[idx], idx });
     });
     const pct = Math.round((correct / ex.pool.length) * 100);
+    if (!ex._savedScore) {
+      ex._savedScore = true;
+      saveExamScore(ex.subject.id, correct, ex.pool.length);
+    saveQuizScore(ex.subject.id, ex.filter, correct, ex.pool.length);
+    }
     const circ = 2 * Math.PI * 56;
     const offset = circ - (pct / 100) * circ;
     const msg = pct >= 85 ? 'ممتاز يا هندسة! جاهز للفاينل 💪' : pct >= 65 ? 'شغل حلو — راجع الأسئلة الغلط بس' : 'لسه قدامك فرصة — راجع الملخص وعيد المحاولة';
@@ -1499,6 +1660,7 @@
   async function init() {
     buildPapersField();
     startCountdown();
+    renderEvalPanel();
     state.localFiles = await idbGetAll();
     renderShelf();
     bindShelfControls();
