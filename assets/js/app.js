@@ -1,0 +1,1560 @@
+/* =====================================================================
+   مكتبة السكك الحديدية — Railway Engineering 3D Study Library
+   100% Offline-ready Vanilla JS + localStorage + IndexedDB
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const DATA = window.STUDY_DATA || { meta: {}, subjects: [] };
+  const STORE_KEY = 'railway_lib_progress_v1';
+  const IDB_NAME = 'railway_library_db_v1';
+  const IDB_STORE = 'user_pdfs';
+
+  const state = {
+    currentSubjectId: null,
+    activePreviewIdx: 0,
+    progress: loadProgress(),
+    localFiles: [],
+    reader: {
+      title: '',
+      pdfUrl: '',
+      downloadName: '',
+      previewPrefix: null,
+      pageCount: 0,
+      page: 1,
+      mode: 'img',
+      zoom: 100,
+      blobUrl: null
+    },
+    exam: {
+      subject: null,
+      phase: 'setup',
+      filter: 'all',
+      count: 15,
+      instant: true,
+      pool: [],
+      index: 0,
+      answers: {},
+      score: 0
+    },
+    bank: {
+      subject: null,
+      filter: 'all',
+      query: '',
+      revealAll: false
+    },
+    uploadTargetSubject: null,
+    countdownTimer: null
+  };
+
+  /* ---------------- Utilities ---------------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(msg, ms) {
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), ms || 2400);
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.progress)); } catch (_) {}
+  }
+
+  function isDone(subjectId, itemId) {
+    return Boolean(state.progress[subjectId] && state.progress[subjectId][itemId]);
+  }
+
+  function toggleDone(subjectId, itemId) {
+    if (!state.progress[subjectId]) state.progress[subjectId] = {};
+    state.progress[subjectId][itemId] = !state.progress[subjectId][itemId];
+    saveProgress();
+    return state.progress[subjectId][itemId];
+  }
+
+  function getSubject(id) {
+    return DATA.subjects.find(s => s.id === id) || null;
+  }
+
+  function fmtBytes(bytes) {
+    if (!bytes) return 'PDF';
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+
+  function getSubjectLocalFiles(subjectId) {
+    return state.localFiles.filter(f => f.subjectId === subjectId);
+  }
+
+  function calcProgress(subject) {
+    const builtIn = [
+      ...(subject.headlineDocs || []).map(d => d.id),
+      ...(subject.lectures || []).map(l => l.id),
+      ...(subject.assignments || []).map(a => a.id)
+    ];
+    const custom = getSubjectLocalFiles(subject.id).map(f => f.id);
+    const allIds = builtIn.concat(custom);
+    const total = allIds.length;
+    if (!total) return { done: 0, total: 0, pct: 0 };
+    const done = allIds.filter(id => isDone(subject.id, id)).length;
+    return { done, total, pct: Math.round((done / total) * 100) };
+  }
+
+  /* ---------------- IndexedDB Local PDF Storage ---------------- */
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGetAll() {
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function idbPut(record) {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(record);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function idbDelete(id) {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function handleAddLocalFiles(subjectId, fileList) {
+    const files = Array.from(fileList || []).filter(f =>
+      f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+    );
+    if (!files.length) {
+      showToast('من فضلك اختار ملفات PDF فقط');
+      return;
+    }
+    let added = 0;
+    for (const file of files) {
+      const rec = {
+        id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        subjectId,
+        name: file.name,
+        size: file.size,
+        addedAt: Date.now(),
+        blob: file
+      };
+      try {
+        await idbPut(rec);
+        state.localFiles.push(rec);
+        added++;
+      } catch (err) {
+        showToast('تعذّر حفظ الملف على المتصفح (تحقق من المساحة)');
+      }
+    }
+    if (added > 0) {
+      showToast(`تمت إضافة ${added} ملف PDF وحفظه أوفلاين ✓`);
+      renderShelf();
+      if (state.currentSubjectId === subjectId) {
+        renderSubjectView(getSubject(subjectId));
+      }
+    }
+  }
+
+  async function handleDeleteLocalFile(fileId) {
+    const rec = state.localFiles.find(f => f.id === fileId);
+    if (!rec) return;
+    if (!confirm(`حذف الملف "${rec.name}" من المكتبة المحلية؟`)) return;
+    try {
+      await idbDelete(fileId);
+      state.localFiles = state.localFiles.filter(f => f.id !== fileId);
+      if (state.progress[rec.subjectId]) {
+        delete state.progress[rec.subjectId][fileId];
+        saveProgress();
+      }
+      showToast('تم حذف الملف');
+      renderShelf();
+      if (state.currentSubjectId === rec.subjectId) {
+        renderSubjectView(getSubject(rec.subjectId));
+      }
+    } catch (_) {
+      showToast('حدث خطأ أثناء الحذف');
+    }
+  }
+
+  /* ---------------- Subject Vector Illustrations ---------------- */
+  function getSubjectSVG(type) {
+    const icons = {
+      mechanics: `
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="60" cy="60" r="46" stroke-dasharray="5 6" opacity="0.4"/>
+          <line x1="20" y1="86" x2="100" y2="86" stroke-width="4.5"/>
+          <polygon points="60,64 49,86 71,86" fill="currentColor" fill-opacity="0.22"/>
+          <line x1="22" y1="54" x2="98" y2="66" stroke-width="4.5"/>
+          <line x1="30" y1="26" x2="30" y2="52" stroke-width="3.6"/>
+          <polyline points="23,44 30,53 37,44"/>
+          <circle cx="92" cy="54" r="9" fill="currentColor" fill-opacity="0.18"/>
+          <path d="M56 32 A22 22 0 0 1 78 44" stroke-dasharray="3 3"/>
+          <polyline points="71,44 79,45 77,37"/>
+          <text x="60" y="106" text-anchor="middle" fill="currentColor" stroke="none" font-size="13" font-weight="800" font-family="sans-serif">ΣM = 0</text>
+        </svg>`,
+      modernization: `
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="24" x2="108" y2="24" stroke-width="2.5" opacity="0.75"/>
+          <path d="M36 24 L46 42 L58 24 M46 42 L46 50" stroke-width="2.6"/>
+          <path d="M18 82 L28 54 Q33 48 48 48 L92 48 Q103 48 106 60 L108 82 Z" fill="currentColor" fill-opacity="0.16" stroke-width="3.4"/>
+          <rect x="34" y="57" width="16" height="12" rx="2.5" fill="currentColor" fill-opacity="0.32"/>
+          <rect x="56" y="57" width="16" height="12" rx="2.5" fill="currentColor" fill-opacity="0.32"/>
+          <rect x="78" y="57" width="16" height="12" rx="2.5" fill="currentColor" fill-opacity="0.32"/>
+          <circle cx="38" cy="86" r="6" fill="currentColor" fill-opacity="0.3"/>
+          <circle cx="88" cy="86" r="6" fill="currentColor" fill-opacity="0.3"/>
+          <line x1="10" y1="95" x2="110" y2="95" stroke-width="3.6"/>
+          <path d="M14 40 L26 40 M18 33 L28 33" stroke-width="2.4" opacity="0.7"/>
+        </svg>`,
+      welded: `
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 96 L48 22 M104 96 L72 22" stroke-width="4.2"/>
+          <line x1="22" y1="84" x2="98" y2="84" stroke-width="3.2" opacity="0.75"/>
+          <line x1="29" y1="68" x2="91" y2="68" stroke-width="3.2" opacity="0.75"/>
+          <line x1="36" y1="52" x2="84" y2="52" stroke-width="3.2" opacity="0.75"/>
+          <line x1="43" y1="36" x2="77" y2="36" stroke-width="3.2" opacity="0.75"/>
+          <circle cx="60" cy="68" r="14" stroke-dasharray="4 3" fill="currentColor" fill-opacity="0.16"/>
+          <path d="M60 56 L63 64 L71 64 L65 69 L67 76 L60 72 L53 76 L55 69 L49 64 L57 64 Z" fill="currentColor" fill-opacity="0.82" stroke="none"/>
+        </svg>`,
+      testing: `
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="16" y="24" width="88" height="58" rx="8" fill="currentColor" fill-opacity="0.14"/>
+          <polyline points="24,56 38,56 45,38 53,72 62,32 70,64 78,56 96,56" stroke-width="3.6"/>
+          <line x1="24" y1="96" x2="96" y2="96" stroke-width="4"/>
+          <path d="M40 82 L40 96 M80 82 L80 96" stroke-width="3"/>
+          <circle cx="92" cy="36" r="4" fill="currentColor"/>
+        </svg>`,
+      assembly: `
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="16" y1="96" x2="54" y2="20" stroke-width="4"/>
+          <line x1="46" y1="96" x2="72" y2="20" stroke-width="4"/>
+          <path d="M46 96 Q68 62 104 38" stroke-width="3.8"/>
+          <path d="M22 96 Q54 68 96 52" stroke-width="3.2" stroke-dasharray="6 4"/>
+          <circle cx="62" cy="68" r="10" fill="currentColor" fill-opacity="0.22"/>
+          <rect x="28" y="84" width="38" height="8" rx="2" opacity="0.65"/>
+        </svg>`,
+      english: `
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 30 Q40 22 60 32 Q80 22 100 30 L100 88 Q80 80 60 90 Q40 80 20 88 Z" fill="currentColor" fill-opacity="0.16"/>
+          <line x1="60" y1="32" x2="60" y2="90" stroke-width="2.8"/>
+          <line x1="30" y1="46" x2="50" y2="44" stroke-width="2.6"/>
+          <line x1="30" y1="58" x2="50" y2="56" stroke-width="2.6"/>
+          <line x1="30" y1="70" x2="46" y2="68" stroke-width="2.6"/>
+          <text x="80" y="64" text-anchor="middle" fill="currentColor" stroke="none" font-size="22" font-weight="900" font-family="sans-serif">Aa</text>
+        </svg>`
+    };
+    return icons[type] || icons.mechanics;
+  }
+
+  /* ---------------- Hero Floating Papers ---------------- */
+  function buildPapersField() {
+    const field = $('#papers-field');
+    if (!field) return;
+    const sheets = [
+      { top: '6%',  left: '4%',  w: 156, h: 204, rot: -16, op: 0.48, blur: 0.4, acc: 'rgba(214,53,40,0.55)', label: 'ΣH = 0, ΣV = 0', depth: 1.2 },
+      { top: '12%', left: '20%', w: 122, h: 162, rot: 11,  op: 0.28, blur: 1.8, acc: 'rgba(15,139,117,0.55)', label: 'v = √(T/μ)', depth: 0.7 },
+      { top: '8%',  left: '72%', w: 138, h: 182, rot: -9,  op: 0.34, blur: 1.2, acc: 'rgba(30,111,217,0.52)', label: 'P = A·E·α·ΔT', depth: 0.9 },
+      { top: '5%',  left: '86%', w: 164, h: 214, rot: 18,  op: 0.50, blur: 0.2, acc: 'rgba(217,144,24,0.56)', label: '1 kgf = 9.81 N', depth: 1.3 },
+      { top: '42%', left: '2%',  w: 168, h: 216, rot: 12,  op: 0.42, blur: 0.5, acc: 'rgba(123,63,184,0.52)', label: 'M = F × d⊥', depth: 1.0 },
+      { top: '48%', left: '84%', w: 152, h: 200, rot: -14, op: 0.44, blur: 0.5, acc: 'rgba(15,139,117,0.58)', label: 'h = 11.8 V²/R', depth: 1.1 },
+      { top: '74%', left: '12%', w: 144, h: 190, rot: -11, op: 0.36, blur: 1.0, acc: 'rgba(214,53,40,0.50)', label: 'ȳ = 4r / 3π', depth: 0.8 },
+      { top: '76%', left: '70%', w: 148, h: 194, rot: 9,   op: 0.36, blur: 0.9, acc: 'rgba(30,111,217,0.52)', label: 'Fa = 277.8 Me α', depth: 0.85 },
+      { top: '68%', left: '30%', w: 112, h: 150, rot: 22,  op: 0.18, blur: 2.2, acc: 'rgba(217,144,24,0.48)', label: 'Lami Theorem', depth: 0.5 },
+      { top: '22%', left: '62%', w: 108, h: 144, rot: -22, op: 0.16, blur: 2.4, acc: 'rgba(123,63,184,0.46)', label: '4M4T • EMU', depth: 0.5 }
+    ];
+    field.innerHTML = sheets.map(s => `
+      <div class="paper-sheet" data-depth="${s.depth}" data-rot="${s.rot}"
+           style="top:${s.top};left:${s.left};--pw:${s.w}px;--ph:${s.h}px;--rot:${s.rot}deg;--op:${s.op};--blur:${s.blur}px;--p-acc:${s.acc}">
+        <div class="pl title"></div>
+        <div class="pl accent"></div>
+        <div class="pl med"></div>
+        <div class="pl"></div>
+        <div class="pl short"></div>
+        <div class="pdiag">${esc(s.label)}</div>
+        <div class="pl" style="margin-top:10px"></div>
+        <div class="pl med"></div>
+      </div>
+    `).join('');
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      let raf = null;
+      window.addEventListener('pointermove', (e) => {
+        if ($('#view-home').classList.contains('is-hidden')) return;
+        const nx = (e.clientX / window.innerWidth) - 0.5;
+        const ny = (e.clientY / window.innerHeight) - 0.5;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          $$('.paper-sheet', field).forEach(el => {
+            const d = parseFloat(el.dataset.depth || '1');
+            const rot = parseFloat(el.dataset.rot || '0');
+            el.style.transform = `translate3d(${(-nx * 26 * d).toFixed(1)}px, ${(-ny * 18 * d).toFixed(1)}px, 0) rotate(${(rot + nx * 2.5).toFixed(2)}deg)`;
+          });
+          raf = null;
+        });
+      }, { passive: true });
+    }
+  }
+
+  /* ---------------- Countdown Timer (Auto-Advancing Exam Schedule) ---------------- */
+  function renderExamSchedule() {
+    const panel = $('#exam-schedule-panel');
+    const sched = DATA.meta.examSchedule || [];
+    if (!panel || !sched.length) return;
+    const now = Date.now();
+    let nextAssigned = false;
+
+    const rows = sched.map(ex => {
+      const startMs = new Date(ex.start).getTime();
+      const endMs = new Date(ex.end || ex.start).getTime();
+      let stateCls = 'upcoming';
+      let stateLabel = 'قادم';
+      if (now >= endMs) {
+        stateCls = 'done';
+        stateLabel = 'خلص ✓';
+      } else if (now >= startMs && now < endMs) {
+        stateCls = 'live';
+        stateLabel = 'شغّال الآن';
+        nextAssigned = true;
+      } else if (!nextAssigned) {
+        stateCls = 'next';
+        stateLabel = 'القادم';
+        nextAssigned = true;
+      }
+      return `
+        <tr class="es-row es-${stateCls}" data-open-subj="${esc(ex.subjectId)}" tabindex="0" role="button">
+          <td class="es-status"><span class="es-badge es-badge-${stateCls}">${stateLabel}</span></td>
+          <td class="es-subj"><strong class="es-en-main">${esc(ex.title)}</strong><small class="es-ar-sub">${esc(ex.ar)}</small></td>
+          <td class="es-date tabular">${esc(ex.day)} ${esc(ex.dateLabel)}</td>
+          <td class="es-time tabular">${esc(ex.timeLabel)}</td>
+          <td class="es-hall">${esc(ex.hall)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="es-head">
+        <h3>جدول امتحانات الفاينل — برنامج السكك الحديدية</h3>
+        <span>العداد فوق بيتحوّل تلقائيًا للامتحان اللي بعده أول ما كل امتحان يخلص</span>
+      </div>
+      <div class="es-table-wrap">
+        <table class="es-table">
+          <thead>
+            <tr>
+              <th>الحالة</th>
+              <th>المادة</th>
+              <th>اليوم والتاريخ</th>
+              <th>الموعد</th>
+              <th>القاعات</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+
+    panel.querySelectorAll('[data-open-subj]').forEach(tr => {
+      const go = () => openSubject(tr.dataset.openSubj);
+      tr.addEventListener('click', go);
+      tr.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+      });
+    });
+  }
+
+  function startCountdown() {
+    const labelEl = $('#cd-label');
+    const unitsEl = $('#cd-units');
+    if (!unitsEl) return;
+
+    const sched = (DATA.meta.examSchedule || []).slice().sort(
+      (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime()
+    );
+    let lastActiveKey = null;
+
+    function tick() {
+      const now = Date.now();
+      let active = null;
+      let mode = 'upcoming';
+
+      if (sched.length) {
+        for (const ex of sched) {
+          const sMs = new Date(ex.start).getTime();
+          const eMs = new Date(ex.end || ex.start).getTime();
+          if (now >= sMs && now < eMs) {
+            active = ex;
+            mode = 'live';
+            break;
+          }
+          if (now < sMs) {
+            active = ex;
+            mode = 'upcoming';
+            break;
+          }
+        }
+        if (!active) mode = 'finished';
+      } else {
+        active = {
+          title: DATA.meta.examLabel || 'الفاينل',
+          day: '', dateLabel: '', timeLabel: '',
+          start: DATA.meta.examTarget || '2026-12-28T13:00:00+02:00',
+          end: DATA.meta.examTarget || '2026-12-28T15:00:00+02:00'
+        };
+      }
+
+      const activeKey = active ? `${active.subjectId || active.title}:${mode}` : 'finished';
+      if (activeKey !== lastActiveKey) {
+        lastActiveKey = activeKey;
+        renderExamSchedule();
+      }
+
+      if (mode === 'finished') {
+        if (labelEl) labelEl.textContent = 'انتهت كل امتحانات الفاينل';
+        unitsEl.innerHTML = `<span class="cd-box">مبروك الإجازة يا هندسة! 🎉</span>`;
+        if (state.countdownTimer) clearInterval(state.countdownTimer);
+        return;
+      }
+
+      if (mode === 'live') {
+        const diff = new Date(active.end).getTime() - now;
+        const h = Math.floor(diff / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        const pad = n => String(n).padStart(2, '0');
+        if (labelEl) labelEl.textContent = `شغّال الآن: ${active.title || active.ar} (${active.timeLabel})`;
+        unitsEl.innerHTML = `
+          <span class="cd-box">باقي</span>
+          <span class="cd-box">${pad(h)}<small>س</small></span>
+          <span class="cd-box">${pad(m)}<small>د</small></span>
+          <span class="cd-box">${pad(s)}<small>ث</small></span>
+        `;
+        return;
+      }
+
+      const diff = new Date(active.start).getTime() - now;
+      if (labelEl) {
+        const meta = active.dateLabel ? ` • ${active.day} ${active.dateLabel} (${active.timeLabel})` : '';
+        labelEl.textContent = `${active.title || active.ar}${meta}`;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = n => String(n).padStart(2, '0');
+      unitsEl.innerHTML = `
+        <span class="cd-box">${d}<small>يوم</small></span>
+        <span class="cd-box">${pad(h)}<small>س</small></span>
+        <span class="cd-box">${pad(m)}<small>د</small></span>
+        <span class="cd-box">${pad(s)}<small>ث</small></span>
+      `;
+    }
+
+    renderExamSchedule();
+    tick();
+    if (state.countdownTimer) clearInterval(state.countdownTimer);
+    state.countdownTimer = setInterval(tick, 1000);
+  }
+
+  /* ---------------- 3D Bookshelf ---------------- */
+  function buildBookMarkup(subj) {
+    const prog = calcProgress(subj);
+    const localCount = getSubjectLocalFiles(subj.id).length;
+    const isReady = subj.status === 'ready' || subj.status === 'drive' || localCount > 0;
+    const badgeText = localCount > 0 && subj.status === 'soon'
+      ? `${localCount} ملف مضاف ✓`
+      : subj.badge;
+    const progMini = prog.total > 0 ? `${prog.done}/${prog.total}` : (subj.questions.length ? `${subj.questions.length} سؤال` : '');
+
+    return `
+      <button type="button" class="book-3d" data-open-subject="${esc(subj.id)}"
+              style="--b-color:${subj.color};--b-dark:${subj.colorDark}"
+              aria-label="افتح مادة ${esc(subj.title)}">
+        <div class="book-back"></div>
+        <div class="book-pages-top"></div>
+        <div class="book-pages-side"></div>
+        <div class="book-spine"><span>${esc(subj.enTitle)}</span></div>
+        <div class="book-front">
+          <div class="book-cover-head">
+            <div class="book-cover-title en-primary">${esc(subj.enTitle)}</div>
+            <div class="book-cover-en ar-sub">${esc(subj.title)}</div>
+          </div>
+          <div class="book-cover-art">${getSubjectSVG(subj.iconType)}</div>
+          <div class="book-cover-foot">
+            <span class="book-badge ${isReady ? 'ready' : ''}">${esc(badgeText)}</span>
+            ${progMini ? `<span class="book-progress-mini tabular">${esc(progMini)}</span>` : ''}
+          </div>
+        </div>
+      </button>
+    `;
+  }
+
+  function renderShelf() {
+    const car = $('#books-carousel');
+    const dots = $('#shelf-dots');
+    if (!car) return;
+    car.innerHTML = DATA.subjects.map(subj => `
+      <div class="book-slot" role="listitem" data-slot="${esc(subj.id)}">
+        ${buildBookMarkup(subj)}
+      </div>
+    `).join('');
+
+    if (dots) {
+      dots.innerHTML = DATA.subjects.map((subj, idx) => `
+        <button type="button" class="shelf-dot ${idx === 0 ? 'active' : ''}"
+                data-dot-idx="${idx}" aria-label="الانتقال إلى ${esc(subj.title)}"></button>
+      `).join('');
+    }
+  }
+
+  function bindShelfControls() {
+    const car = $('#books-carousel');
+    if (!car) return;
+    let activeIdx = 0;
+
+    function focusIndex(idx) {
+      activeIdx = Math.max(0, Math.min(DATA.subjects.length - 1, idx));
+      const slot = $$('.book-slot', car)[activeIdx];
+      if (slot) slot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      $$('#shelf-dots .shelf-dot').forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+    }
+
+    $('#shelf-next')?.addEventListener('click', () => focusIndex(activeIdx + 1));
+    $('#shelf-prev')?.addEventListener('click', () => focusIndex(activeIdx - 1));
+    $('#shelf-dots')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dot-idx]');
+      if (btn) focusIndex(parseInt(btn.dataset.dotIdx, 10));
+    });
+
+    // Pointer drag-to-scroll
+    let isDown = false, startX = 0, startScroll = 0, moved = false;
+    car.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) {
+        moved = false;
+        startX = e.clientX;
+        return;
+      }
+      isDown = true;
+      moved = false;
+      startX = e.clientX;
+      startScroll = car.scrollLeft;
+      car.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDown) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      car.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!isDown) return;
+      isDown = false;
+      car.classList.remove('dragging');
+    });
+
+    car.addEventListener('click', (e) => {
+      if (moved) { moved = false; return; }
+      const btn = e.target.closest('[data-open-subject]');
+      if (btn) openSubject(btn.dataset.openSubject, true);
+    });
+  }
+
+  /* ---------------- Subject Navigation & Transition ---------------- */
+  function openSubject(subjectId, animate) {
+    const subj = getSubject(subjectId);
+    if (!subj) return;
+
+    const go = () => {
+      state.currentSubjectId = subjectId;
+      state.activePreviewIdx = 0;
+      $('#view-home').classList.add('is-hidden');
+      renderSubjectView(subj);
+      $('#view-subject').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (location.hash !== '#subject/' + subjectId) {
+        history.replaceState(null, '', '#subject/' + subjectId);
+      }
+    };
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate && !reduced) {
+      const ov = $('#book-transition');
+      ov.innerHTML = buildBookMarkup(subj);
+      ov.classList.add('active');
+      setTimeout(() => {
+        go();
+        setTimeout(() => {
+          ov.classList.remove('active');
+          ov.innerHTML = '';
+        }, 120);
+      }, 540);
+    } else {
+      go();
+    }
+  }
+
+  function backToShelf() {
+    state.currentSubjectId = null;
+    $('#view-subject').classList.remove('active');
+    $('#view-home').classList.remove('is-hidden');
+    renderShelf();
+    history.replaceState(null, '', '#shelf');
+    setTimeout(() => {
+      $('#shelf')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 40);
+  }
+
+  /* ---------------- Subject View Rendering ---------------- */
+  function renderPreviewHTML(subj) {
+    const localFiles = getSubjectLocalFiles(subj.id);
+    if (subj.id === 'applied-mechanics') {
+      const doc = subj.headlineDocs[state.activePreviewIdx] || subj.headlineDocs[0];
+      const imgSrc = `${doc.previewPrefix}_p1.jpg`;
+      return `
+        <div class="preview-card" data-open-doc="${esc(doc.id)}" role="button" tabindex="0" aria-label="معاينة ${esc(doc.title)}">
+          <img src="${imgSrc}" alt="${esc(doc.title)}" loading="eager" />
+          <div class="preview-overlay">
+            <div class="play-pill" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="preview-caption">
+              <span>${esc(doc.title)}</span>
+              <span class="sub tabular">${doc.pageCount} صفحات • افتح القارئ</span>
+            </div>
+          </div>
+        </div>
+        <div class="preview-tabs">
+          ${subj.headlineDocs.map((d, i) => `
+            <button type="button" class="preview-tab ${i === state.activePreviewIdx ? 'active' : ''}" data-preview-tab="${i}">
+              ${esc(d.title)}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+    if (subj.id === 'modernization') {
+      return `
+        <div class="preview-card" data-start-exam="1" role="button" tabindex="0" aria-label="ابدأ امتحان تحديث السكك الحديدية">
+          <div class="svg-preview-box">
+            <div style="font-size:0.78rem;font-weight:700;opacity:0.75;margin-bottom:8px;">RAL551 • Final Exam Readiness</div>
+            <div style="font-size:1.45rem;font-weight:900;margin-bottom:12px;">أهم 4 محاور في الفاينل</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.82rem;direction:ltr;text-align:left;">
+              <div style="background:rgba(255,255,255,0.12);padding:8px 10px;border-radius:8px;"><b>Electric Traction</b><br/>Group 1 vs 2 • 4QS</div>
+              <div style="background:rgba(255,255,255,0.12);padding:8px 10px;border-radius:8px;"><b>Train Movement</b><br/>Fa = 277.8 Me α</div>
+              <div style="background:rgba(255,255,255,0.12);padding:8px 10px;border-radius:8px;"><b>Catenary & EMU</b><br/>v = √(T/μ) • 4M4T</div>
+              <div style="background:rgba(255,255,255,0.12);padding:8px 10px;border-radius:8px;"><b>Track Geometry</b><br/>h = 11.8 V² / R</div>
+            </div>
+          </div>
+          <div class="preview-overlay" style="background:linear-gradient(180deg,transparent 48%,rgba(7,35,30,0.88) 100%)">
+            <div class="preview-caption">
+              <span>امتحان تفاعلي من 30 سؤال مصحح</span>
+              <span class="sub">اضغط للبدء فورًا ←</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    const totalDriveItems = (subj.headlineDocs || []).length + (subj.lectures || []).length + (subj.assignments || []).length;
+    if (subj.driveFolder && totalDriveItems > 0) {
+      return `
+        <a class="preview-card" href="${esc(subj.driveFolder)}" target="_blank" rel="noopener" style="display:block;" aria-label="افتح مجلد ${esc(subj.title)} على Google Drive">
+          <div style="width:100%;height:100%;background:linear-gradient(145deg,${subj.colorDark} 0%,${subj.color} 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:24px;text-align:center;">
+            <div style="width:74px;height:74px;margin-bottom:10px;opacity:0.92;">${getSubjectSVG(subj.iconType)}</div>
+            <div style="font-size:1.25rem;font-weight:900;margin-bottom:8px;">${totalDriveItems} ملف جاهز جوه الموقع</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:0.8rem;font-weight:700;">
+              ${(subj.headlineDocs || []).length ? `<span style="background:rgba(255,255,255,0.18);padding:4px 10px;border-radius:99px;">${subj.headlineDocs.length} ملخص/أساسي</span>` : ''}
+              ${(subj.lectures || []).length ? `<span style="background:rgba(255,255,255,0.18);padding:4px 10px;border-radius:99px;">${subj.lectures.length} محاضرة</span>` : ''}
+              ${(subj.assignments || []).length ? `<span style="background:rgba(255,255,255,0.18);padding:4px 10px;border-radius:99px;">${subj.assignments.length} شيت/ملف</span>` : ''}
+            </div>
+            <div style="margin-top:14px;font-size:0.84rem;opacity:0.9;text-decoration:underline;">ملفات أوفلاين + مجلد Drive ↗</div>
+          </div>
+        </a>
+      `;
+    }
+    return `
+      <div class="preview-card" data-trigger-upload="${esc(subj.id)}" role="button" tabindex="0" aria-label="أضف ملفات المادة">
+        <div style="width:100%;height:100%;background:linear-gradient(145deg,${subj.colorDark} 0%,${subj.color} 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:24px;text-align:center;">
+          <div style="width:84px;height:84px;margin-bottom:10px;opacity:0.92;">${getSubjectSVG(subj.iconType)}</div>
+          <div style="font-size:1.15rem;font-weight:900;margin-bottom:4px;">${localFiles.length ? `مضاف ${localFiles.length} ملف PDF` : 'ارفَع ملفات المادة هنا'}</div>
+          <div style="font-size:0.84rem;opacity:0.82;">تتحفظ أوفلاين على جهازك وتفتح جوه القارئ مباشرة</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function toDrivePreviewUrl(url) {
+    if (!url) return '';
+    const m = url.match(/\/file\/d\/([^/?#]+)/);
+    if (m && m[1]) return `https://drive.google.com/file/d/${m[1]}/preview`;
+    return url;
+  }
+
+  function renderHeadlineCard(doc) {
+    const isExt = Boolean(doc.externalUrl);
+    if (isExt) {
+      return `
+        <button type="button" class="hl-card" data-open-doc="${esc(doc.id)}">
+          <div class="hl-card-main">
+            <span class="hl-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <div>
+              <div class="hl-title-row">
+                <span class="hl-title">${esc(doc.title)}</span>
+                ${doc.badge ? `<span class="hl-badge">${esc(doc.badge)}</span>` : ''}
+              </div>
+              <div class="hl-meta">${esc(doc.meta)}</div>
+            </div>
+          </div>
+          <span class="hl-arrow">معاينة ←</span>
+        </button>
+      `;
+    }
+    return `
+      <button type="button" class="hl-card" data-open-doc="${esc(doc.id)}">
+        <div class="hl-card-main">
+          <span class="hl-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </span>
+          <div>
+            <div class="hl-title-row">
+              <span class="hl-title">${esc(doc.title)}</span>
+              ${doc.badge ? `<span class="hl-badge">${esc(doc.badge)}</span>` : ''}
+            </div>
+            <div class="hl-meta">${esc(doc.meta)}</div>
+          </div>
+        </div>
+        <span class="hl-arrow">افتح ←</span>
+      </button>
+    `;
+  }
+
+  function renderDocRow(subj, item, kind) {
+    const done = isDone(subj.id, item.id);
+    const isExt = Boolean(item.externalUrl);
+    const thumbHtml = item.thumb
+      ? `<img src="${esc(item.thumb)}" alt="${esc(item.title)}" loading="lazy" />`
+      : `<span>${esc(item.num || 'PDF')}</span>`;
+
+    const metaBits = [];
+    if (item.pages) metaBits.push(`${item.pages} صفحة`);
+    if (item.size) metaBits.push(item.size);
+
+    let actions = '';
+    if (kind === 'local') {
+      actions = `
+        <button type="button" class="btn-row primary" data-open-local="${esc(item.id)}">افتح</button>
+        <button type="button" class="btn-row danger" data-delete-local="${esc(item.id)}">حذف</button>
+      `;
+    } else if (isExt) {
+      actions = `
+        <button type="button" class="btn-row primary" data-open-item="${esc(item.id)}">افتح</button>
+        <a class="btn-row outline icon-only" href="${esc(item.externalUrl)}" target="_blank" rel="noopener" title="فتح في نافذة جديدة">↗</a>
+      `;
+    } else {
+      actions = `
+        <button type="button" class="btn-row primary" data-open-item="${esc(item.id)}">افتح PDF</button>
+        ${item.solvedPage ? `<button type="button" class="btn-row outline" data-open-solved-page="${item.solvedPage}">عرض الحل (ص ${item.solvedPage})</button>` : ''}
+        <a class="btn-row outline icon-only" href="${esc(item.pdfUrl)}" download title="تحميل الملف">↓</a>
+      `;
+    }
+
+    return `
+      <div class="doc-row ${done ? 'done' : ''}">
+        <button type="button" class="doc-check ${done ? 'checked' : ''}"
+                data-toggle-done="${esc(item.id)}" aria-label="تحديد كمذاكر" aria-pressed="${done}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <div class="doc-thumb">${thumbHtml}</div>
+        <div class="doc-info">
+          <span class="doc-title">${esc(item.title || item.name)}</span>
+          ${item.ar ? `<div class="doc-ar">${esc(item.ar)}</div>` : ''}
+          ${metaBits.length ? `<div class="doc-meta-inline tabular">${metaBits.map(m => `<span>${esc(m)}</span>`).join('<span>•</span>')}</div>` : ''}
+        </div>
+        <div class="doc-actions">${actions}</div>
+      </div>
+    `;
+  }
+
+  function renderSubjectView(subj) {
+    const root = $('#view-subject');
+    root.style.setProperty('--accent', subj.color);
+    root.style.setProperty('--accent-dark', subj.colorDark);
+    root.style.setProperty('--accent-soft', subj.colorSoft);
+
+    const prog = calcProgress(subj);
+    const localFiles = getSubjectLocalFiles(subj.id);
+
+    const switcherPills = DATA.subjects.map(s => `
+      <button type="button" class="nav-pill ${s.id === subj.id ? 'active' : ''}"
+              data-switch-subj="${esc(s.id)}" style="--p-col:${s.color}">
+        <span class="dot"></span>
+        <span class="pill-en">${esc(s.enTitle)}</span>
+      </button>
+    `).join('');
+
+    const headlineHtml = (subj.headlineDocs || []).length
+      ? `<div class="headline-docs">${subj.headlineDocs.map(renderHeadlineCard).join('')}</div>`
+      : '';
+
+    const lecturesHtml = (subj.lectures || []).length ? `
+      <section class="subj-section">
+        <div class="subj-sec-head">
+          <h2 class="subj-sec-title">المحاضرات</h2>
+          <span class="subj-sec-count tabular">${subj.lectures.length} ملف</span>
+        </div>
+        <div class="doc-list">
+          ${subj.lectures.map(l => renderDocRow(subj, l, 'lecture')).join('')}
+        </div>
+      </section>
+    ` : '';
+
+    const assignmentsHtml = (subj.assignments || []).length ? `
+      <section class="subj-section">
+        <div class="subj-sec-head">
+          <h2 class="subj-sec-title">الشيتات والتطبيقات</h2>
+          <span class="subj-sec-count tabular">${subj.assignments.length} شيت</span>
+        </div>
+        <div class="doc-list">
+          ${subj.assignments.map(a => renderDocRow(subj, a, 'assignment')).join('')}
+        </div>
+      </section>
+    ` : '';
+
+    const localHtml = localFiles.length ? `
+      <section class="subj-section">
+        <div class="subj-sec-head">
+          <h2 class="subj-sec-title">ملفاتك المضافة (أوفلاين)</h2>
+          <span class="subj-sec-count tabular">${localFiles.length} ملف</span>
+        </div>
+        <div class="doc-list">
+          ${localFiles.map(f => renderDocRow(subj, { id: f.id, title: f.name, size: fmtBytes(f.size), num: 'PDF' }, 'local')).join('')}
+        </div>
+      </section>
+    ` : '';
+
+    const formulasHtml = (subj.formulas || []).length ? `
+      <section class="subj-section">
+        <div class="subj-sec-head">
+          <h2 class="subj-sec-title">ملخص القوانين السريع</h2>
+          <span class="subj-sec-count tabular">${subj.formulas.length} مجموعات</span>
+        </div>
+        <div class="formulas-grid">
+          ${subj.formulas.map(fc => `
+            <article class="formula-card">
+              <div class="formula-tag">${esc(fc.tag)}</div>
+              <h3 class="formula-title">${esc(fc.title)}</h3>
+              ${fc.items.map(it => `
+                <div class="formula-row">
+                  <span class="formula-label">${esc(it.label)}</span>
+                  <span class="formula-eq">${esc(it.eq)}</span>
+                </div>
+              `).join('')}
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    ` : '';
+
+    const examHtml = (subj.questions || []).length ? `
+      <section class="exam-banner">
+        <div class="exam-banner-info">
+          <h3>امتحان <span dir="ltr">${esc(subj.enTitle)}</span></h3>
+          <p>بنك أسئلة تفاعلي من <strong class="tabular">${subj.questions.length}</strong> سؤال اختيار من متعدد وصح/غلط مع فكرة الحل لكل سؤال ومراجعة الأخطاء.</p>
+        </div>
+        <div class="exam-banner-actions">
+          <button type="button" class="btn-exam-start" data-start-exam="1">ابدأ الامتحان ←</button>
+          <button type="button" class="btn-exam-bank" data-open-bank="1">كل الأسئلة (${subj.questions.length})</button>
+        </div>
+      </section>
+    ` : '';
+
+    const driveNote = subj.driveFolder
+      ? `<a class="drive-folder-link" href="${esc(subj.driveFolder)}" target="_blank" rel="noopener">افتح مجلد المادة الكامل على Google Drive ↗</a>`
+      : '';
+
+    const uploadHtml = `
+      <section class="subj-section">
+        <div class="subj-sec-head">
+          <h2 class="subj-sec-title">${localFiles.length ? 'أضف ملفات PDF إضافية' : 'إضافة ملفات المادة أوفلاين'}</h2>
+          <span class="subj-sec-count">IndexedDB</span>
+        </div>
+        <div class="dropzone-card" id="dropzone-area" data-trigger-upload="${esc(subj.id)}" role="button" tabindex="0">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h4>اسحب ملفات PDF هنا أو اضغط للاختيار</h4>
+          <p>الملفات بتتحفظ محليًا على جهازك وتشتغل حتى بدون إنترنت — وتقدر تفتحها جوه القارئ أو تحذفها في أي وقت.</p>
+          <span class="btn-row primary">اختار ملفات PDF</span>
+        </div>
+        ${driveNote}
+      </section>
+    `;
+
+    root.innerHTML = `
+      <div class="subject-watermark" aria-hidden="true">${getSubjectSVG(subj.iconType)}</div>
+
+      <nav class="subject-nav" aria-label="التنقل بين المواد">
+        <div class="subject-nav-inner">
+          <button type="button" class="btn-back" id="btn-back-shelf">
+            <span aria-hidden="true">→</span>
+            <span>الرجوع للكتب</span>
+          </button>
+          <div class="nav-switcher">${switcherPills}</div>
+        </div>
+      </nav>
+
+      <main class="subject-container">
+        <header class="subject-hero">
+          <div>
+            <div class="subject-code-tag">
+              <span>${esc(subj.code)}</span>
+              <span>•</span>
+              <span>${esc(subj.badge)}</span>
+            </div>
+            <h1 class="subject-title en-primary">${esc(subj.enTitle)}</h1>
+            <div class="subject-en-sub ar-sub">${esc(subj.title)}</div>
+            <p class="subject-desc">${esc(subj.subtitle)}</p>
+
+            ${prog.total > 0 ? `
+              <div class="progress-bar-wrap">
+                <div class="progress-meta">
+                  <span>تقدم المذاكرة</span>
+                  <span class="tabular">${prog.done} من ${prog.total} (${prog.pct}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${prog.pct}%"></div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${headlineHtml}
+          </div>
+
+          <div class="preview-showcase">
+            ${renderPreviewHTML(subj)}
+          </div>
+        </header>
+
+        ${lecturesHtml}
+        ${assignmentsHtml}
+        ${localHtml}
+        ${formulasHtml}
+        ${examHtml}
+        ${uploadHtml}
+      </main>
+    `;
+
+    bindSubjectEvents(subj);
+  }
+
+  function bindSubjectEvents(subj) {
+    $('#btn-back-shelf')?.addEventListener('click', backToShelf);
+
+    $$('[data-switch-subj]').forEach(btn => {
+      btn.addEventListener('click', () => openSubject(btn.dataset.switchSubj, false));
+    });
+
+    $$('[data-preview-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activePreviewIdx = parseInt(btn.dataset.previewTab, 10);
+        const show = $('.preview-showcase');
+        if (show) {
+          show.innerHTML = renderPreviewHTML(subj);
+          bindSubjectPreviewClicks(subj);
+        }
+      });
+    });
+    bindSubjectPreviewClicks(subj);
+
+    $$('[data-open-doc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const doc = (subj.headlineDocs || []).find(d => d.id === btn.dataset.openDoc);
+        if (doc) {
+          if (doc.externalUrl) {
+            openReader({ title: doc.title, pdfUrl: toDrivePreviewUrl(doc.externalUrl), externalUrl: doc.externalUrl, isDrive: true, page: 1 });
+          } else {
+            openReader({ title: doc.title, pdfUrl: doc.pdfUrl, previewPrefix: doc.previewPrefix, pageCount: doc.pageCount, page: 1 });
+          }
+        }
+      });
+    });
+
+    $$('[data-open-item]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = [...(subj.lectures || []), ...(subj.assignments || [])].find(x => x.id === btn.dataset.openItem);
+        if (item) {
+          if (item.externalUrl) {
+            openReader({ title: item.title, pdfUrl: toDrivePreviewUrl(item.externalUrl), externalUrl: item.externalUrl, isDrive: true, page: 1 });
+          } else {
+            openReader({ title: item.title, pdfUrl: item.pdfUrl, previewPrefix: null, pageCount: item.pages || 0, page: 1 });
+          }
+        }
+      });
+    });
+
+    $$('[data-open-solved-page]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const solvedDoc = (subj.headlineDocs || []).find(d => d.id === 'am-solved');
+        const p = parseInt(btn.dataset.openSolvedPage, 10) || 1;
+        if (solvedDoc) openReader({ title: solvedDoc.title, pdfUrl: solvedDoc.pdfUrl, previewPrefix: solvedDoc.previewPrefix, pageCount: solvedDoc.pageCount, page: p });
+      });
+    });
+
+    $$('[data-open-local]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = state.localFiles.find(f => f.id === btn.dataset.openLocal);
+        if (!rec) return;
+        const url = URL.createObjectURL(rec.blob);
+        openReader({ title: rec.name, pdfUrl: url, downloadName: rec.name, previewPrefix: null, pageCount: 0, page: 1, isBlob: true });
+      });
+    });
+
+    $$('[data-delete-local]').forEach(btn => {
+      btn.addEventListener('click', () => handleDeleteLocalFile(btn.dataset.deleteLocal));
+    });
+
+    $$('[data-toggle-done]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nowDone = toggleDone(subj.id, btn.dataset.toggleDone);
+        renderSubjectView(subj);
+        showToast(nowDone ? 'علمنا عليها ✓ كمذاكرة' : 'تم إلغاء التحديد');
+      });
+    });
+
+    $$('[data-start-exam]').forEach(btn => {
+      btn.addEventListener('click', () => openExamModal(subj));
+    });
+
+    $$('[data-open-bank]').forEach(btn => {
+      btn.addEventListener('click', () => openBankModal(subj));
+    });
+
+    $$('[data-trigger-upload]').forEach(el => {
+      el.addEventListener('click', () => {
+        state.uploadTargetSubject = el.dataset.triggerUpload;
+        const inp = $('#local-file-input');
+        inp.value = '';
+        inp.click();
+      });
+    });
+
+    const dz = $('#dropzone-area');
+    if (dz) {
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleAddLocalFiles(subj.id, e.dataTransfer.files);
+        }
+      });
+    }
+  }
+
+  function bindSubjectPreviewClicks(subj) {
+    const pc = $('.preview-card');
+    if (!pc) return;
+    pc.addEventListener('click', () => {
+      if (pc.dataset.openDoc) {
+        const doc = (subj.headlineDocs || []).find(d => d.id === pc.dataset.openDoc);
+        if (doc) openReader({ title: doc.title, pdfUrl: doc.pdfUrl, previewPrefix: doc.previewPrefix, pageCount: doc.pageCount, page: 1 });
+      } else if (pc.dataset.startExam) {
+        openExamModal(subj);
+      } else if (pc.dataset.triggerUpload) {
+        state.uploadTargetSubject = pc.dataset.triggerUpload;
+        const inp = $('#local-file-input');
+        inp.value = '';
+        inp.click();
+      }
+    });
+  }
+
+  /* ---------------- Dual-Mode Reader Modal ---------------- */
+  function openReader(opts) {
+    if (state.reader.blobUrl) {
+      URL.revokeObjectURL(state.reader.blobUrl);
+      state.reader.blobUrl = null;
+    }
+    const hasImgs = Boolean(opts.previewPrefix && opts.pageCount > 0);
+    state.reader = {
+      title: opts.title || 'ملف PDF',
+      pdfUrl: opts.pdfUrl,
+      downloadName: opts.downloadName || '',
+      previewPrefix: hasImgs ? opts.previewPrefix : null,
+      pageCount: opts.pageCount || 0,
+      page: Math.max(1, opts.page || 1),
+      mode: hasImgs ? 'img' : 'pdf',
+      zoom: 100,
+      isDrive: Boolean(opts.isDrive),
+      externalUrl: opts.externalUrl || '',
+      blobUrl: opts.isBlob ? opts.pdfUrl : null
+    };
+    $('#reader-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderReader();
+  }
+
+  function closeReader() {
+    $('#reader-modal').classList.remove('open');
+    document.body.style.overflow = '';
+    if (state.reader.blobUrl) {
+      URL.revokeObjectURL(state.reader.blobUrl);
+      state.reader.blobUrl = null;
+    }
+    $('#reader-body').innerHTML = '';
+    $('#reader-thumbs').innerHTML = '';
+  }
+
+  function renderReader() {
+    const r = state.reader;
+    $('#reader-title').textContent = r.title;
+    const dl = $('#reader-download');
+    if (r.isDrive && r.externalUrl) {
+      dl.href = r.externalUrl;
+      dl.setAttribute('target', '_blank');
+      dl.setAttribute('rel', 'noopener');
+      dl.removeAttribute('download');
+      dl.textContent = 'فتح خارجي ↗';
+    } else {
+      dl.href = r.pdfUrl;
+      dl.removeAttribute('target');
+      dl.textContent = 'تحميل ↓';
+      if (r.downloadName) dl.setAttribute('download', r.downloadName);
+      else dl.setAttribute('download', '');
+    }
+
+    const imgBtn = $('#reader-mode-img');
+    const pdfBtn = $('#reader-mode-pdf');
+    imgBtn.style.display = r.previewPrefix ? 'inline-flex' : 'none';
+    imgBtn.classList.toggle('active', r.mode === 'img');
+    pdfBtn.classList.toggle('active', r.mode === 'pdf');
+
+    $('#reader-zoom-val').textContent = r.zoom + '%';
+    const zoomShow = r.mode === 'img' ? 'inline-flex' : 'none';
+    $('#reader-zoom-out').style.display = zoomShow;
+    $('#reader-zoom-in').style.display = zoomShow;
+    $('#reader-zoom-val').style.display = zoomShow;
+
+    const badge = $('#reader-page-badge');
+    const body = $('#reader-body');
+    const thumbs = $('#reader-thumbs');
+
+    if (r.mode === 'img' && r.previewPrefix) {
+      badge.textContent = `${r.page} / ${r.pageCount}`;
+      body.innerHTML = `
+        <div class="reader-img-wrap">
+          <img class="reader-page-img" style="--rz:${r.zoom}" src="${r.previewPrefix}_p${r.page}.jpg" alt="${esc(r.title)} صفحة ${r.page}" />
+          <div class="reader-pager">
+            <button type="button" class="r-btn" id="rp-prev" ${r.page <= 1 ? 'disabled style="opacity:0.4"' : ''}>→ السابقة</button>
+            <span class="reader-page-badge tabular">${r.page} / ${r.pageCount}</span>
+            <button type="button" class="r-btn" id="rp-next" ${r.page >= r.pageCount ? 'disabled style="opacity:0.4"' : ''}>التالية ←</button>
+          </div>
+        </div>
+      `;
+      thumbs.style.display = 'flex';
+      thumbs.innerHTML = Array.from({ length: r.pageCount }, (_, i) => {
+        const p = i + 1;
+        return `<button type="button" class="r-thumb ${p === r.page ? 'active' : ''}" data-jump-page="${p}" title="صفحة ${p}">
+          <img src="${r.previewPrefix}_p${p}.jpg" alt="ص ${p}" loading="lazy" />
+        </button>`;
+      }).join('');
+      thumbs.classList.toggle('centered', r.pageCount <= 12);
+
+      $('#rp-prev')?.addEventListener('click', () => { if (r.page > 1) { r.page--; renderReader(); body.scrollTop = 0; } });
+      $('#rp-next')?.addEventListener('click', () => { if (r.page < r.pageCount) { r.page++; renderReader(); body.scrollTop = 0; } });
+      $$('[data-jump-page]', thumbs).forEach(tb => {
+        tb.addEventListener('click', () => { r.page = parseInt(tb.dataset.jumpPage, 10); renderReader(); body.scrollTop = 0; });
+      });
+    } else {
+      badge.textContent = r.pageCount ? `${r.pageCount} صفحة` : 'PDF';
+      thumbs.style.display = 'none';
+      const src = r.pdfUrl + (r.blobUrl ? '' : `#page=${r.page}`);
+      body.innerHTML = r.isDrive
+        ? `<iframe class="reader-iframe" src="${esc(r.pdfUrl)}" title="${esc(r.title)}" allow="autoplay" allowfullscreen></iframe>`
+        : `<iframe class="reader-iframe" src="${esc(src)}" title="${esc(r.title)}"></iframe>`;
+    }
+  }
+
+  /* ---------------- Interactive Exam Engine ---------------- */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function openExamModal(subj) {
+    const qs = subj.questions || [];
+    if (!qs.length) return;
+    state.exam = {
+      subject: subj,
+      phase: 'setup',
+      filter: 'all',
+      count: Math.min(15, qs.length),
+      instant: true,
+      pool: [],
+      index: 0,
+      answers: {},
+      score: 0
+    };
+    const modal = $('#exam-modal');
+    modal.style.setProperty('--accent', subj.color);
+    modal.style.setProperty('--accent-dark', subj.colorDark);
+    modal.style.setProperty('--accent-soft', subj.colorSoft);
+    $('#exam-modal-title').textContent = `امتحان ${subj.enTitle}`;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderExam();
+  }
+
+  function closeExamModal() {
+    $('#exam-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function renderExam() {
+    const ex = state.exam;
+    const body = $('#exam-modal-body');
+    const allQs = ex.subject.questions || [];
+    const sheets = ['all', ...Array.from(new Set(allQs.map(q => q.sheet)))];
+
+    if (ex.phase === 'setup') {
+      const filteredLen = ex.filter === 'all' ? allQs.length : allQs.filter(q => q.sheet === ex.filter).length;
+      const counts = [10, 15, 25, allQs.length].filter((v, i, a) => v <= filteredLen && a.indexOf(v) === i);
+      if (!counts.includes(filteredLen)) counts.push(filteredLen);
+      const effectiveCount = Math.min(ex.count, filteredLen);
+
+      body.innerHTML = `
+        <div class="setup-group">
+          <span class="setup-label">اختار المحور أو الشيت:</span>
+          <div class="chip-row">
+            ${sheets.map(sh => `<button type="button" class="chip-opt ${ex.filter === sh ? 'active' : ''}" data-ex-filter="${esc(sh)}">${sh === 'all' ? `كل المنهج (${allQs.length})` : esc(sh)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="setup-group">
+          <span class="setup-label">عدد الأسئلة (المتاح: <span class="tabular">${filteredLen}</span>):</span>
+          <div class="chip-row">
+            ${counts.sort((a, b) => a - b).map(c => `<button type="button" class="chip-opt tabular ${effectiveCount === c ? 'active' : ''}" data-ex-count="${c}">${c === filteredLen ? `الكل (${c})` : c}</button>`).join('')}
+          </div>
+        </div>
+        <div class="setup-group">
+          <span class="setup-label">نظام التصحيح:</span>
+          <div class="chip-row">
+            <button type="button" class="chip-opt ${ex.instant ? 'active' : ''}" data-ex-mode="instant">تصحيح فوري + فكرة الحل</button>
+            <button type="button" class="chip-opt ${!ex.instant ? 'active' : ''}" data-ex-mode="final">تصحيح في نهاية الامتحان</button>
+          </div>
+        </div>
+        <div style="margin-top:26px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn-exam-start" id="ex-begin">ابدأ الامتحان الآن ←</button>
+        </div>
+      `;
+
+      $$('[data-ex-filter]', body).forEach(b => b.addEventListener('click', () => {
+        ex.filter = b.dataset.exFilter;
+        const fl = ex.filter === 'all' ? allQs.length : allQs.filter(q => q.sheet === ex.filter).length;
+        if (ex.count > fl) ex.count = fl;
+        renderExam();
+      }));
+      $$('[data-ex-count]', body).forEach(b => b.addEventListener('click', () => { ex.count = parseInt(b.dataset.exCount, 10); renderExam(); }));
+      $$('[data-ex-mode]', body).forEach(b => b.addEventListener('click', () => { ex.instant = b.dataset.exMode === 'instant'; renderExam(); }));
+      $('#ex-begin')?.addEventListener('click', () => {
+        const subset = ex.filter === 'all' ? allQs : allQs.filter(q => q.sheet === ex.filter);
+        ex.pool = shuffle(subset).slice(0, Math.min(ex.count, subset.length));
+        ex.index = 0;
+        ex.answers = {};
+        ex.phase = 'running';
+        renderExam();
+      });
+      return;
+    }
+
+    if (ex.phase === 'running') {
+      const q = ex.pool[ex.index];
+      const chosen = ex.answers[ex.index];
+      const hasChosen = chosen !== undefined;
+      const pct = Math.round(((ex.index + 1) / ex.pool.length) * 100);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      body.innerHTML = `
+        <div class="q-status-bar">
+          <span class="tabular">سؤال ${ex.index + 1} من ${ex.pool.length}</span>
+          <span>${Object.keys(ex.answers).length} إجابة مسجلة</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="q-card">
+          <span class="q-sheet-pill">${esc(q.sheet)}</span>
+          <div class="q-text">${esc(q.q)}</div>
+          <div class="q-options">
+            ${q.options.map((opt, oi) => {
+              let cls = 'q-opt';
+              if (hasChosen && ex.instant) {
+                if (oi === q.ans) cls += ' correct';
+                else if (oi === chosen) cls += ' wrong';
+              } else if (hasChosen && chosen === oi) {
+                cls += ' correct';
+              }
+              return `<button type="button" class="${cls}" data-ex-pick="${oi}" ${hasChosen && ex.instant ? 'disabled' : ''}>
+                <span class="letter">${letters[oi] || oi + 1}</span>
+                <span>${esc(opt)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${(hasChosen && ex.instant) ? `<div class="q-idea"><strong>فكرة الحل:</strong> ${esc(q.idea)}</div>` : ''}
+        </div>
+        <div class="q-nav-foot">
+          <button type="button" class="btn-row outline" id="ex-prev" ${ex.index === 0 ? 'disabled style="opacity:0.4"' : ''}>→ السابق</button>
+          <button type="button" class="btn-row outline" id="ex-restart">إلغاء وتغيير الإعدادات</button>
+          <button type="button" class="btn-exam-start" id="ex-next" style="padding:9px 22px;font-size:0.9rem;">
+            ${ex.index === ex.pool.length - 1 ? 'إنهاء وعرض النتيجة ✓' : 'التالي ←'}
+          </button>
+        </div>
+      `;
+
+      $$('[data-ex-pick]', body).forEach(b => b.addEventListener('click', () => {
+        ex.answers[ex.index] = parseInt(b.dataset.exPick, 10);
+        renderExam();
+      }));
+      $('#ex-prev')?.addEventListener('click', () => { if (ex.index > 0) { ex.index--; renderExam(); } });
+      $('#ex-restart')?.addEventListener('click', () => { ex.phase = 'setup'; renderExam(); });
+      $('#ex-next')?.addEventListener('click', () => {
+        if (ex.index < ex.pool.length - 1) { ex.index++; renderExam(); }
+        else { ex.phase = 'results'; renderExam(); }
+      });
+      return;
+    }
+
+    // Results Phase
+    let correct = 0;
+    const missed = [];
+    ex.pool.forEach((q, idx) => {
+      if (ex.answers[idx] === q.ans) correct++;
+      else missed.push({ q, chosen: ex.answers[idx], idx });
+    });
+    const pct = Math.round((correct / ex.pool.length) * 100);
+    const circ = 2 * Math.PI * 56;
+    const offset = circ - (pct / 100) * circ;
+    const msg = pct >= 85 ? 'ممتاز يا هندسة! جاهز للفاينل 💪' : pct >= 65 ? 'شغل حلو — راجع الأسئلة الغلط بس' : 'لسه قدامك فرصة — راجع الملخص وعيد المحاولة';
+
+    body.innerHTML = `
+      <div class="score-hero">
+        <div class="score-ring">
+          <svg viewBox="0 0 130 130">
+            <circle cx="65" cy="65" r="56" fill="none" stroke="rgba(26,26,28,0.10)" stroke-width="11"/>
+            <circle cx="65" cy="65" r="56" fill="none" stroke="${pct >= 65 ? '#138a5e' : '#d63528'}"
+                    stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+          </svg>
+          <div class="score-val tabular">${pct}%<small>${correct} / ${ex.pool.length}</small></div>
+        </div>
+        <h4 style="font-size:1.3rem;font-weight:900;margin-bottom:4px;">${msg}</h4>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+          ${missed.length ? `<button type="button" class="btn-exam-start" id="ex-retry-missed">أعد الأسئلة الغلط فقط (${missed.length})</button>` : ''}
+          <button type="button" class="btn-exam-bank" id="ex-new">امتحان جديد</button>
+        </div>
+      </div>
+      ${missed.length ? `
+        <h4 style="font-size:1rem;font-weight:900;margin-bottom:12px;">مراجعة الأسئلة غير الصحيحة / المتروكة:</h4>
+        ${missed.map(m => `
+          <div class="bank-item">
+            <span class="q-sheet-pill">${esc(m.q.sheet)}</span>
+            <div class="q-text">${esc(m.q.q)}</div>
+            <div style="font-size:0.86rem;color:#8c1e15;margin-bottom:4px;">إجابتك: <b class="ltr">${m.chosen !== undefined ? esc(m.q.options[m.chosen]) : 'بدون إجابة'}</b></div>
+            <div style="font-size:0.86rem;color:#0b5c3e;margin-bottom:6px;">الإجابة الصح: <b class="ltr">${esc(m.q.options[m.q.ans])}</b></div>
+            <div class="q-idea" style="margin-top:8px;">${esc(m.q.idea)}</div>
+          </div>
+        `).join('')}
+      ` : ''}
+    `;
+
+    $('#ex-retry-missed')?.addEventListener('click', () => {
+      ex.pool = shuffle(missed.map(m => m.q));
+      ex.index = 0;
+      ex.answers = {};
+      ex.phase = 'running';
+      renderExam();
+    });
+    $('#ex-new')?.addEventListener('click', () => { ex.phase = 'setup'; renderExam(); });
+  }
+
+  /* ---------------- Question Bank Modal ---------------- */
+  function openBankModal(subj) {
+    state.bank = { subject: subj, filter: 'all', query: '', revealAll: false };
+    const modal = $('#bank-modal');
+    modal.style.setProperty('--accent', subj.color);
+    modal.style.setProperty('--accent-dark', subj.colorDark);
+    modal.style.setProperty('--accent-soft', subj.colorSoft);
+    $('#bank-modal-title').textContent = `بنك أسئلة ${subj.enTitle} (${(subj.questions || []).length})`;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderBank();
+  }
+
+  function closeBankModal() {
+    $('#bank-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function renderBank() {
+    const bk = state.bank;
+    const body = $('#bank-modal-body');
+    const allQs = bk.subject.questions || [];
+    const sheets = ['all', ...Array.from(new Set(allQs.map(q => q.sheet)))];
+    const qLower = bk.query.trim().toLowerCase();
+
+    const filtered = allQs.filter(q => {
+      if (bk.filter !== 'all' && q.sheet !== bk.filter) return false;
+      if (!qLower) return true;
+      return q.q.toLowerCase().includes(qLower) || (q.idea || '').toLowerCase().includes(qLower);
+    });
+
+    const preserveSearch = $('#bk-search');
+    const cursorPos = preserveSearch ? preserveSearch.selectionStart : null;
+
+    body.innerHTML = `
+      <div class="bank-toolbar">
+        <div class="bank-search-row">
+          <input type="search" id="bk-search" class="bank-search" placeholder="ابحث جوه الأسئلة أو الشرح..." value="${esc(bk.query)}" />
+          <button type="button" class="btn-row ${bk.revealAll ? 'primary' : 'outline'}" id="bk-toggle-ans">
+            ${bk.revealAll ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات'}
+          </button>
+        </div>
+        <div class="chip-row">
+          ${sheets.map(sh => `<button type="button" class="chip-opt ${bk.filter === sh ? 'active' : ''}" data-bk-filter="${esc(sh)}">${sh === 'all' ? `الكل (${allQs.length})` : esc(sh)}</button>`).join('')}
+        </div>
+      </div>
+      <div style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:12px;" class="tabular">المعروض: ${filtered.length} سؤال</div>
+      ${filtered.length ? filtered.map((q, i) => `
+        <div class="bank-item">
+          <span class="q-sheet-pill">${esc(q.sheet)} • #${i + 1}</span>
+          <div class="q-text">${esc(q.q)}</div>
+          <div class="bank-opts">
+            ${q.options.map((opt, oi) => `<div class="bank-opt ${bk.revealAll && oi === q.ans ? 'ans-revealed' : ''}">${['A','B','C','D'][oi] || oi+1}) ${esc(opt)}</div>`).join('')}
+          </div>
+          ${bk.revealAll ? `<div class="q-idea" style="margin-top:10px;"><strong>فكرة الحل:</strong> ${esc(q.idea)}</div>` : ''}
+        </div>
+      `).join('') : `<div style="text-align:center;padding:30px;color:var(--ink-muted);">لا توجد أسئلة مطابقة لبحثك.</div>`}
+    `;
+
+    const sInput = $('#bk-search', body);
+    if (cursorPos !== null && sInput) { sInput.focus(); sInput.setSelectionRange(cursorPos, cursorPos); }
+    sInput?.addEventListener('input', (e) => { bk.query = e.target.value; renderBank(); });
+    $('#bk-toggle-ans', body)?.addEventListener('click', () => { bk.revealAll = !bk.revealAll; renderBank(); });
+    $$('[data-bk-filter]', body).forEach(b => b.addEventListener('click', () => { bk.filter = b.dataset.bkFilter; renderBank(); }));
+  }
+
+  /* ---------------- Global Init & Events ---------------- */
+  async function init() {
+    buildPapersField();
+    startCountdown();
+    state.localFiles = await idbGetAll();
+    renderShelf();
+    bindShelfControls();
+
+    // Topbar scroll tint
+    window.addEventListener('scroll', () => {
+      $('#home-topbar')?.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    $('#btn-quick-am')?.addEventListener('click', () => openSubject('applied-mechanics', true));
+
+    // Reader controls
+    $('#reader-close')?.addEventListener('click', closeReader);
+    $('#reader-mode-img')?.addEventListener('click', () => { state.reader.mode = 'img'; renderReader(); });
+    $('#reader-mode-pdf')?.addEventListener('click', () => { state.reader.mode = 'pdf'; renderReader(); });
+    $('#reader-zoom-in')?.addEventListener('click', () => { state.reader.zoom = Math.min(220, state.reader.zoom + 20); renderReader(); });
+    $('#reader-zoom-out')?.addEventListener('click', () => { state.reader.zoom = Math.max(60, state.reader.zoom - 20); renderReader(); });
+
+    // Modal close buttons & backdrop clicks
+    $('#exam-close')?.addEventListener('click', closeExamModal);
+    $('#bank-close')?.addEventListener('click', closeBankModal);
+    ['#reader-modal', '#exam-modal', '#bank-modal'].forEach(sel => {
+      $(sel)?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+          if (sel === '#reader-modal') closeReader();
+          if (sel === '#exam-modal') closeExamModal();
+          if (sel === '#bank-modal') closeBankModal();
+        }
+      });
+    });
+
+    // Local PDF input handler
+    $('#local-file-input')?.addEventListener('change', (e) => {
+      if (state.uploadTargetSubject && e.target.files && e.target.files.length) {
+        handleAddLocalFiles(state.uploadTargetSubject, e.target.files);
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if ($('#reader-modal').classList.contains('open')) closeReader();
+        else if ($('#exam-modal').classList.contains('open')) closeExamModal();
+        else if ($('#bank-modal').classList.contains('open')) closeBankModal();
+      } else if ($('#reader-modal').classList.contains('open') && state.reader.mode === 'img') {
+        if (e.key === 'ArrowLeft' && state.reader.page < state.reader.pageCount) { state.reader.page++; renderReader(); }
+        if (e.key === 'ArrowRight' && state.reader.page > 1) { state.reader.page--; renderReader(); }
+      }
+    });
+
+    // Hash routing on initial load
+    if (location.hash.startsWith('#subject/')) {
+      const sid = location.hash.slice('#subject/'.length);
+      if (getSubject(sid)) openSubject(sid, false);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
