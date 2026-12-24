@@ -1220,3 +1220,69 @@ html[data-theme="dark"] .fcs-eq {
   .cw-fab { right: 12px; bottom: 12px; padding: 9px 12px; font-size: 0.8rem; }
   .cw-panel.es-body { right: 10px; bottom: 60px; width: calc(100vw - 20px); }
 }
+
+/* True Natural-V.P.A.M. fraction boxes inside Casio LCD */
+.es-nat-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.05;
+  font-size: 0.86em;
+}
+.es-nat-frac .es-nn {
+  border-bottom: 1.8px solid #141c13;
+  padding: 0 4px 2px;
+  min-width: 14px;
+  text-align: center;
+}
+.es-nat-frac .es-nd {
+  padding: 2px 4px 0;
+  min-width: 14px;
+  text-align: center;
+}
+.es-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 11px;
+  height: 12px;
+  border: 1.2px solid #141c13;
+  background: rgba(20, 28, 19, 0.08);
+  vertical-align: middle;
+}
+.es-box.active {
+  background: rgba(20, 28, 19, 0.16);
+  border-style: dashed;
+}
+
+.es-frac-key {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 1px !important;
+}
+.es-frac-key svg { display: block; }
+
+/* Real raised superscript exponents inside Casio LCD */
+.es-sup {
+  font-size: 0.62em;
+  line-height: 1;
+  vertical-align: super;
+  margin-left: 1px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  top: -0.38em;
+}
+.es-sup-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 9px;
+  border: 1px dashed #141c13;
+  background: rgba(20, 28, 19, 0.14);
+}
