@@ -19,8 +19,19 @@ window.STUDY_DATA = {
       },
       {
         "subjectId": "modernization",
-        "title": "Modernization of Railways & HSR",
-        "ar": "تحديث السكك الحديدية",
+        "title": "Modernization of Railways & HSR (شعبة كهرباء)",
+        "ar": "تحديث السكك الحديدية — شعبة كهرباء (نفس معاد الديزل)",
+        "day": "الأربعاء",
+        "dateLabel": "30 ديسمبر 2026",
+        "timeLabel": "10:00 ص – 12:00 م",
+        "hall": "H1A + 101",
+        "start": "2026-12-30T10:00:00+02:00",
+        "end": "2026-12-30T12:00:00+02:00"
+      },
+      {
+        "subjectId": "diesel-injection",
+        "title": "Diesel Injection Pumps & Injectors (شعبة ميكانيكا)",
+        "ar": "مضخات وحاقنات الديزل — شعبة ميكانيكا (نفس معاد المودرنزيشن)",
         "day": "الأربعاء",
         "dateLabel": "30 ديسمبر 2026",
         "timeLabel": "10:00 ص – 12:00 م",
@@ -1139,12 +1150,12 @@ window.STUDY_DATA = {
       "id": "modernization",
       "title": "تحديث السكك الحديدية",
       "enTitle": "Modernization of Railways & HSR",
-      "code": "RAL551 • الأربعاء 30 ديسمبر 2026",
+      "code": "RAL551 • شعبة كهرباء • الأربعاء 30 ديسمبر 2026",
       "color": "#0f8b75",
       "colorDark": "#095c4e",
       "colorSoft": "rgba(15, 139, 117, 0.10)",
       "status": "drive",
-      "badge": "أوفلاين + امتحان 30 سؤال",
+      "badge": "شعبة كهرباء • أوفلاين + 30 سؤال",
       "subtitle": "كل الملخصات والمحاضرات وبنوك الأسئلة محفوظة جوه الموقع وتفتح فورًا أوفلاين، مع ملخص القوانين وامتحان تفاعلي من 30 سؤال.",
       "iconType": "modernization",
       "examDate": "2026-12-30T10:00:00+02:00",
@@ -7897,83 +7908,140 @@ window.STUDY_DATA = {
         "id": "diesel-injection",
         "title": "مضخات وحاقنات وقود الديزل",
         "enTitle": "Diesel Injection Pumps & Injectors",
-        "code": "DIE-301",
+        "code": "DIE-301 • شعبة ميكانيكا • الأربعاء 30 ديسمبر 2026",
         "color": "#b45309",
         "colorDark": "#78350f",
         "colorSoft": "rgba(180, 83, 9, 0.12)",
         "status": "ready",
-        "badge": "مادة جديدة • 24 سؤال تفاعلي",
-        "subtitle": "أنظمة حقن وقود الديزل • أنواع المضخات • الفلاتر • المسائل المحلولة",
+        "badge": "شعبة ميكانيكا • 24 سؤال تفاعلي",
+        "subtitle": "مادة شعبة ميكانيكا (بالتوازي مع Modernization لشعبة كهرباء — نفس معاد الامتحان الأربعاء 30 ديسمبر 2026، 10:00 ص – 12:00 م) • أنظمة حقن الوقود، أنواع المضخات، الفلاتر والمسائل المحلولة.",
         "iconType": "gear",
+        "examDate": "2026-12-30T10:00:00+02:00",
         "driveFolder": "https://drive.google.com/drive/folders/12JtYTN6wpYYjPudNwKQd_F0cS2T154re",
         "headlineDocs": [
             {
+                "id": "die-final-rev",
                 "title": "Diesel Final Revision (20 Pages)",
-                "ar": "المراجعة النهائية الشاملة لكل الملفات والمقارنات",
-                "pdfUrl": "files/diesel-injection/diesel_final_rev.pdf"
+                "meta": "PDF • 819 KB • 20 صفحة • المراجعة النهائية الشاملة",
+                "badge": "مراجعة نهائية",
+                "pdfUrl": "files/diesel-injection/diesel_final_rev.pdf",
+                "thumb": "assets/previews/die_final_rev.jpg",
+                "pages": 20
             },
             {
+                "id": "die-gimini-rev",
                 "title": "Diesel Fuel Injection — Final Revision",
-                "ar": "ملخص منظم مع الاختصارات وجداول المقارنة",
-                "pdfUrl": "files/diesel-injection/diesel_gimini_rev.pdf"
+                "meta": "PDF • 197 KB • 10 صفحات • ملخص وجداول المقارنة",
+                "badge": "ملخص المقارنات",
+                "pdfUrl": "files/diesel-injection/diesel_gimini_rev.pdf",
+                "thumb": "assets/previews/die_gimini_rev.jpg",
+                "pages": 10
             },
             {
+                "id": "die-comparisons",
                 "title": "تجميع صور ومقارنات الامتحان",
-                "ar": "ورقة المراجعة السريعة + أهم الأسئلة والمقارنات",
-                "pdfUrl": "files/diesel-injection/diesel_comparisons.pdf"
+                "meta": "PDF • 656 KB • 6 صفحات • ورقة المراجعة السريعة",
+                "badge": "مقارنات سريعة",
+                "pdfUrl": "files/diesel-injection/diesel_comparisons.pdf",
+                "thumb": "assets/previews/die_comparisons.jpg",
+                "pages": 6
             }
         ],
         "lectures": [
             {
+                "id": "die-l1",
+                "num": "1",
                 "title": "Lecture 1 — Introduction to Diesel Fuel Injection Systems",
                 "ar": "مقدمة أنظمة حقن الديزل ودورة الأشواط الأربعة",
-                "pdfUrl": "files/diesel-injection/diesel_l1.pdf"
+                "size": "2.91 MB",
+                "pdfUrl": "files/diesel-injection/diesel_l1.pdf",
+                "thumb": "assets/previews/die_l1.jpg",
+                "pages": 10
             },
             {
+                "id": "die-l2",
+                "num": "2",
                 "title": "Lecture 2 — Fuel Supply & Filtration Systems",
                 "ar": "دائرة إمداد الوقود والفلاتر والضغوط",
-                "pdfUrl": "files/diesel-injection/diesel_l2.pdf"
+                "size": "3.51 MB",
+                "pdfUrl": "files/diesel-injection/diesel_l2.pdf",
+                "thumb": "assets/previews/die_l2.jpg",
+                "pages": 10
             },
             {
+                "id": "die-pump-types",
+                "num": "3",
                 "title": "Types of Fuel Injection Pumps (PDF)",
                 "ar": "أهم جزء في الفاينال: أنواع مضخات الحقن بالتفصيل",
-                "pdfUrl": "files/diesel-injection/diesel_pump_types.pdf"
+                "size": "7.00 MB",
+                "pdfUrl": "files/diesel-injection/diesel_pump_types.pdf",
+                "thumb": "assets/previews/die_pump_types.jpg",
+                "pages": 15
             },
             {
+                "id": "die-pumps-deck",
+                "num": "4",
                 "title": "Diesel Fuel Injection Pumps Deck",
                 "ar": "عرض شرح In-line وDistributor وCommon Rail",
-                "pdfUrl": "files/diesel-injection/diesel_pumps_deck.pdf"
+                "size": "1.79 MB",
+                "pdfUrl": "files/diesel-injection/diesel_pumps_deck.pdf",
+                "thumb": "assets/previews/die_pumps_deck.jpg",
+                "pages": 14
             },
             {
+                "id": "die-system-slides",
+                "num": "5",
                 "title": "Fuel Injection System (Slides)",
                 "ar": "شرائح أنظمة الحقن الهوائي والصلب والكاربراتير",
-                "pdfUrl": "files/diesel-injection/diesel_system_slides.pdf"
+                "size": "2.75 MB",
+                "pdfUrl": "files/diesel-injection/diesel_system_slides.pdf",
+                "thumb": "assets/previews/die_system_slides.jpg",
+                "pages": 50
             },
             {
+                "id": "die-survey-summary",
+                "num": "6",
                 "title": "DieselSurvey Summary",
                 "ar": "ملخص مختصر للأنواع الخمسة ومميزاتها وعيوبها",
-                "pdfUrl": "files/diesel-injection/diesel_survey_summary.pdf"
+                "size": "36 KB",
+                "pdfUrl": "files/diesel-injection/diesel_survey_summary.pdf",
+                "thumb": "assets/previews/die_survey_summary.jpg",
+                "pages": 6
             }
         ],
         "assignments": [
             {
+                "id": "die-sheet3",
+                "num": "S3",
                 "title": "Tutorial Sheet 03 (Lecture_03_Sheet_v1.pdf)",
                 "ar": "مسألة أداء مضخة الحقن وضغط فتح الحاقن",
-                "pdfUrl": "files/diesel-injection/diesel_sheet3.pdf"
+                "size": "83 KB",
+                "pdfUrl": "files/diesel-injection/diesel_sheet3.pdf",
+                "thumb": "assets/previews/die_sheet3.jpg",
+                "pages": 1
             },
             {
+                "id": "die-sheet2-solved",
+                "num": "S2",
                 "title": "Tutorial Sheet 02 — Solved (حل المسألتين)",
                 "ar": "حل مسألة الفلاتر + قدرة مضخة التغذية",
+                "size": "40 KB",
                 "pdfUrl": "files/diesel-injection/diesel_sheet2_solved.docx"
             },
             {
+                "id": "die-sheet2-unsolved",
+                "num": "S2",
                 "title": "Tutorial Sheet 02 — Unsolved (مسألتين مش محلولين)",
                 "ar": "للتدريب قبل النظر للحل",
+                "size": "35 KB",
                 "pdfUrl": "files/diesel-injection/diesel_sheet2_unsolved.docx"
             },
             {
+                "id": "die-notes",
+                "num": "N",
                 "title": "Diesel Injection Notes (DOCX)",
                 "ar": "أعطال مضخة الحقن ومقارنتها بمضخة الوقود",
+                "size": "30 KB",
                 "pdfUrl": "files/diesel-injection/diesel_notes.docx"
             }
         ],

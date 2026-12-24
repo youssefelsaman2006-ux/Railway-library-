@@ -2,7 +2,7 @@
  * Online mode:  Sends your question + relevant curriculum snippets to your free Cloudflare Worker
  *               (which calls Google Gemini API safely without exposing any API key on GitHub).
  * Offline mode: Automatically falls back to the built-in Arabic <-> English bilingual search across
- *               all 538 verified Q&As, 32 glossary terms, 11 formula cards, 6 subjects' files,
+ *               all 538 verified Q&As, 32 glossary terms, 11 formula cards, 7 subjects' files,
  *               and the official final exam schedule.
  */
 (function () {
@@ -10,6 +10,7 @@
 
   // >>> Paste your Cloudflare Worker URL here (e.g. 'https://railway-ai.YOURNAME.workers.dev') <<<
   const WORKER_URL = 'https://railway-ai.youssefelsaman2006.workers.dev';
+  window.RSL_WORKER_URL = WORKER_URL;
 
   const U = window.RSL_UTILS || {
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
@@ -670,7 +671,7 @@
       if (!res.hits.length) {
         container.innerHTML = noteHTML + `
           <div class="rsl-ai-hit">
-            <strong>مفيش نتيجة مطابقة لـ «${esc(q)}» في ملفات الـ 6 مواد دلوقتي.</strong>
+            <strong>مفيش نتيجة مطابقة لـ «${esc(q)}» في ملفات الـ 7 مواد دلوقتي.</strong>
             <small>جرّب كلمة تانية (بالعربي أو اختصار بالإنجليزي زي LWR أو SEJ أو Cant أو مركز الثقل).</small>
           </div>
         `;

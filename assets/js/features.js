@@ -150,7 +150,7 @@
     const recent = readJSON(KEYS.RECENT, []);
     const bookmarks = readJSON(KEYS.BOOKMARKS, []);
     const hist = readJSON(KEYS.HISTORY, []);
-    const fcDue = readJSON(KEYS.FLASHCARDS, []).filter((c) => !c.due || c.due <= Date.now()).length;
+    const fcDue = getAllFlashcards().filter((c) => !c.due || c.due <= Date.now()).length;
     const last = recent[0];
 
     el.innerHTML = `
@@ -217,9 +217,9 @@
       return;
     }
     try {
-      const cache = await caches.open('rsl-files-v13');
+      const cache = await caches.open('rsl-files-v14');
       const keys = await cache.keys();
-      const shell = await caches.open('rsl-shell-v13');
+      const shell = await caches.open('rsl-shell-v14');
       const skeys = await shell.keys();
       out.textContent = `${keys.length} ملف + ${skeys.length} عنصر واجهة`;
     } catch {
@@ -370,19 +370,149 @@
     runSearch();
   }
 
-  /* ---- Tab 5: Arabic-English Railway Dictionary ---- */
+  /* ---- Tab 5: AI-Powered Arabic-English Railway Dictionary ---- */
+  function gatherDictContext(term) {
+    const q = (term || '').trim().toLowerCase();
+    if (!q) return '';
+    const hits = [];
+    // Glossary
+    (window.RAILWAY_GLOSSARY || []).forEach((g) => {
+      const hay = `${g.en} ${g.ar} ${g.def} ${g.category || ''}`.toLowerCase();
+      if (hay.includes(q)) hits.push(`[قاموس: ${g.en} — ${g.ar}] ${g.def}`);
+    });
+    // Summaries
+    const sums = window.LECTURE_SUMMARIES || {};
+    Object.entries(sums).forEach(([sid, lecs]) => {
+      (lecs || []).forEach((lec) => {
+        (lec.points || []).forEach((pt) => {
+          const hay = `${pt.en || ''} ${pt.ar || ''} ${lec.title || ''}`.toLowerCase();
+          if (hay.includes(q)) hits.push(`[ملخص ${sid} - ${lec.title}] ${pt.en} | ${pt.ar}`);
+        });
+      });
+    });
+    // Subjects formulas & Q&A
+    const subs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
+    subs.forEach((s) => {
+      (s.formulas || []).forEach((fc) => {
+        (fc.items || []).forEach((it) => {
+          const hay = `${it.name || ''} ${it.eq || ''}`.toLowerCase();
+          if (hay.includes(q)) hits.push(`[قانون ${s.enTitle || s.title}] ${it.name}: ${it.eq}`);
+        });
+      });
+      (s.questions || []).forEach((qq) => {
+        const hay = `${qq.q || ''} ${qq.idea || ''} ${(qq.opts || []).join(' ')}`.toLowerCase();
+        if (hay.includes(q)) hits.push(`[سؤال ${s.enTitle || s.title}] ${qq.q} — ${qq.idea || ''}`);
+      });
+    });
+    return hits.slice(0, 8).join('\n');
+  }
+
+  function renderAiDictResult(container, term, workerUrl, localMatches) {
+    const q = (term || '').trim();
+    if (!q) return;
+    if (!workerUrl || !navigator.onLine) {
+      container.innerHTML = `
+        <div class="rsl-dict-ai-box">
+          <div class="rsl-dict-ai-head">⚡ وضع أوفلاين</div>
+          <p style="margin:0;font-size:0.86rem;">أنت أوفلاين دلوقتي — ${localMatches.length ? 'دي أقرب نتائج محفوظة من القاموس تحت 👇' : 'مفيش اتصال بالإنترنت ولا نتيجة مطابقة في الـ ' + (window.RAILWAY_GLOSSARY || []).length + ' مصطلح المحفوظين. اتصل بالنت عشان الذكاء الاصطناعي يشرحلك المصطلح فوراً.'}</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="rsl-dict-ai-box">
+        <div class="rsl-dict-ai-head">✨ جاري البحث والشرح بالذكاء الاصطناعي (Gemini)…</div>
+        <p style="margin:0;font-size:0.84rem;opacity:0.8;">بيدور في ملفات المنهج عن «${esc(q)}» وبيجهز الترجمة والشرح بالعربي والإنجليزي.</p>
+      </div>
+    `;
+
+    const ctx = gatherDictContext(q);
+    const prompt = `اشرح لي مصطلح السكك الحديدية أو الميكانيكا/الديزل التالي كقاموس هندسي واضح ومرتب بدون أي علامات دولار أو LaTeX: "${q}".
+رتّب الإجابة في 4 نقاط قصيرة وواضحة فقط:
+1. الترجمة العربية:
+2. المعنى بالعامية المصرية (بإيجاز ووضوح):
+3. English Definition:
+4. فين بيظهر في المنهج أو مثال عملي:`;
+
+    fetch(workerUrl.replace(/\/$/, ''), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: prompt, context: ctx, history: [] })
+    })
+      .then((resp) => resp.json().then((data) => ({ ok: resp.ok, data })).catch(() => ({ ok: false, data: {} })))
+      .then(({ ok, data }) => {
+        if (!ok || !data.answer) {
+          container.innerHTML = `
+            <div class="rsl-dict-ai-box is-warn">
+              <div class="rsl-dict-ai-head">⚠️ تعذّر الشرح بالذكاء الاصطناعي مؤقتاً</div>
+              <p style="margin:0;font-size:0.84rem;">${data.error === 'RATE_LIMIT' ? 'في ضغط مؤقت على الخطة المجانية — جرّب تاني بعد ثواني.' : 'تأكد من الاتصال بالإنترنت أو جرّب تاني بعد شوية.'}</p>
+            </div>
+          `;
+          return;
+        }
+        const formatted = window.RSL_FORMAT_AI
+          ? window.RSL_FORMAT_AI(data.answer)
+          : esc(data.answer).replace(/\n/g, '<br>');
+        container.innerHTML = `
+          <div class="rsl-dict-ai-box is-ready">
+            <div class="rsl-dict-ai-head">
+              <span>✨ قاموس Gemini الذكي — «${esc(q)}»</span>
+              ${ctx ? '<span class="rsl-badge">مدعوم بملفات المنهج</span>' : '<span class="rsl-badge">شرح هندسي عام</span>'}
+            </div>
+            <div class="rsl-dict-ai-body">${formatted}</div>
+          </div>
+        `;
+      })
+      .catch(() => {
+        container.innerHTML = `
+          <div class="rsl-dict-ai-box is-warn">
+            <div class="rsl-dict-ai-head">⚠️ تعذّر الاتصال</div>
+            <p style="margin:0;font-size:0.84rem;">تحقق من الاتصال بالإنترنت وجرّب تضغط زرار الذكاء الاصطناعي تاني.</p>
+          </div>
+        `;
+      });
+  }
+
   function renderGlossaryTab(el) {
     const gloss = window.RAILWAY_GLOSSARY || [];
+    const workerUrl = window.RSL_WORKER_URL || 'https://railway-ai.youssefelsaman2006.workers.dev';
     el.innerHTML = `
-      <input type="search" id="rsl-gloss-q" class="rsl-search-input" placeholder="ابحث بمصطلح إنجليزي أو عربي..." />
-      <p style="font-size:0.78rem;opacity:0.72;margin:0 0 10px;">عدد المصطلحات الموثقة من ملفات المنهج: <b>${gloss.length}</b> مصطلح.</p>
+      <div class="rsl-dict-search-row">
+        <input type="search" id="rsl-gloss-q" class="rsl-search-input" style="margin:0;flex:1;" placeholder="ابحث عن أي مصطلح إنجليزي أو عربي..." />
+        <button type="button" class="dash-chip continue-btn" id="rsl-gloss-ai-btn">✨ اشرح بالذكاء الاصطناعي</button>
+      </div>
+      <p style="font-size:0.78rem;opacity:0.74;margin:0 0 10px;">
+        القاموس مدمج بـ <b>${gloss.length}</b> مصطلح محفوظ أوفلاين + <b>بحث ذكي بـ Gemini</b> لأي كلمة تانية في المنهج. اضغط على أي مصطلح لشرحه بالعربي والإنجليزي.
+      </p>
+      <div id="rsl-gloss-ai-out"></div>
       <div id="rsl-gloss-list" class="rsl-result-list"></div>
     `;
     const inp = el.querySelector('#rsl-gloss-q');
+    const aiBtn = el.querySelector('#rsl-gloss-ai-btn');
+    const aiOut = el.querySelector('#rsl-gloss-ai-out');
     const out = el.querySelector('#rsl-gloss-list');
-    function draw() {
+
+    function getFiltered() {
       const q = (inp.value || '').trim().toLowerCase();
-      const filtered = gloss.filter((g) => !q || `${g.en} ${g.ar} ${g.def} ${g.category} ${(g.related || []).join(' ')}`.toLowerCase().includes(q));
+      return gloss.filter((g) => !q || `${g.en} ${g.ar} ${g.def} ${g.category} ${(g.related || []).join(' ')}`.toLowerCase().includes(q));
+    }
+
+    function draw() {
+      const q = (inp.value || '').trim();
+      const filtered = getFiltered();
+      if (!filtered.length && q) {
+        out.innerHTML = `
+          <div style="text-align:center;padding:14px 10px;opacity:0.88;">
+            <p style="margin:0 0 8px;">«${esc(q)}» مش موجود في المصطلحات المحفوظة أوفلاين.</p>
+            <button type="button" class="dash-chip continue-btn" id="rsl-gloss-ai-empty">✨ دوّر واشرحه بالذكاء الاصطناعي</button>
+          </div>
+        `;
+        out.querySelector('#rsl-gloss-ai-empty')?.addEventListener('click', () => {
+          renderAiDictResult(aiOut, q, workerUrl, filtered);
+        });
+        return;
+      }
       out.innerHTML = filtered.map((g) => `
         <div class="glossary-card">
           <div class="glossary-top">
@@ -393,14 +523,36 @@
           <div class="glossary-meta">
             <span class="rsl-badge">${esc(g.category)}</span>
             <span>${esc(g.source)}</span>
+            <button type="button" class="glossary-rel-btn rsl-dict-deep-btn" data-ai-term="${esc(g.en)}">✨ شرح أعمق بالـ AI</button>
             ${(g.related || []).map((rel) => `<button type="button" class="glossary-rel-btn" data-rel="${esc(rel)}">${esc(rel)}</button>`).join('')}
           </div>
         </div>
-      `).join('') || `<p style="opacity:0.7;text-align:center;">لا توجد مصطلحات مطابقة.</p>`;
+      `).join('');
       out.querySelectorAll('[data-rel]').forEach((b) => {
-        b.addEventListener('click', () => { inp.value = b.dataset.rel; draw(); });
+        b.addEventListener('click', () => { inp.value = b.dataset.rel; draw(); aiOut.innerHTML = ''; });
+      });
+      out.querySelectorAll('[data-ai-term]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const term = b.dataset.aiTerm;
+          inp.value = term;
+          renderAiDictResult(aiOut, term, workerUrl, filtered);
+          aiOut.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
       });
     }
+
+    aiBtn.addEventListener('click', () => {
+      const q = (inp.value || '').trim();
+      if (!q) { inp.focus(); return; }
+      renderAiDictResult(aiOut, q, workerUrl, getFiltered());
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const q = (inp.value || '').trim();
+        if (q) renderAiDictResult(aiOut, q, workerUrl, getFiltered());
+      }
+    });
     inp.addEventListener('input', draw);
     draw();
   }
@@ -485,23 +637,71 @@
     });
   }
 
-  /* ---- Tab 6: Flashcards with Simple Spaced Review ---- */
+  /* ---- Tab 6: Flashcards with Subject Filter (All 7 Subjects) & Spaced Review ---- */
+  const FC_STATE_KEY = 'rsl_fc_state_v1';
+  let fcSubjectFilter = 'all';
+
+  function getAllFlashcards() {
+    const builtIn = (window.FLASHCARDS_DECK || []).map((c) => ({ ...c, builtIn: true }));
+    const custom = readJSON(KEYS.FLASHCARDS, []).map((c, i) => ({
+      ...c,
+      id: c.id || `custom-${i}`,
+      subjectId: c.subjectId || 'custom',
+      subjectLabel: c.subjectLabel || 'بطاقاتي الخاصة',
+      subjectShort: c.subjectShort || 'خاصة',
+      tag: c.tag || 'مضافة يدوياً',
+      builtIn: false,
+      customIdx: i
+    }));
+    const state = readJSON(FC_STATE_KEY, {});
+    return [...builtIn, ...custom].map((c) => ({
+      ...c,
+      due: c.builtIn ? (state[c.id] || 0) : (c.due || 0)
+    }));
+  }
+
   function renderFlashcardsTab(el) {
-    const cards = readJSON(KEYS.FLASHCARDS, []);
-    const due = cards.map((c, idx) => ({ ...c, idx })).filter((c) => !c.due || c.due <= Date.now());
+    const allCards = getAllFlashcards();
+    const subjects = window.FLASHCARDS_SUBJECTS || [];
+    const customCount = allCards.filter((c) => !c.builtIn).length;
+
+    const filtered = fcSubjectFilter === 'all'
+      ? allCards
+      : allCards.filter((c) => c.subjectId === fcSubjectFilter);
+
+    const now = Date.now();
+    const due = filtered.filter((c) => !c.due || c.due <= now);
     const active = due[fcIndex % Math.max(1, due.length)];
 
+    const pills = [
+      { id: 'all', label: `الكل (${allCards.length})` },
+      ...subjects.map((s) => ({
+        id: s.id,
+        label: `${s.short} (${allCards.filter((c) => c.subjectId === s.id).length})`
+      })),
+      ...(customCount ? [{ id: 'custom', label: `خاصة (${customCount})` }] : [])
+    ];
+
     el.innerHTML = `
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <input type="text" id="fc-front" class="rsl-search-input" style="margin:0;flex:1;min-width:160px;" placeholder="السؤال / المصطلح (الوجه)" />
-        <input type="text" id="fc-back" class="rsl-search-input" style="margin:0;flex:1;min-width:160px;" placeholder="الإجابة (الظهر)" />
-        <button type="button" class="dash-chip continue-btn" id="fc-add">+ إضافة بطاقة</button>
+      <div class="fc-subject-pills" role="tablist" aria-label="اختر المادة">
+        ${pills.map((p) => `
+          <button type="button" class="fc-pill ${fcSubjectFilter === p.id ? 'active' : ''}" data-fc-sub="${esc(p.id)}">${esc(p.label)}</button>
+        `).join('')}
       </div>
-      <p style="font-size:0.8rem;opacity:0.75;margin:0 0 10px;">إجمالي البطاقات: <b>${cards.length}</b> • مستحقة للمراجعة الآن: <b>${due.length}</b></p>
+
+      <p style="font-size:0.8rem;opacity:0.78;margin:6px 0 10px;">
+        بطاقات القسم: <b>${filtered.length}</b> • مستحقة للمراجعة الآن: <b>${due.length}</b>
+        ${filtered.length && due.length < filtered.length ? ` • <button type="button" class="fc-reset-link" id="fc-reset-sub">إعادة مراجعة الكل</button>` : ''}
+      </p>
+
       ${active ? `
         <div class="fc-card" id="fc-flip">
-          <small>${fcShowBack ? 'الإجابة (اضغط لقلب البطاقة)' : 'السؤال (اضغط لإظهار الإجابة)'}</small>
-          <div>${esc(fcShowBack ? active.back : active.front)}</div>
+          <div class="fc-card-meta">
+            <span class="rsl-badge">${esc(active.subjectLabel || '')}</span>
+            ${active.tag ? `<span class="fc-tag">${esc(active.tag)}</span>` : ''}
+          </div>
+          <small>${fcShowBack ? 'الإجابة (اضغط لقلب البطاقة)' : 'السؤال / المفهوم (اضغط لإظهار الإجابة)'}</small>
+          <div class="fc-card-text" dir="auto">${esc(fcShowBack ? active.back : active.front)}</div>
         </div>
         ${fcShowBack ? `
           <div class="fc-rate-row">
@@ -510,45 +710,114 @@
             <button type="button" class="fc-rate-btn easy" data-rate="easy">سهل (بعد 3 أيام)</button>
           </div>
         ` : ''}
-      ` : '<p style="text-align:center;opacity:0.75;padding:18px;">مفيش بطاقات مستحقة دلوقتي 🎉 — أضف بطاقاتك الخاصة أو راجعها بعدين.</p>'}
-      ${cards.length ? `
-        <div style="margin-top:16px;" class="rsl-result-list">
-          ${cards.map((c, i) => `
-            <div class="rsl-result-item">
-              <div><strong>${esc(c.front)}</strong><small>${esc(c.back)}</small></div>
-              <button type="button" class="dash-chip" data-fc-del="${i}">حذف</button>
-            </div>
-          `).join('')}
+      ` : '<p style="text-align:center;opacity:0.78;padding:18px;">ممتاز! راجعت كل بطاقات المادة دي دلوقتي 🎉 — اختر مادة تانية أو أضف بطاقة جديدة.</p>'}
+
+      <details class="fc-add-wrap">
+        <summary>+ أضف بطاقة خاصة بك</summary>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <select id="fc-new-sub" class="rsl-search-input" style="margin:0;min-width:160px;flex:0.6;">
+            ${subjects.map((s) => `<option value="${esc(s.id)}" ${fcSubjectFilter === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+            <option value="custom" ${fcSubjectFilter === 'custom' ? 'selected' : ''}>بطاقاتي الخاصة</option>
+          </select>
+          <input type="text" id="fc-front" class="rsl-search-input" style="margin:0;flex:1;min-width:160px;" placeholder="السؤال / المصطلح (الوجه)" />
+          <input type="text" id="fc-back" class="rsl-search-input" style="margin:0;flex:1;min-width:160px;" placeholder="الإجابة (الظهر)" />
+          <button type="button" class="dash-chip continue-btn" id="fc-add">حفظ البطاقة</button>
         </div>
+      </details>
+
+      ${filtered.length ? `
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;opacity:0.85;">عرض كل بطاقات القسم (${filtered.length})</summary>
+          <div style="margin-top:10px;" class="rsl-result-list">
+            ${filtered.map((c) => `
+              <div class="rsl-result-item">
+                <div>
+                  <strong>${esc(c.front)} <span class="rsl-badge">${esc(c.subjectShort || '')}</span></strong>
+                  <small>${esc(c.back)}</small>
+                </div>
+                ${c.builtIn ? '' : `<button type="button" class="dash-chip" data-fc-del="${c.customIdx}">حذف</button>`}
+              </div>
+            `).join('')}
+          </div>
+        </details>
       ` : ''}
     `;
 
-    el.querySelector('#fc-add').addEventListener('click', () => {
-      const front = (el.querySelector('#fc-front').value || '').trim();
-      const back = (el.querySelector('#fc-back').value || '').trim();
-      if (!front || !back) return;
-      cards.push({ front, back, due: Date.now() });
-      writeJSON(KEYS.FLASHCARDS, cards);
+    el.querySelectorAll('[data-fc-sub]').forEach((b) => {
+      b.addEventListener('click', () => {
+        fcSubjectFilter = b.dataset.fcSub;
+        fcIndex = 0;
+        fcShowBack = false;
+        renderFlashcardsTab(el);
+      });
+    });
+
+    el.querySelector('#fc-reset-sub')?.addEventListener('click', () => {
+      const state = readJSON(FC_STATE_KEY, {});
+      const custom = readJSON(KEYS.FLASHCARDS, []);
+      filtered.forEach((c) => {
+        if (c.builtIn) delete state[c.id];
+        else if (custom[c.customIdx]) custom[c.customIdx].due = 0;
+      });
+      writeJSON(FC_STATE_KEY, state);
+      writeJSON(KEYS.FLASHCARDS, custom);
+      fcIndex = 0;
       fcShowBack = false;
       renderFlashcardsTab(el);
       renderDashboard();
     });
-    el.querySelector('#fc-flip')?.addEventListener('click', () => { fcShowBack = !fcShowBack; renderFlashcardsTab(el); });
+
+    el.querySelector('#fc-add')?.addEventListener('click', () => {
+      const front = (el.querySelector('#fc-front').value || '').trim();
+      const back = (el.querySelector('#fc-back').value || '').trim();
+      const subId = el.querySelector('#fc-new-sub')?.value || 'custom';
+      const subObj = subjects.find((s) => s.id === subId);
+      if (!front || !back) return;
+      const custom = readJSON(KEYS.FLASHCARDS, []);
+      custom.push({
+        id: `custom-${Date.now()}`,
+        subjectId: subId,
+        subjectLabel: subObj ? subObj.label : 'بطاقاتي الخاصة',
+        subjectShort: subObj ? subObj.short : 'خاصة',
+        front,
+        back,
+        due: Date.now()
+      });
+      writeJSON(KEYS.FLASHCARDS, custom);
+      fcShowBack = false;
+      renderFlashcardsTab(el);
+      renderDashboard();
+    });
+
+    el.querySelector('#fc-flip')?.addEventListener('click', () => {
+      fcShowBack = !fcShowBack;
+      renderFlashcardsTab(el);
+    });
+
     el.querySelectorAll('[data-rate]').forEach((b) => {
       b.addEventListener('click', () => {
         const ms = b.dataset.rate === 'again' ? 60 * 1000 : b.dataset.rate === 'good' ? 24 * 3600 * 1000 : 3 * 24 * 3600 * 1000;
-        cards[active.idx].due = Date.now() + ms;
-        writeJSON(KEYS.FLASHCARDS, cards);
+        if (active.builtIn) {
+          const state = readJSON(FC_STATE_KEY, {});
+          state[active.id] = Date.now() + ms;
+          writeJSON(FC_STATE_KEY, state);
+        } else {
+          const custom = readJSON(KEYS.FLASHCARDS, []);
+          if (custom[active.customIdx]) custom[active.customIdx].due = Date.now() + ms;
+          writeJSON(KEYS.FLASHCARDS, custom);
+        }
         fcShowBack = false;
         fcIndex++;
         renderFlashcardsTab(el);
         renderDashboard();
       });
     });
+
     el.querySelectorAll('[data-fc-del]').forEach((b) => {
       b.addEventListener('click', () => {
-        cards.splice(parseInt(b.dataset.fcDel, 10), 1);
-        writeJSON(KEYS.FLASHCARDS, cards);
+        const custom = readJSON(KEYS.FLASHCARDS, []);
+        custom.splice(parseInt(b.dataset.fcDel, 10), 1);
+        writeJSON(KEYS.FLASHCARDS, custom);
         fcShowBack = false;
         renderFlashcardsTab(el);
         renderDashboard();
@@ -581,7 +850,7 @@
       el.innerHTML = '<p>المتصفح ده لا يدعم Service Worker / Cache API.</p>';
       return;
     }
-    const cache = await caches.open('rsl-files-v13');
+    const cache = await caches.open('rsl-files-v14');
     const cachedKeys = (await cache.keys()).map((r) => r.url);
     const data = window.STUDY_DATA || { subjects: [] };
     const sampleFiles = [];
