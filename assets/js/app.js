@@ -71,7 +71,7 @@
 
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      let raw = null; try { raw = localStorage.getItem(STORE_KEY); } catch (_) {}
       return raw ? JSON.parse(raw) : {};
     } catch (_) {
       return {};
@@ -355,7 +355,7 @@
   const QUIZ_SCORES_KEY = 'rsl_quiz_scores_v1';
 
   function loadQuizScores() {
-    try { return JSON.parse(localStorage.getItem(QUIZ_SCORES_KEY) || '{}'); } catch { return {}; }
+    try { const v = JSON.parse(localStorage.getItem(QUIZ_SCORES_KEY) || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch { return {}; }
   }
 
   function saveQuizScore(subjectId, sheetKey, correct, total) {
@@ -1283,11 +1283,18 @@
       externalUrl: opts.externalUrl || '',
       blobUrl: opts.isBlob ? opts.pdfUrl : null
     };
+    window.RSL_CURRENT_READER = state.reader;
+    if (window.RSL_FEATURES && !opts.isBlob) {
+      window.RSL_FEATURES.recordOpen(state.reader);
+      const bmBtn = document.getElementById('reader-bookmark');
+      if (bmBtn) bmBtn.textContent = window.RSL_FEATURES.isBookmarked(state.reader.pdfUrl) ? '★ محفوظ' : '☆ مفضلة';
+    }
     $('#reader-modal').classList.add('open');
     document.body.style.overflow = 'hidden';
     renderReader();
   }
 
+  window.RSL_OPEN_READER = openReader;
   function closeReader() {
     $('#reader-modal').classList.remove('open');
     document.body.style.overflow = '';
@@ -1335,6 +1342,7 @@
 
     if (r.mode === 'img' && r.previewPrefix) {
       badge.textContent = `${r.page} / ${r.pageCount}`;
+      if (window.RSL_FEATURES && r.pdfUrl) window.RSL_FEATURES.savePosition(r.pdfUrl, r.page);
       body.innerHTML = `
         <div class="reader-img-wrap">
           <img class="reader-page-img" style="--rz:${r.zoom}" src="${r.previewPrefix}_p${r.page}.jpg" alt="${esc(r.title)} صفحة ${r.page}" />
@@ -1378,14 +1386,14 @@
       } else if (isHtmlFile) {
         badge.textContent = 'HTML';
         body.innerHTML = `<iframe class="reader-iframe" src="${esc(r.pdfUrl)}" title="${esc(r.title)}"></iframe>`;
-      } else if ((isPdfFile || isPptFile) && isHttp && !r.blobUrl && (isMobile || isPptFile || r.useGview)) {
+      } else if ((isPdfFile || isPptFile) && isHttp && !r.blobUrl && !r.forceNative && (isMobile || isPptFile || r.useGview)) {
         const absUrl = new URL(r.pdfUrl, window.location.href).href;
         const gviewUrl = `https://docs.google.com/gview?url=${encodeURIComponent(absUrl)}&embedded=true`;
         badge.textContent = isPptFile ? 'Slides' : 'PDF';
         body.innerHTML = `
           <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;background:#f4f5f7;border-bottom:1px solid rgba(0,0,0,0.08);font-size:0.84rem;">
             <a href="${esc(r.pdfUrl)}" target="_blank" rel="noopener" style="padding:5px 12px;border-radius:999px;background:#1a1a1c;color:#fff;text-decoration:none;font-weight:700;">افتح الملف مباشرة ↗</a>
-            ${isPdfFile ? `<button type="button" id="r-try-native" style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;cursor:pointer;font-weight:700;">العارض المباشر</button>` : ''}
+            ${isPdfFile ? `<button type="button" id="r-try-native" style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;color:#1a1a1c;cursor:pointer;font-weight:700;">العارض المباشر</button>` : ''}
             <a href="${esc(r.pdfUrl)}" download style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;color:#1a1a1c;text-decoration:none;font-weight:700;">تحميل ↓</a>
           </div>
           <iframe class="reader-iframe" src="${esc(gviewUrl)}" title="${esc(r.title)}" allowfullscreen></iframe>
@@ -1393,8 +1401,7 @@
         $('#r-try-native')?.addEventListener('click', () => {
           r.forceNative = true;
           r.useGview = false;
-          const nativeSrc = r.pdfUrl + `#page=${r.page}`;
-          body.innerHTML = `<iframe class="reader-iframe" src="${esc(nativeSrc)}" title="${esc(r.title)}"></iframe>`;
+          renderReader();
         });
       } else {
         badge.textContent = r.pageCount ? `${r.pageCount} صفحة` : 'PDF';
@@ -1402,12 +1409,13 @@
         body.innerHTML = `
           <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;background:#f4f5f7;border-bottom:1px solid rgba(0,0,0,0.08);font-size:0.84rem;">
             <a href="${esc(r.pdfUrl)}" target="_blank" rel="noopener" style="padding:5px 12px;border-radius:999px;background:#1a1a1c;color:#fff;text-decoration:none;font-weight:700;">افتح في تاب جديد ↗</a>
-            ${isHttp && isPdfFile ? `<button type="button" id="r-try-gview" style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;cursor:pointer;font-weight:700;">عرض بـ Google Viewer</button>` : ''}
+            ${isHttp && isPdfFile ? `<button type="button" id="r-try-gview" style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;color:#1a1a1c;cursor:pointer;font-weight:700;">عرض بـ Google Viewer</button>` : ''}
             <a href="${esc(r.pdfUrl)}" download style="padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.18);background:#fff;color:#1a1a1c;text-decoration:none;font-weight:700;">تحميل ↓</a>
           </div>
           <iframe class="reader-iframe" src="${esc(src)}" title="${esc(r.title)}"></iframe>
         `;
         $('#r-try-gview')?.addEventListener('click', () => {
+          r.forceNative = false;
           r.useGview = true;
           renderReader();
         });
@@ -1425,6 +1433,17 @@
     return a;
   }
 
+  let examTimerHandle = null;
+  function stopExamTimer() {
+    if (examTimerHandle) { clearInterval(examTimerHandle); examTimerHandle = null; }
+  }
+  function fmtTimer(sec) {
+    const s = Math.max(0, sec | 0);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
   function openExamModal(subj, defaultFilter = 'all') {
     const qs = subj.questions || [];
     if (!qs.length) return;
@@ -1437,11 +1456,16 @@
       filter: activeFilter,
       count: activeFilter !== 'all' ? activeLen : Math.min(15, activeLen),
       instant: true,
+      qType: 'all',
+      timerMin: 0,
+      timeLeft: 0,
+      startedAt: 0,
       pool: [],
       index: 0,
       answers: {},
       score: 0
     };
+    stopExamTimer();
     const modal = $('#exam-modal');
     modal.style.setProperty('--accent', subj.color);
     modal.style.setProperty('--accent-dark', subj.colorDark);
@@ -1455,6 +1479,7 @@
   }
 
   function closeExamModal() {
+    stopExamTimer();
     $('#exam-modal').classList.remove('open');
     document.body.style.overflow = '';
   }
@@ -1500,6 +1525,20 @@
             <button type="button" class="chip-opt ${!ex.instant ? 'active' : ''}" data-ex-mode="final">تصحيح في نهاية الامتحان</button>
           </div>
         </div>
+        <div class="setup-group">
+          <span class="setup-label">نوع الأسئلة:</span>
+          <div class="chip-row">
+            <button type="button" class="chip-opt ${ex.qType === 'all' ? 'active' : ''}" data-ex-qtype="all">الكل</button>
+            <button type="button" class="chip-opt ${ex.qType === 'mcq' ? 'active' : ''}" data-ex-qtype="mcq">اختيار من متعدد (MCQ)</button>
+            <button type="button" class="chip-opt ${ex.qType === 'tf' ? 'active' : ''}" data-ex-qtype="tf">صح وخطأ (T/F)</button>
+          </div>
+        </div>
+        <div class="setup-group">
+          <span class="setup-label">مؤقت الامتحان (اختياري):</span>
+          <div class="chip-row">
+            ${[0, 10, 20, 30, 45].map(m => `<button type="button" class="chip-opt tabular ${ex.timerMin === m ? 'active' : ''}" data-ex-timer="${m}">${m === 0 ? 'بدون وقت' : m + ' دقيقة'}</button>`).join('')}
+          </div>
+        </div>
         <div style="margin-top:26px;display:flex;justify-content:flex-end;">
           <button type="button" class="btn-exam-start" id="ex-begin">ابدأ الامتحان الآن ←</button>
         </div>
@@ -1513,11 +1552,35 @@
       }));
       $$('[data-ex-count]', body).forEach(b => b.addEventListener('click', () => { ex.count = parseInt(b.dataset.exCount, 10); renderExam(); }));
       $$('[data-ex-mode]', body).forEach(b => b.addEventListener('click', () => { ex.instant = b.dataset.exMode === 'instant'; renderExam(); }));
+      $$('[data-ex-qtype]', body).forEach(b => b.addEventListener('click', () => { ex.qType = b.dataset.exQtype; renderExam(); }));
+      $$('[data-ex-timer]', body).forEach(b => b.addEventListener('click', () => { ex.timerMin = parseInt(b.dataset.exTimer, 10) || 0; renderExam(); }));
       $('#ex-begin')?.addEventListener('click', () => {
-        const subset = filterQuestions(allQs, ex.filter);
+        let subset = filterQuestions(allQs, ex.filter);
+        if (ex.qType && ex.qType !== 'all') {
+          const typed = subset.filter(q => (q.type || 'mcq') === ex.qType);
+          if (typed.length) subset = typed;
+        }
         ex.pool = shuffle(subset).slice(0, Math.min(ex.count, subset.length));
         ex.index = 0;
         ex.answers = {};
+        ex.startedAt = Date.now();
+        stopExamTimer();
+        if (ex.timerMin > 0) {
+          ex.timeLeft = ex.timerMin * 60;
+          examTimerHandle = setInterval(() => {
+            if (!state.exam || state.exam.phase !== 'running') { stopExamTimer(); return; }
+            state.exam.timeLeft--;
+            const tp = document.getElementById('ex-timer-val');
+            if (tp) tp.textContent = fmtTimer(state.exam.timeLeft);
+            if (state.exam.timeLeft <= 0) {
+              stopExamTimer();
+              state.exam.phase = 'done';
+              renderExam();
+            }
+          }, 1000);
+        } else {
+          ex.timeLeft = 0;
+        }
         ex.phase = 'running';
         renderExam();
       });
@@ -1532,6 +1595,7 @@
       const letters = ['A', 'B', 'C', 'D'];
 
       body.innerHTML = `
+        ${ex.timerMin > 0 ? `<div class="exam-timer-pill tabular">⏱ الوقت المتبقي: <span id="ex-timer-val">${fmtTimer(ex.timeLeft)}</span></div>` : ''}
         <div class="q-status-bar">
           <span class="tabular">سؤال ${ex.index + 1} من ${ex.pool.length}</span>
           <span>${Object.keys(ex.answers).length} إجابة مسجلة</span>
@@ -1589,8 +1653,27 @@
     const pct = Math.round((correct / ex.pool.length) * 100);
     if (!ex._savedScore) {
       ex._savedScore = true;
-      saveExamScore(ex.subject.id, correct, ex.pool.length);
+      stopExamTimer();
+    saveExamScore(ex.subject.id, correct, ex.pool.length);
     saveQuizScore(ex.subject.id, ex.filter, correct, ex.pool.length);
+    const topicStats = {};
+    ex.pool.forEach((q, idx) => {
+      const k = q.sheet || 'عام';
+      if (!topicStats[k]) topicStats[k] = { ok: 0, total: 0 };
+      topicStats[k].total++;
+      if (ex.answers[idx] === q.ans) topicStats[k].ok++;
+    });
+    const usedSec = ex.startedAt ? Math.round((Date.now() - ex.startedAt) / 1000) : 0;
+    if (window.RSL_FEATURES && !ex._historySaved) {
+      ex._historySaved = true;
+      window.RSL_FEATURES.recordExamHistory({
+        subjectId: ex.subject.id,
+        subjectTitle: ex.subject.enTitle,
+        label: ex.filter === 'all' ? 'كل المنهج' : filterDisplayLabel(ex.filter),
+        correct, total: ex.pool.length, pct,
+        timeUsed: usedSec ? fmtTimer(usedSec) : ''
+      });
+    }
     }
     const circ = 2 * Math.PI * 56;
     const offset = circ - (pct / 100) * circ;
@@ -1612,6 +1695,17 @@
           <button type="button" class="btn-exam-bank" id="ex-new">امتحان جديد</button>
         </div>
       </div>
+      ${Object.keys(topicStats || {}).length ? `
+        <div class="topic-breakdown">
+          <h4 style="font-size:0.92rem;font-weight:900;margin:0 0 8px;">📊 الأداء حسب الموضوع / الشيت:</h4>
+          ${Object.entries(topicStats).map(([k, v]) => `
+            <div class="topic-row">
+              <span>${esc(k)}</span>
+              <strong class="tabular">${Math.round((v.ok / v.total) * 100)}% (${v.ok}/${v.total})</strong>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
       ${missed.length ? `
         <h4 style="font-size:1rem;font-weight:900;margin-bottom:12px;">مراجعة الأسئلة غير الصحيحة / المتروكة:</h4>
         ${missed.map(m => `
