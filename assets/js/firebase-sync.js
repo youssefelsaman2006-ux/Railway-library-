@@ -1,6 +1,8 @@
-/* Railway Study Library — Free Google Sign-In & Cloud Sync (Firebase Spark Plan)
+/* Railway Study Library — Free Google Sign-In & Smart Cloud Sync (Firebase Spark Plan)
  * Zero backend server required. Compatible with GitHub Pages.
  * Each student's data is stored privately under Firestore document: users/{uid}
+ * Smart per-key merge ensures a new phone (with only theme/recent data) NEVER overwrites
+ * exam progress from your computer.
  */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
@@ -42,10 +44,17 @@ const SYNC_KEYS = [
   'rsl_recent_v1'
 ];
 
+const URGENT_KEYS = new Set([
+  'rsl_exam_scores_v1',
+  'rsl_quiz_scores_v1',
+  'rsl_exam_history_v1'
+]);
+
 let app, auth, db;
 let currentUser = null;
 let pushTimer = null;
 let isApplyingRemote = false;
+let lastSyncError = '';
 
 function readLocalBag() {
   const bag = {};
@@ -79,13 +88,129 @@ function writeLocalBag(bag) {
   }
 }
 
-function hasData(bag) {
-  return Object.keys(bag || {}).some((k) => {
-    const v = bag[k];
-    if (Array.isArray(v)) return v.length > 0;
-    if (v && typeof v === 'object') return Object.keys(v).length > 0;
-    return Boolean(v);
-  });
+function isPlainObj(v) {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+// Merge remote and local bags per key so NO exam progress is ever wiped out
+function mergeBags(localBag, remoteBag, localTs, remoteTs) {
+  const out = {};
+
+  // Theme: prefer newer timestamp
+  if (localBag.rsl_theme_v1 || remoteBag.rsl_theme_v1) {
+    out.rsl_theme_v1 = (remoteTs >= localTs ? (remoteBag.rsl_theme_v1 || localBag.rsl_theme_v1) : (localBag.rsl_theme_v1 || remoteBag.rsl_theme_v1));
+  }
+
+  // Exam scores: keep higher bestPct & attempts per subject
+  if (isPlainObj(localBag.rsl_exam_scores_v1) || isPlainObj(remoteBag.rsl_exam_scores_v1)) {
+    const l = isPlainObj(localBag.rsl_exam_scores_v1) ? localBag.rsl_exam_scores_v1 : {};
+    const r = isPlainObj(remoteBag.rsl_exam_scores_v1) ? remoteBag.rsl_exam_scores_v1 : {};
+    const m = {};
+    for (const sid of new Set([...Object.keys(l), ...Object.keys(r)])) {
+      const a = l[sid];
+      const b = r[sid];
+      if (!a) { m[sid] = b; continue; }
+      if (!b) { m[sid] = a; continue; }
+      const aTime = Date.parse(a.updatedAt || '') || 0;
+      const bTime = Date.parse(b.updatedAt || '') || 0;
+      const newer = bTime >= aTime ? b : a;
+      m[sid] = {
+        ...newer,
+        bestPct: Math.max(a.bestPct || 0, b.bestPct || 0),
+        attempts: Math.max(a.attempts || 0, b.attempts || 0)
+      };
+    }
+    out.rsl_exam_scores_v1 = m;
+  }
+
+  // Quiz scores: keep higher best & attempts per quiz key
+  if (isPlainObj(localBag.rsl_quiz_scores_v1) || isPlainObj(remoteBag.rsl_quiz_scores_v1)) {
+    const l = isPlainObj(localBag.rsl_quiz_scores_v1) ? localBag.rsl_quiz_scores_v1 : {};
+    const r = isPlainObj(remoteBag.rsl_quiz_scores_v1) ? remoteBag.rsl_quiz_scores_v1 : {};
+    const m = {};
+    for (const qk of new Set([...Object.keys(l), ...Object.keys(r)])) {
+      const a = l[qk];
+      const b = r[qk];
+      if (!a) { m[qk] = b; continue; }
+      if (!b) { m[qk] = a; continue; }
+      const newer = (b.ts || 0) >= (a.ts || 0) ? b : a;
+      m[qk] = {
+        ...newer,
+        best: Math.max(a.best || 0, b.best || 0),
+        attempts: Math.max(a.attempts || 0, b.attempts || 0)
+      };
+    }
+    out.rsl_quiz_scores_v1 = m;
+  }
+
+  // Exam history: union & deduplicate, newest first
+  if (Array.isArray(localBag.rsl_exam_history_v1) || Array.isArray(remoteBag.rsl_exam_history_v1)) {
+    const l = Array.isArray(localBag.rsl_exam_history_v1) ? localBag.rsl_exam_history_v1 : [];
+    const r = Array.isArray(remoteBag.rsl_exam_history_v1) ? remoteBag.rsl_exam_history_v1 : [];
+    const seen = new Set();
+    const combined = [];
+    for (const item of [...r, ...l]) {
+      if (!item) continue;
+      const key = `${item.ts || item.date || ''}|${item.subjectId || ''}|${item.correct || 0}|${item.total || 0}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push(item);
+    }
+    combined.sort((a, b) => (Date.parse(b.date || b.ts || '') || Number(b.ts || 0) || 0) - (Date.parse(a.date || a.ts || '') || Number(a.ts || 0) || 0));
+    out.rsl_exam_history_v1 = combined.slice(0, 60);
+  }
+
+  // Object-based keys: shallow merge favoring newer bag
+  for (const k of ['rsl_progress_v1', 'rsl_notes_v1', 'rsl_positions_v1', 'rsl_flashcards_v1']) {
+    if (isPlainObj(localBag[k]) || isPlainObj(remoteBag[k])) {
+      const l = isPlainObj(localBag[k]) ? localBag[k] : {};
+      const r = isPlainObj(remoteBag[k]) ? remoteBag[k] : {};
+      out[k] = remoteTs >= localTs ? { ...l, ...r } : { ...r, ...l };
+    } else if (localBag[k] !== undefined || remoteBag[k] !== undefined) {
+      out[k] = remoteTs >= localTs ? (remoteBag[k] ?? localBag[k]) : (localBag[k] ?? remoteBag[k]);
+    }
+  }
+
+  // Bookmarks: union
+  if (Array.isArray(localBag.rsl_bookmarks_v1) || Array.isArray(remoteBag.rsl_bookmarks_v1)) {
+    const l = Array.isArray(localBag.rsl_bookmarks_v1) ? localBag.rsl_bookmarks_v1 : [];
+    const r = Array.isArray(remoteBag.rsl_bookmarks_v1) ? remoteBag.rsl_bookmarks_v1 : [];
+    const seen = new Set();
+    const res = [];
+    for (const b of [...r, ...l]) {
+      const key = typeof b === 'string' ? b : (b && (b.pdfUrl || b.url || b.title)) || JSON.stringify(b);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      res.push(b);
+    }
+    out.rsl_bookmarks_v1 = res;
+  }
+
+  // Recent files: union, max 12
+  if (Array.isArray(localBag.rsl_recent_v1) || Array.isArray(remoteBag.rsl_recent_v1)) {
+    const l = Array.isArray(localBag.rsl_recent_v1) ? localBag.rsl_recent_v1 : [];
+    const r = Array.isArray(remoteBag.rsl_recent_v1) ? remoteBag.rsl_recent_v1 : [];
+    const seen = new Set();
+    const res = [];
+    for (const it of (remoteTs >= localTs ? [...r, ...l] : [...l, ...r])) {
+      const key = typeof it === 'string' ? it : (it && (it.pdfUrl || it.url || it.title)) || JSON.stringify(it);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      res.push(it);
+    }
+    out.rsl_recent_v1 = res.slice(0, 12);
+  }
+
+  return out;
+}
+
+function refreshAllUI() {
+  try {
+    if (typeof window.RSL_RENDER_EVAL === 'function') window.RSL_RENDER_EVAL();
+    if (window.RSL_FEATURES && typeof window.RSL_FEATURES.renderDashboard === 'function') {
+      window.RSL_FEATURES.renderDashboard();
+    }
+  } catch {}
 }
 
 function updateAuthButton(user, statusText) {
@@ -99,8 +224,13 @@ function updateAuthButton(user, statusText) {
   btn.disabled = false;
   if (user) {
     const shortName = (user.displayName || user.email || 'حسابي').split(' ')[0];
-    btn.textContent = `☁️ ${shortName} (خروج)`;
-    btn.title = `متزامن بحساب: ${user.email || ''} — اضغط لتسجيل الخروج`;
+    if (lastSyncError) {
+      btn.textContent = `⚠️ ${shortName} (مشكلة مزامنة)`;
+      btn.title = `المزامنة فشلت: ${lastSyncError}`;
+    } else {
+      btn.textContent = `☁️ ${shortName} (خروج)`;
+      btn.title = `متزامن بحساب: ${user.email || ''} — اضغط لتسجيل الخروج`;
+    }
   } else {
     btn.textContent = '🔐 دخول بـ Google';
     btn.title = 'تسجيل الدخول بحساب جوجل لمزامنة تقدمك بين كل أجهزتك';
@@ -115,23 +245,22 @@ async function pullAndMerge(user) {
     const localBag = readLocalBag();
     const localTs = parseInt(localStorage.getItem('rsl_last_local_change') || '0', 10) || 0;
 
+    let merged = localBag;
     if (snap.exists()) {
       const remote = snap.data() || {};
       const remoteBag = remote.data || {};
       const remoteTs = remote.updatedAt || 0;
-
-      if (hasData(remoteBag) && (remoteTs >= localTs || !hasData(localBag))) {
-        writeLocalBag(remoteBag);
-        if (window.RSL_FEATURES && typeof window.RSL_FEATURES.renderDashboard === 'function') {
-          window.RSL_FEATURES.renderDashboard();
-        }
-        return;
-      }
+      merged = mergeBags(localBag, remoteBag, localTs, remoteTs);
+      writeLocalBag(merged);
+      refreshAllUI();
     }
-    // Otherwise push local progress up to the cloud
-    await pushNow(user, localBag);
+    lastSyncError = '';
+    // Push merged result back up so both devices and Firestore match
+    await pushNow(user, merged);
   } catch (err) {
-    console.warn('[RSL Sync] pull error:', err && err.message ? err.message : err);
+    lastSyncError = (err && (err.code || err.message)) || String(err);
+    console.warn('[RSL Sync] pull error:', lastSyncError);
+    updateAuthButton(currentUser);
   }
 }
 
@@ -147,19 +276,23 @@ async function pushNow(user, bagOverride) {
       updatedAt: ts,
       data: bag
     }, { merge: true });
+    lastSyncError = '';
     try { localStorage.setItem('rsl_last_local_change', String(ts)); } catch {}
+    updateAuthButton(currentUser);
   } catch (err) {
-    console.warn('[RSL Sync] push error:', err && err.message ? err.message : err);
+    lastSyncError = (err && (err.code || err.message)) || String(err);
+    console.warn('[RSL Sync] push error:', lastSyncError);
+    updateAuthButton(currentUser);
   }
 }
 
-function schedulePush() {
+function schedulePush(delayMs) {
   if (!currentUser || isApplyingRemote) return;
   try { localStorage.setItem('rsl_last_local_change', String(Date.now())); } catch {}
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
     if (currentUser) pushNow(currentUser);
-  }, 2500);
+  }, typeof delayMs === 'number' ? delayMs : 2000);
 }
 
 // Intercept localStorage.setItem so ANY change in app.js or features.js auto-syncs
@@ -167,7 +300,7 @@ const origSetItem = Storage.prototype.setItem;
 Storage.prototype.setItem = function (key, value) {
   origSetItem.apply(this, arguments);
   if (this === window.localStorage && SYNC_KEYS.includes(key) && !isApplyingRemote) {
-    schedulePush();
+    schedulePush(URGENT_KEYS.has(key) ? 250 : 2000);
   }
 };
 
@@ -185,6 +318,11 @@ function ensureAuthButton() {
   btn.addEventListener('click', async () => {
     if (!auth) return;
     if (currentUser) {
+      if (lastSyncError) {
+        alert('حصلت مشكلة في المزامنة مع Firebase:\n' + lastSyncError + '\n\nتأكد إن Rules في Cloud Firestore منشورة (Publish) بالشكل الصحيح.');
+        await pullAndMerge(currentUser);
+        return;
+      }
       if (confirm('تعمل تسجيل خروج؟ (بياناتك محفوظة على حسابك في جوجل وموجودة محلياً هنا)')) {
         await signOut(auth);
       }
@@ -195,12 +333,11 @@ function ensureAuthButton() {
     try {
       await signInWithPopup(auth, provider);
     } catch (err) {
-      // Fallback to redirect for mobile browsers that block popups
       if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
         await signInWithRedirect(auth, provider);
       } else {
         updateAuthButton(null);
-        alert('تعذّر تسجيل الدخول بـ Google: ' + (err && err.message ? err.message : err) + '\nتأكد إن Google مفعّل في Firebase وإن الدومين youssefelsaman2006-ux.github.io متضاف في Authorized domains.');
+        alert('تعذّر تسجيل الدخول بـ Google: ' + (err && err.message ? err.message : err));
       }
     }
   });
@@ -234,5 +371,12 @@ if (document.readyState === 'loading') {
 }
 
 window.addEventListener('online', () => {
-  if (currentUser) pushNow(currentUser);
+  if (currentUser) pullAndMerge(currentUser);
+});
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && currentUser && pushTimer) {
+    clearTimeout(pushTimer);
+    pushTimer = null;
+    pushNow(currentUser);
+  }
 });

@@ -1075,6 +1075,40 @@
       </section>
     `;
 
+    const lecSums = (window.LECTURE_SUMMARIES && window.LECTURE_SUMMARIES[subj.id]) || [];
+    const summariesHtml = lecSums.length ? `
+      <section class="summaries-section" aria-label="ملخص المحاضرات">
+        <div class="section-head">
+          <h2>ملخص المحاضرات (محاضرة محاضرة)</h2>
+          <span class="count-badge tabular">${lecSums.length} محاضرات</span>
+        </div>
+        <div class="summaries-list">
+          ${lecSums.map((lec, idx) => `
+            <details class="sum-card"${idx === 0 ? ' open' : ''}>
+              <summary>
+                <div class="sum-head-left">
+                  <span class="sum-badge">${esc(lec.num)}</span>
+                  <div class="sum-titles">
+                    <span class="sum-en-title">${esc(lec.title)}</span>
+                    <span class="sum-ar-title">${esc(lec.arTitle)}</span>
+                  </div>
+                </div>
+                <span class="sum-caret" aria-hidden="true">▼</span>
+              </summary>
+              <div class="sum-body">
+                ${(lec.points || []).map(pt => `
+                  <div class="sum-point">
+                    <div class="sum-en">${esc(pt.en)}</div>
+                    <div class="sum-ar">${esc(pt.ar)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          `).join('')}
+        </div>
+      </section>
+    ` : '';
+
     root.innerHTML = `
       <div class="subject-watermark" aria-hidden="true">${getSubjectSVG(subj.iconType)}</div>
 
@@ -1124,6 +1158,7 @@
         ${assignmentsHtml}
         ${localHtml}
         ${formulasHtml}
+        ${summariesHtml}
         ${examHtml}
         ${uploadHtml}
       </main>
@@ -1295,6 +1330,7 @@
   }
 
   window.RSL_OPEN_READER = openReader;
+  window.RSL_RENDER_EVAL = renderEvalPanel;
   function closeReader() {
     $('#reader-modal').classList.remove('open');
     document.body.style.overflow = '';

@@ -9,7 +9,7 @@
   'use strict';
 
   // >>> Paste your Cloudflare Worker URL here (e.g. 'https://railway-ai.YOURNAME.workers.dev') <<<
-  const WORKER_URL = 'https://railway-ai.youssefelsaman2006.workers.dev/';
+  const WORKER_URL = 'https://railway-ai.youssefelsaman2006.workers.dev';
 
   const U = window.RSL_UTILS || {
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
@@ -20,6 +20,11 @@
 
   // Cross-lingual Arabic <-> English railway & mechanics concept bridge.
   const CONCEPT_MAP = [
+    { keys: ['ديزل', 'مضخه حقن', 'مضخة حقن', 'حاقن', 'رشاش', 'بخاخ', 'diesel', 'injector', 'injection pump'], expand: ['diesel', 'injection', 'pump', 'injector', 'crdi'] },
+    { keys: ['كومن ريل', 'common rail', 'crdi'], expand: ['common rail', 'crdi', '1500', '2500', 'ecu'] },
+    { keys: ['مضخه دواره', 'مضخة دوارة', 'rotary', 'distributor'], expand: ['distributor', 'rotary', 'plunger', 'firing order'] },
+    { keys: ['مضخه صف', 'مضخة صف', 'in-line', 'inline', 'jerk', 'helix'], expand: ['in-line', 'jerk', 'helical groove', 'plunger', 'barrel'] },
+    { keys: ['سيتان', 'cetane', 'بtdc', 'btdc', 'atdc', 'tdc', 'bdc', 'soi'], expand: ['cetane', 'btdc', 'soi', 'ignition quality'] },
     { keys: ['طريق دائم', 'سكة حديد', 'سكه حديد', 'خط السكه', 'خط السكة', 'permanent way', 'track structure'], expand: ['permanent way', 'track', 'rails', 'sleepers', 'ballast'] },
     { keys: ['قضيب', 'قضبان', 'rail', 'rails'], expand: ['rail', 'rails', 'permanent way'] },
     { keys: ['فلنكه', 'فلنكات', 'عارضه', 'عوارض', 'فوارش', 'sleeper', 'sleepers', 'tie', 'ties'], expand: ['sleeper', 'sleepers', 'ties', 'concrete sleeper', 'wooden sleeper'] },
@@ -343,6 +348,10 @@
     let out = esc(text);
     out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     out = out.replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.08);padding:1px 4px;border-radius:4px;">$1</code>');
+    // Stacked fractions: [كسر: numerator | denominator]
+    out = out.replace(/\[كسر:\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\]/g, (m, num, den) => (
+      '<span class="rsl-frac" dir="ltr"><span class="rsl-num">' + num.trim() + '</span><span class="rsl-den">' + den.trim() + '</span></span>'
+    ));
     return out;
   }
 
@@ -551,6 +560,25 @@
         font-family: inherit;
       }
       .rsl-ai-send:disabled { opacity: 0.6; cursor: not-allowed; }
+      .rsl-frac {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        vertical-align: middle;
+        margin: 0 4px;
+        line-height: 1.15;
+        font-weight: 800;
+        font-size: 0.94em;
+      }
+      .rsl-frac .rsl-num {
+        padding: 0 5px 2px;
+        border-bottom: 1.8px solid currentColor;
+        text-align: center;
+      }
+      .rsl-frac .rsl-den {
+        padding: 2px 5px 0;
+        text-align: center;
+      }
     `;
     document.head.appendChild(style);
   }
