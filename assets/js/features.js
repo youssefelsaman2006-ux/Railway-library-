@@ -217,9 +217,9 @@
       return;
     }
     try {
-      const cache = await caches.open('rsl-files-v16');
+      const cache = await caches.open('rsl-files-v17');
       const keys = await cache.keys();
-      const shell = await caches.open('rsl-shell-v16');
+      const shell = await caches.open('rsl-shell-v17');
       const skeys = await shell.keys();
       out.textContent = `${keys.length} ملف + ${skeys.length} عنصر واجهة`;
     } catch {
@@ -828,7 +828,31 @@
     });
   }
 
-  /* ---- Tab 7: Printable Formula Cheat Sheet (All Subjects) ---- */
+  /* ---- Tab 7: Printable Bilingual Formula Cheat Sheet (Stacked Fractions!) ---- */
+  function formatFormulaStacked(raw) {
+    // Convert plain text equations like "a / b" or "(a + b) / (c)" into real stacked CSS fractions
+    const safe = esc(raw || '');
+    // Replace common compound parenthesized fractions first, then simple token/token fractions
+    let out = safe
+      // Replace "(... ) / ( ...)"
+      .replace(/\(([^()]{1,42})\)\s*\/\s*\(([^()]{1,42})\)/g,
+        '<span class="fcs-frac" dir="ltr"><span class="fcs-num">$1</span><span class="fcs-den">$2</span></span>')
+      // Replace "token / ( ... )"
+      .replace(/([A-Za-zΑ-Ωα-ωΣΔθμνηαβπ0-9_.²³̄]+)\s*\/\s*\(([^()]{1,36})\)/g,
+        '<span class="fcs-frac" dir="ltr"><span class="fcs-num">$1</span><span class="fcs-den">$2</span></span>')
+      // Replace "( ... ) / token"
+      .replace(/\(([^()]{1,36})\)\s*\/\s*([A-Za-zΑ-Ωα-ωΣΔθμνηαβπ0-9_.²³̄]+)/g,
+        '<span class="fcs-frac" dir="ltr"><span class="fcs-num">$1</span><span class="fcs-den">$2</span></span>')
+      // Replace "token / token" (avoid URLs or km/h or m/s units!)
+      .replace(/(^|[\s=+,·×(])([A-Za-zΑ-Ωα-ωΣΔθμνηαβπ0-9_.²³̄]+)\s*\/\s*([A-Za-zΑ-Ωα-ωΣΔθμνηαβπ0-9_.²³̄]+)(?=$|[\s=+,·×);])/g,
+        (full, pre, num, den) => {
+          const unitPairs = /^(km\/h|m\/s|N\/m|kg\/m|kcal\/kg|kgf\/s|kcal\/h|cm³\/min|L\/h|m³\/s|km\/h\/s)$/i;
+          if (unitPairs.test(`${num}/${den}`)) return full;
+          return `${pre}<span class="fcs-frac" dir="ltr"><span class="fcs-num">${num}</span><span class="fcs-den">${den}</span></span>`;
+        });
+    return out;
+  }
+
   function renderFormulasTab(el) {
     const subjects = window.RSL_GET_VISIBLE_SUBJECTS
       ? window.RSL_GET_VISIBLE_SUBJECTS()
@@ -838,8 +862,8 @@
 
     el.innerHTML = `
       <div class="formulas-top-bar">
-        <p style="margin:0;font-size:0.84rem;opacity:0.8;">
-          مجمّع لك <b>${totalCards}</b> كارت قوانين من <b>${withFormulas.length}</b> مواد (حسب الشعبة المختارة).
+        <p style="margin:0;font-size:0.86rem;opacity:0.85;">
+          <b>${totalCards}</b> كارت قوانين من <b>${withFormulas.length}</b> مواد — بخط واضح، عربي + إنجليزي، وبكسور حقيقية.
         </p>
         <button type="button" class="dash-chip continue-btn" id="rsl-print-formulas">🖨️ طباعة / حفظ PDF</button>
       </div>
@@ -847,19 +871,25 @@
         ${withFormulas.map((s) => `
           <section class="fcs-subject">
             <h4 class="fcs-subj-title" style="border-right-color:${esc(s.color || '#0f8b75')};">
-              ${esc(s.enTitle || s.title)} <small>${esc(s.title)}</small>
+              <span class="fcs-subj-en" dir="ltr">${esc(s.enTitle || s.title)}</span>
+              <small>${esc(s.title)}</small>
             </h4>
             ${s.formulas.map((fc) => `
               <div class="fcs-card">
                 <div class="fcs-card-head">
-                  <strong>${esc(fc.title || '')}</strong>
-                  ${fc.tag ? `<span class="rsl-badge">${esc(fc.tag)}</span>` : ''}
+                  <div class="fcs-head-titles">
+                    ${fc.tag ? `<span class="fcs-en-tag" dir="ltr">${esc(fc.tag)}</span>` : ''}
+                    <strong>${esc(fc.title || '')}</strong>
+                  </div>
                 </div>
                 <div class="fcs-items">
                   ${(fc.items || []).map((it) => `
                     <div class="fcs-item">
-                      <span class="fcs-name">${esc(it.name || '')}</span>
-                      <code class="fcs-eq" dir="ltr">${esc(it.eq || '')}</code>
+                      <div class="fcs-label-col">
+                        ${it.en ? `<span class="fcs-name-en" dir="ltr">${esc(it.en)}</span>` : ''}
+                        <span class="fcs-name-ar">${esc(it.name || '')}</span>
+                      </div>
+                      <div class="fcs-eq" dir="ltr">${formatFormulaStacked(it.eq || '')}</div>
                     </div>
                   `).join('')}
                 </div>
@@ -904,7 +934,7 @@
       el.innerHTML = '<p>المتصفح ده لا يدعم Service Worker / Cache API.</p>';
       return;
     }
-    const cache = await caches.open('rsl-files-v16');
+    const cache = await caches.open('rsl-files-v17');
     const cachedKeys = (await cache.keys()).map((r) => r.url);
     const data = window.STUDY_DATA || { subjects: [] };
     const sampleFiles = [];

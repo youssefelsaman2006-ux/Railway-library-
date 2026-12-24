@@ -8051,10 +8051,12 @@ window.STUDY_DATA = {
                 "title": "قوانين الفلاتر وقدرة مضخة التغذية",
                 "items": [
                     {
+                        "en": "Filter Pressure Drop (Direct Proportionality)",
                         "name": "هبوط الضغط في الفلتر (تناسب طردي)",
                         "eq": "ΔP₂ = ΔP₁ × (Q₂ / Q₁)"
                     },
                     {
+                        "en": "Theoretical Pump Flow Rate",
                         "name": "التدفق النظري للمضخة",
                         "eq": "Qth = Vd × N  (cm³/min → L/h)"
                     },
@@ -8063,6 +8065,7 @@ window.STUDY_DATA = {
                         "eq": "Qactual = ηv × Qth"
                     },
                     {
+                        "en": "Hydraulic Power",
                         "name": "القدرة الهيدروليكية",
                         "eq": "Ph = ΔP (Pa) × Qactual (m³/s)"
                     },

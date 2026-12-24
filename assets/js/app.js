@@ -749,6 +749,8 @@
       </div>
     `;
 
+    panel.querySelector('#btn-exam-notif')?.addEventListener('click', (e) => { e.stopPropagation(); enableExamNotifications(); });
+    panel.querySelector('#btn-exam-ics')?.addEventListener('click', (e) => { e.stopPropagation(); downloadExamIcs(); });
     panel.querySelectorAll('[data-open-subj]').forEach(tr => {
       const go = () => openSubject(tr.dataset.openSubj);
       tr.addEventListener('click', go);
