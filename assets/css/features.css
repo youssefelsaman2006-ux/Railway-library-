@@ -539,3 +539,120 @@ html[data-theme="dark"] textarea::placeholder {
   .rsl-result-item { flex-direction: column; align-items: flex-start; }
   .doc-actions { flex-wrap: wrap; }
 }
+
+/* ===== Lecture-by-Lecture Bilingual Summaries ===== */
+.summaries-section {
+  margin-top: 26px;
+}
+.summaries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sum-card {
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+html[data-theme="dark"] .sum-card {
+  background: #141820;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.sum-card summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 800;
+  user-select: none;
+}
+.sum-card summary::-webkit-details-marker { display: none; }
+.sum-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sum-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(19, 138, 94, 0.14);
+  color: #0b5c3e;
+  font-size: 0.74rem;
+  font-weight: 900;
+  direction: ltr;
+}
+html[data-theme="dark"] .sum-badge {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+.sum-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sum-en-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #111827;
+  direction: ltr;
+  text-align: right;
+}
+html[data-theme="dark"] .sum-en-title { color: #f8fafc; }
+.sum-ar-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+}
+html[data-theme="dark"] .sum-ar-title { color: #94a3b8; }
+.sum-caret {
+  font-size: 0.82rem;
+  opacity: 0.65;
+  transition: transform 0.2s ease;
+}
+.sum-card[open] .sum-caret { transform: rotate(180deg); }
+.sum-body {
+  padding: 0 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+html[data-theme="dark"] .sum-body { border-top-color: rgba(255, 255, 255, 0.09); }
+.sum-point {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.03);
+  border-right: 3px solid #138a5e;
+}
+html[data-theme="dark"] .sum-point {
+  background: rgba(255, 255, 255, 0.04);
+  border-right-color: #34d399;
+}
+.sum-en {
+  direction: ltr;
+  text-align: left;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 5px;
+}
+html[data-theme="dark"] .sum-en { color: #e2e8f0; }
+.sum-ar {
+  direction: rtl;
+  text-align: right;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #0f766e;
+  font-weight: 700;
+}
+html[data-theme="dark"] .sum-ar { color: #6ee7b7; }
