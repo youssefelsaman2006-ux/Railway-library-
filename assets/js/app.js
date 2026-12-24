@@ -1563,6 +1563,8 @@
         ex.pool = shuffle(subset).slice(0, Math.min(ex.count, subset.length));
         ex.index = 0;
         ex.answers = {};
+        ex._savedScore = false;
+        ex._historySaved = false;
         ex.startedAt = Date.now();
         stopExamTimer();
         if (ex.timerMin > 0) {
@@ -1574,7 +1576,7 @@
             if (tp) tp.textContent = fmtTimer(state.exam.timeLeft);
             if (state.exam.timeLeft <= 0) {
               stopExamTimer();
-              state.exam.phase = 'done';
+              state.exam._savedScore = false; state.exam._historySaved = false; state.exam.phase = 'results';
               renderExam();
             }
           }, 1000);
@@ -1638,7 +1640,7 @@
       $('#ex-restart')?.addEventListener('click', () => { ex.phase = 'setup'; renderExam(); });
       $('#ex-next')?.addEventListener('click', () => {
         if (ex.index < ex.pool.length - 1) { ex.index++; renderExam(); }
-        else { ex._savedScore = false; ex.phase = 'results'; renderExam(); }
+        else { ex._savedScore = false; ex._historySaved = false; ex.phase = 'results'; renderExam(); }
       });
       return;
     }
@@ -1651,11 +1653,6 @@
       else missed.push({ q, chosen: ex.answers[idx], idx });
     });
     const pct = Math.round((correct / ex.pool.length) * 100);
-    if (!ex._savedScore) {
-      ex._savedScore = true;
-      stopExamTimer();
-    saveExamScore(ex.subject.id, correct, ex.pool.length);
-    saveQuizScore(ex.subject.id, ex.filter, correct, ex.pool.length);
     const topicStats = {};
     ex.pool.forEach((q, idx) => {
       const k = q.sheet || 'عام';
@@ -1663,17 +1660,22 @@
       topicStats[k].total++;
       if (ex.answers[idx] === q.ans) topicStats[k].ok++;
     });
-    const usedSec = ex.startedAt ? Math.round((Date.now() - ex.startedAt) / 1000) : 0;
-    if (window.RSL_FEATURES && !ex._historySaved) {
-      ex._historySaved = true;
-      window.RSL_FEATURES.recordExamHistory({
-        subjectId: ex.subject.id,
-        subjectTitle: ex.subject.enTitle,
-        label: ex.filter === 'all' ? 'كل المنهج' : filterDisplayLabel(ex.filter),
-        correct, total: ex.pool.length, pct,
-        timeUsed: usedSec ? fmtTimer(usedSec) : ''
-      });
-    }
+    stopExamTimer();
+    if (!ex._savedScore) {
+      ex._savedScore = true;
+      saveExamScore(ex.subject.id, correct, ex.pool.length);
+      saveQuizScore(ex.subject.id, ex.filter, correct, ex.pool.length);
+      const usedSec = ex.startedAt ? Math.round((Date.now() - ex.startedAt) / 1000) : 0;
+      if (window.RSL_FEATURES && !ex._historySaved) {
+        ex._historySaved = true;
+        window.RSL_FEATURES.recordExamHistory({
+          subjectId: ex.subject.id,
+          subjectTitle: ex.subject.enTitle,
+          label: ex.filter === 'all' ? 'كل المنهج' : filterDisplayLabel(ex.filter),
+          correct, total: ex.pool.length, pct,
+          timeUsed: usedSec ? fmtTimer(usedSec) : ''
+        });
+      }
     }
     const circ = 2 * Math.PI * 56;
     const offset = circ - (pct / 100) * circ;
