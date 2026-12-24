@@ -1,0 +1,374 @@
+/* Railway Study Library — Phase 2 Essential Features & Dark Mode */
+
+/* ---------- Quick Utility Toolbar (Topbar) ---------- */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 24, 34, 0.72);
+  backdrop-filter: blur(10px);
+  color: #f4f5f7;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  font-family: inherit;
+}
+.tool-pill:hover {
+  transform: translateY(-1px);
+  background: rgba(30, 41, 59, 0.92);
+}
+
+/* ---------- Student Dashboard ---------- */
+.dashboard-panel {
+  max-width: 1120px;
+  margin: 26px auto 0;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.92));
+  border: 1px solid rgba(26, 26, 28, 0.09);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  color: var(--ink-main, #1a1a1c);
+}
+.dash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.dash-head h3 {
+  font-size: 1.05rem;
+  font-weight: 900;
+  margin: 0;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.dash-stat {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+.dash-stat-label {
+  font-size: 0.78rem;
+  opacity: 0.74;
+  margin-bottom: 4px;
+}
+.dash-stat-val {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.dash-recent {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.dash-recent-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  opacity: 0.75;
+}
+.dash-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #fff;
+  color: #1a1a1c;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.dash-chip:hover {
+  border-color: #138a5e;
+  color: #138a5e;
+}
+.dash-chip.continue-btn {
+  background: #138a5e;
+  color: #fff;
+  border-color: #138a5e;
+}
+
+/* ---------- Tools Modal Shared UI ---------- */
+.rsl-tool-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.rsl-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: transparent;
+  color: inherit;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.rsl-tab.active {
+  background: #1a1a1c;
+  color: #fff;
+  border-color: #1a1a1c;
+}
+.rsl-search-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(15, 23, 42, 0.16);
+  font-size: 0.96rem;
+  font-family: inherit;
+  background: #fff;
+  color: #1a1a1c;
+  margin-bottom: 14px;
+}
+.rsl-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.rsl-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+}
+.rsl-result-item strong {
+  display: block;
+  font-size: 0.92rem;
+}
+.rsl-result-item small {
+  opacity: 0.72;
+  font-size: 0.78rem;
+}
+.rsl-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(19, 138, 94, 0.12);
+  color: #0b5c3e;
+  margin-inline-start: 6px;
+}
+.rsl-note-area {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  font-family: inherit;
+  font-size: 0.9rem;
+  background: #fff;
+  color: #1a1a1c;
+  resize: vertical;
+}
+
+/* ---------- Dictionary Cards ---------- */
+.glossary-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+.glossary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.glossary-en {
+  font-weight: 900;
+  direction: ltr;
+  font-size: 0.96rem;
+}
+.glossary-ar {
+  font-weight: 800;
+  color: #0b5c3e;
+  font-size: 0.92rem;
+}
+.glossary-def {
+  font-size: 0.84rem;
+  margin: 6px 0;
+  line-height: 1.55;
+  direction: ltr;
+  text-align: left;
+}
+.glossary-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.74rem;
+  opacity: 0.76;
+}
+.glossary-rel-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: transparent;
+  color: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+/* ---------- Flashcards ---------- */
+.fc-card {
+  padding: 28px 22px;
+  min-height: 170px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(19, 138, 94, 0.08), rgba(26, 26, 28, 0.04));
+  border: 1.5px solid rgba(19, 138, 94, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 14px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+.fc-card small {
+  font-size: 0.75rem;
+  opacity: 0.65;
+  margin-bottom: 8px;
+}
+.fc-rate-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.fc-rate-btn {
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  color: #fff;
+}
+.fc-rate-btn.again { background: #d63528; }
+.fc-rate-btn.good { background: #0e7490; }
+.fc-rate-btn.easy { background: #138a5e; }
+
+/* ---------- Exam Timer & Topic Breakdown ---------- */
+.exam-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(214, 53, 40, 0.12);
+  color: #b91c1c;
+  font-weight: 900;
+  font-size: 0.88rem;
+  margin-bottom: 10px;
+}
+.topic-breakdown {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.04);
+}
+.topic-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.1);
+  font-size: 0.84rem;
+}
+.topic-row:last-child { border-bottom: none; }
+
+/* ---------- Persistent Dark Mode ---------- */
+html[data-theme="dark"] body {
+  background: #0b0f17 !important;
+  color: #e5e7eb !important;
+}
+html[data-theme="dark"] .shelf-section {
+  background: #0b0f17 !important;
+  color: #e5e7eb !important;
+}
+html[data-theme="dark"] .shelf-title,
+html[data-theme="dark"] .shelf-sub,
+html[data-theme="dark"] .shelf-footer-note {
+  color: #e5e7eb !important;
+}
+html[data-theme="dark"] .dashboard-panel,
+html[data-theme="dark"] .eval-panel,
+html[data-theme="dark"] .exam-schedule-panel,
+html[data-theme="dark"] .dialog-card,
+html[data-theme="dark"] .doc-row,
+html[data-theme="dark"] .hl-card,
+html[data-theme="dark"] .q-card,
+html[data-theme="dark"] .bank-item {
+  background: #141c2b !important;
+  color: #e5e7eb !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="dark"] .dash-stat,
+html[data-theme="dark"] .rsl-result-item,
+html[data-theme="dark"] .glossary-card,
+html[data-theme="dark"] .topic-breakdown {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .dash-chip,
+html[data-theme="dark"] .rsl-search-input,
+html[data-theme="dark"] .rsl-note-area {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html[data-theme="dark"] .dash-chip.continue-btn {
+  background: #138a5e !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] .rsl-tab.active {
+  background: #138a5e !important;
+  border-color: #138a5e !important;
+}
+html[data-theme="dark"] .glossary-ar {
+  color: #34d399 !important;
+}
+html[data-theme="dark"] .view-subject {
+  background: #0b0f17 !important;
+  color: #e5e7eb !important;
+}
+
+/* ---------- Mobile Polish ---------- */
+@media (max-width: 680px) {
+  .topbar-actions { gap: 5px; }
+  .tool-pill { padding: 6px 9px; font-size: 0.74rem; }
+  .dashboard-panel { padding: 14px; border-radius: 16px; margin-inline: 10px; }
+  .rsl-result-item { flex-direction: column; align-items: flex-start; }
+  .doc-actions { flex-wrap: wrap; }
+}
