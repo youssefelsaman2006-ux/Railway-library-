@@ -1,8 +1,8 @@
 /* Railway Study Library — Offline Service Worker (GitHub Pages compatible)
  * Strictly caches ONLY the app shell + files explicitly fetched/cached by the student.
  */
-const SHELL_CACHE = 'rsl-shell-v3';
-const FILES_CACHE = 'rsl-files-v3';
+const SHELL_CACHE = 'rsl-shell-v4';
+const FILES_CACHE = 'rsl-files-v4';
 
 const SHELL_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const SHELL_ASSETS = [
   './assets/js/glossary-data.js',
   './assets/js/app.js',
   './assets/js/features.js',
+  './assets/js/firebase-sync.js',
   './assets/icon-192.svg',
   './assets/icon-512.svg'
 ];
