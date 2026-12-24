@@ -6,6 +6,9 @@
   <title>مكتبة السكك الحديدية | الفرقة الثالثة</title>
   <meta name="description" content="مكتبة مذاكرة تفاعلية ثلاثية الأبعاد لمواد تكنولوجيا السكك الحديدية — ملخصات، حلول الشيتات، قارئ PDF مزدوج، وامتحانات MCQ أوفلاين." />
   <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#111827" />
   <link rel="stylesheet" href="assets/css/styles.css" />
@@ -29,9 +32,10 @@
         <button type="button" class="tool-pill" id="rsl-search-btn" title="Ctrl+K">🔎 بحث</button>
         <button type="button" class="tool-pill" id="rsl-gloss-btn">📘 القاموس</button>
         <button type="button" class="tool-pill" id="rsl-fc-btn">🃏 Flashcards</button>
+        <button type="button" class="tool-pill" id="rsl-formulas-btn">📐 القوانين</button>
         <button type="button" class="tool-pill" id="rsl-theme-btn">🌙 داكن</button>
         <a href="#shelf" class="topbar-chip">
-          <span>الـ 7 مواد</span>
+          <span id="topbar-subj-count">الـ 7 مواد</span>
           <span aria-hidden="true">↓</span>
         </a>
       </div>
@@ -85,7 +89,8 @@
       </div>
 
       <div class="shelf-stage">
-        <div id="books-carousel" class="books-carousel" role="list" aria-label="رف كتب المواد الدراسية"></div>
+        <div id="branch-filter-bar" class="branch-filter-bar" aria-label="اختر الشعبة"></div>
+      <div id="books-carousel" class="books-carousel" role="list" aria-label="رف كتب المواد الدراسية"></div>
         <div class="shelf-floor" aria-hidden="true"></div>
       </div>
 
@@ -190,6 +195,7 @@
   <script src="assets/js/app.js"></script>
   <script src="assets/js/features.js"></script>
   <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/calculator.js"></script>
   <script type="module" src="assets/js/firebase-sync.js"></script>
 </body>
 </html>
