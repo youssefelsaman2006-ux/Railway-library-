@@ -1,14 +1,15 @@
-/* Railway Study Library — Offline Railway Assistant + NotebookLM Launcher
- * Combines:
- *   - Method 3: Instant offline Q&A search across all 538 verified questions,
- *               32 verified bilingual glossary terms, formulas, and course files.
- *   - Method 1: One-tap button to open your shared NotebookLM notebook for deep AI answers.
+/* Railway Study Library — Hybrid Railway AI Assistant
+ * Online mode:  Sends your question + relevant curriculum snippets to your free Cloudflare Worker
+ *               (which calls Google Gemini API safely without exposing any API key on GitHub).
+ * Offline mode: Automatically falls back to the built-in Arabic <-> English bilingual search across
+ *               all 538 verified Q&As, 32 glossary terms, 11 formula cards, 6 subjects' files,
+ *               and the official final exam schedule.
  */
 (function () {
   'use strict';
 
-  // >>> Paste your shared NotebookLM link here when ready <<<
-  const NOTEBOOKLM_URL = '';
+  // >>> Paste your Cloudflare Worker URL here (e.g. 'https://railway-ai.YOURNAME.workers.dev') <<<
+  const WORKER_URL = '';
 
   const U = window.RSL_UTILS || {
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
@@ -17,48 +18,249 @@
   };
   const esc = U.esc;
 
+  // Cross-lingual Arabic <-> English railway & mechanics concept bridge.
+  const CONCEPT_MAP = [
+    { keys: ['طريق دائم', 'سكة حديد', 'سكه حديد', 'خط السكه', 'خط السكة', 'permanent way', 'track structure'], expand: ['permanent way', 'track', 'rails', 'sleepers', 'ballast'] },
+    { keys: ['قضيب', 'قضبان', 'rail', 'rails'], expand: ['rail', 'rails', 'permanent way'] },
+    { keys: ['فلنكه', 'فلنكات', 'عارضه', 'عوارض', 'فوارش', 'sleeper', 'sleepers', 'tie', 'ties'], expand: ['sleeper', 'sleepers', 'ties', 'concrete sleeper', 'wooden sleeper'] },
+    { keys: ['زلط', 'صابوره', 'حصباء', 'بحص', 'ballast'], expand: ['ballast', 'track', 'formation', 'subgrade'] },
+    { keys: ['جسور التربه', 'تأسيس', 'تربه', 'تحتيه', 'subgrade', 'formation'], expand: ['formation', 'subgrade', 'ballast'] },
+    { keys: ['مقياس قياسي', 'مقياس السكه', 'اتساع السكه', 'gauge', '1435', 'ستاندرد جيدج'], expand: ['gauge', 'standard gauge', '1435', 'broad gauge', 'narrow gauge'] },
+    { keys: ['رفع جانبي', 'الرفع الجانبي', 'ارتفاع خارجي', 'كانت', 'cant', 'superelevation', 'سوبر اليفيشن'], expand: ['cant', 'superelevation', 'cant deficiency', 'equilibrium cant', 'curve'] },
+    { keys: ['قضيب ملحوم طويل', 'قضبان ملحومه طويله', 'ملحوم طويل', 'lwr', 'long welded'], expand: ['lwr', 'long welded rail', 'breathing length', 'anchor length', 'sej'] },
+    { keys: ['قضيب ملحوم مستمر', 'قضبان ملحومه مستمره', 'ملحوم مستمر', 'cwr', 'continuous welded'], expand: ['cwr', 'continuous welded rail', 'thermal stress', 'buckling', 'stress free'] },
+    { keys: ['قضيب ملحوم', 'قضبان ملحومه', 'welded rail', 'welded track'], expand: ['lwr', 'cwr', 'welded', 'welding', 'thermal stress'] },
+    { keys: ['طول التنفس', 'تنفس القضيب', 'breathing length', 'breathing'], expand: ['breathing length', 'lwr', 'expansion', 'sej'] },
+    { keys: ['طول التثبيت', 'تثبيت', 'anchor length', 'anchor'], expand: ['anchor length', 'lwr', 'fixed zone'] },
+    { keys: ['وصلة تمدد', 'وصله تمدد', 'فواصل التمدد', 'فاصل تمدد', 'sej', 'expansion joint', 'switch expansion'], expand: ['sej', 'switch expansion joint', 'expansion', 'gap', 'breathing'] },
+    { keys: ['قضبان تهدئه', 'قضيب تهدئه', 'قضبان فصل', 'buffer rail', 'buffer rails'], expand: ['buffer rail', 'buffer rails', 'lwr'] },
+    { keys: ['وصلة قضبان', 'وصله قضبان', 'وصلة سمكه', 'فيش بليت', 'fish plate', 'fishplate'], expand: ['fish plate', 'fishplate', 'joint', 'slotted', 'compromise', 'joggled'] },
+    { keys: ['وصلة توفيقيه', 'وصله توفيقيه', 'compromise'], expand: ['compromise fish plate', 'fish plate'] },
+    { keys: ['وصلة طوارئ', 'وصله طوارئ', 'joggled'], expand: ['joggled fish plate', 'emergency', 'crack'] },
+    { keys: ['ثقوب مسامير', 'ثقب بيضاوي', 'بيضاويه', 'slotted bolt'], expand: ['slotted bolt holes', 'bolt', 'expansion'] },
+    { keys: ['زحف القضبان', 'زحف القضيب', 'زحف', 'creep', 'rail creep'], expand: ['rail creep', 'creep', 'longitudinal'] },
+    { keys: ['كلبس', 'مشبك', 'تثبيت مرن', 'fastening', 'elastic clip', 'pandrol', 'clip'], expand: ['elastic rail clip', 'clip', 'fastening', 'pandrol', 'pad'] },
+    { keys: ['وساده مطاطيه', 'وسادة مطاطية', 'باد', 'rubber pad', 'rail pad'], expand: ['rubber rail pad', 'pad', 'insulation', 'damping'] },
+    { keys: ['دائره التراك', 'دائرة التراك', 'اشارات', 'إشارات', 'track circuit', 'signaling'], expand: ['track circuit', 'insulation', 'signal', 'signaling'] },
+    { keys: ['اختبار السقوط', 'فحص السقوط', 'سقوط بالثقل', 'تاب تست', 'falling weight', 'tup test', 'tup'], expand: ['falling weight', 'tup test', 'impact', 'rail test'] },
+    { keys: ['اختبار الشد', 'فحص الشد', 'مقاومه الشد', 'tensile test', 'tensile'], expand: ['tensile test', 'yield strength', 'ultimate tensile', 'uts', 'elongation'] },
+    { keys: ['اجهاد الخضوع', 'إجهاد الخضوع', 'خضوع', 'yield strength', 'yield'], expand: ['yield strength', 'yield', 'tensile'] },
+    { keys: ['اقصي مقاومه شد', 'أقصى مقاومة شد', 'uts', 'ultimate tensile'], expand: ['ultimate tensile strength', 'uts', 'tensile'] },
+    { keys: ['اختبار المطرقه', 'فحص المطرقه', 'شاكوش', 'hammer test', 'hammer'], expand: ['hammer test', 'hammer', 'loose'] },
+    { keys: ['موجات فوق صوتيه', 'الموجات فوق الصوتيه', 'التراسونيك', 'فحص غير اتلافي', 'ultrasonic', 'ndt', 'flaw'], expand: ['ultrasonic', 'flaw detection', 'ndt', 'defect', 'internal crack'] },
+    { keys: ['عيوب القضبان', 'كسر القضيب', 'شروخ', 'انبعاج', 'التواء', 'defect', 'buckling', 'crack'], expand: ['buckling', 'defect', 'crack', 'flaw', 'thermal stress'] },
+    { keys: ['لحام', 'الومينوثيرميك', 'ثيرميت', 'ومضي', 'welding', 'thermit', 'flash butt', 'aluminothermic'], expand: ['welding', 'weld', 'aluminothermic', 'thermit', 'flash butt'] },
+    { keys: ['اجهاد حراري', 'إجهاد حراري', 'تمدد حراري', 'حراره', 'thermal stress', 'temperature'], expand: ['thermal stress', 'temperature', 'expansion', 'buckling', 'stress free'] },
+    { keys: ['اختبار التجميع', 'تجميع', 'assembly'], expand: ['assembly', 'testing', 'inspection'] },
+    { keys: ['صيانه', 'صيانة', 'اغلاق المسار', 'إغلاق المسار', 'possession', 'maintenance'], expand: ['possession', 'maintenance window', 'maintenance'] },
+    { keys: ['سرعه قصوي', 'سرعة قصوى', 'اقصي سرعه', 'أقصى سرعة', 'crest speed', 'vm'], expand: ['crest speed', 'maximum speed', 'vm', 'speed'] },
+    { keys: ['سرعه متوسطه', 'سرعة متوسطة', 'متوسط السرعه', 'average speed', 'va'], expand: ['average speed', 'va', 'stop', 'speed'] },
+    { keys: ['سرعه الجدول', 'سرعة الجدول', 'schedule speed', 'vs'], expand: ['schedule speed', 'vs', 'stop time', 'station'] },
+    { keys: ['استهلاك الطاقه', 'استهلاك الطاقة', 'طاقه نوعيه', 'sec', 's.e.c', 'specific energy'], expand: ['specific energy consumption', 's.e.c', 'energy', 'traction'] },
+    { keys: ['قطارات سريعه', 'قطار سريع', 'سكك سريعه', 'hsr', 'high speed', 'تحديث السكك', 'modernization'], expand: ['high speed', 'hsr', 'modernization', 'track geometry'] },
+    { keys: ['منحني', 'منحنيات', 'قوس', 'منحني انتقالي', 'curve', 'curves', 'transition'], expand: ['curve', 'transition curve', 'cant', 'radius', 'centrifugal'] },
+    { keys: ['ميل', 'ميول', 'انحدار', 'gradient', 'grade', 'slope'], expand: ['gradient', 'ruling gradient', 'grade', 'resistance'] },
+    { keys: ['مقاومه القطار', 'مقاومة القطار', 'قوه الجر', 'جر', 'resistance', 'tractive', 'traction', 'braking', 'فرمله', 'فرامل'], expand: ['resistance', 'tractive', 'traction', 'braking', 'acceleration', 'train movement'] },
+    { keys: ['تفريعه', 'تحويله', 'مفتاح', 'turnout', 'switch', 'crossing', 'points'], expand: ['turnout', 'switch', 'crossing', 'points'] },
+    { keys: ['ينزل من القطار', 'نزول', 'disembark', 'alighting'], expand: ['disembark', 'board', 'platform', 'passenger'] },
+    { keys: ['وحدات', 'تحويل وحدات', 'نظام دولي', 'units', 'conversion'], expand: ['units', 'si', 'conversion', 'applied mechanics', 'شيت 1'] },
+    { keys: ['مفاهيم اساسيه', 'مفاهيم أساسية', 'كميات قياسيه', 'متجهات', 'scalar', 'vector', 'basic concepts'], expand: ['vector', 'scalar', 'applied mechanics', 'شيت 2'] },
+    { keys: ['قوانين القوي', 'قوانين القوى', 'محصله', 'اتزان', 'لامي', 'تحليل قوي', 'forces', 'equilibrium', 'resultant', 'lami'], expand: ['force', 'resultant', 'equilibrium', 'law', 'applied mechanics', 'شيت 3'] },
+    { keys: ['عزم', 'عزوم', 'ازدواج', 'فاريجنون', 'moment', 'moments', 'couple', 'torque', 'varignon'], expand: ['moment', 'couple', 'varignon', 'applied mechanics', 'شيت 4'] },
+    { keys: ['مركز الثقل', 'مركز ثقل', 'سنترويد', 'cg', 'c.g', 'center of gravity', 'centroid'], expand: ['center of gravity', 'centroid', 'c.g', 'cg', 'شيت 5'] },
+    { keys: ['احتكاك', 'قوه الاحتكاك', 'friction'], expand: ['friction', 'coefficient', 'static', 'kinetic'] },
+    { keys: ['انجليزي', 'إنجليزي', 'انجلش', 'قواعد', 'ميدترم انجليزي', 'english'], expand: ['english', 'midterm', 'grammar'] }
+  ];
+
+  const EXAM_TRIGGER = ['امتحان', 'امتحانات', 'امتي', 'إمتى', 'موعد', 'مواعيد', 'جدول', 'لجنه', 'لجنة', 'قاعه', 'قاعة', 'exam', 'schedule', 'date', 'final'];
+  const FORMULA_TRIGGER = ['قانون', 'قوانين', 'معادله', 'معادلة', 'صيغه', 'صيغة', 'حساب', 'formula', 'equation', 'rule'];
+
+  const EXAM_INFO = {
+    'applied-mechanics': { date: 'الإثنين 28/12/2026', time: '1:00 – 3:00 م', hall: 'H1A (1–125) • Lib A (126–200) • R:A 101 (201–209)', ar: 'الميكانيكا التطبيقية' },
+    'modernization': { date: 'الأربعاء 30/12/2026', time: '10:00 ص – 12:00 م', hall: 'H1A + 101', ar: 'تحديث السكك الحديدية والقطارات السريعة' },
+    'assembly-testing': { date: 'الإثنين 4/1/2027', time: '1:00 – 3:00 م', hall: 'H1A (1–125) • Lib A (126–200) • R:A 101 (201–209)', ar: 'أنواع واختبارات التجميع' },
+    'testing-track': { date: 'الإثنين 11/1/2027', time: '1:00 – 3:00 م', hall: 'H1A (1–125) • Lib A (126–200) • R:A 101 (201–209)', ar: 'اختبارات السكة الحديدية' },
+    'english-2': { date: 'الأربعاء 13/1/2027', time: '10:00 ص – 12:00 م', hall: 'H1A (1–125) • Lib A (126–200) • R:A 101 (201–209)', ar: 'اللغة الإنجليزية 2' },
+    'modern-welded': { date: 'الإثنين 18/1/2027', time: '1:00 – 3:00 م', hall: 'H1A (1–125) • Lib A (126–200) • R:A 101 (201–209)', ar: 'السكك الملحومة الحديثة' }
+  };
+
+  const QUICK_CHIPS = [
+    'زحف القضبان',
+    'وصلة التمدد',
+    'الرفع الجانبي',
+    'الفلنكات',
+    'اختبار السقوط',
+    'مركز الثقل',
+    'مواعيد الامتحانات'
+  ];
+
+  const STOP = new Set([
+    'ما', 'هو', 'هي', 'هم', 'في', 'من', 'على', 'عن', 'ايه', 'إيه', 'يعني', 'ازاي', 'إزاي', 'ليه', 'علشان', 'عشان', 'الي', 'اللي',
+    'ده', 'دي', 'دول', 'ممكن', 'قولي', 'قلي', 'اشرحلي', 'اشرح', 'عايز', 'اعرف', 'فهمني', 'بتاع', 'بتاعة', 'او', 'أو', 'و',
+    'الفرق', 'بين', 'معنى', 'تعريف', 'فايدة', 'فائدة', 'وظيفة', 'استخدام', 'امتى', 'إمتى', 'فين', 'كام', 'هل', 'لا', 'مش',
+    'what', 'is', 'are', 'was', 'were', 'the', 'of', 'in', 'to', 'a', 'an', 'how', 'why', 'for', 'and', 'or', 'on', 'at', 'by', 'with', 'explain', 'define', 'difference', 'between', 'tell', 'me', 'about'
+  ]);
+
   function normalize(s) {
     return String(s || '')
       .toLowerCase()
-      .replace(/[أإآ]/g, 'ا')
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
       .replace(/ة/g, 'ه')
       .replace(/ى/g, 'ي')
-      .replace(/[^\w\u0600-\u06FF\s]/g, ' ')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/[^\w\u0600-\u06FF\s\.]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
-  function tokenize(q) {
-    const stop = new Set(['ما', 'هو', 'هي', 'في', 'من', 'على', 'عن', 'ايه', 'إيه', 'يعني', 'ازاي', 'إزاي', 'what', 'is', 'are', 'the', 'of', 'in', 'to', 'a', 'an', 'how', 'why', 'for']);
-    return normalize(q).split(' ').filter((t) => t.length > 1 && !stop.has(t));
+  function stripArPrefix(tok) {
+    if (/^[\u0600-\u06FF]+$/.test(tok)) {
+      if (tok.length > 4 && /^(وال|بال|كال|لال|فال)/.test(tok)) return tok.slice(3);
+      if (tok.length > 3 && tok.startsWith('ال')) return tok.slice(2);
+      if (tok.length > 4 && (tok.startsWith('و') || tok.startsWith('ب') || tok.startsWith('ل'))) return tok.slice(1);
+    }
+    return tok;
   }
 
-  function scoreText(text, tokens, rawNorm) {
+  function stemToken(tok) {
+    const t = stripArPrefix(tok);
+    if (/^[a-z]+$/.test(t) && t.length > 4) {
+      if (t.endsWith('ies')) return t.slice(0, -3) + 'y';
+      if (t.endsWith('ing')) return t.slice(0, -3);
+      if (t.endsWith('es') && /(ches|shes|sses|xes|zes)$/.test(t)) return t.slice(0, -2);
+      if (t.endsWith('s') && !t.endsWith('ss')) return t.slice(0, -1);
+    }
+    return t;
+  }
+
+  function tokenize(q) {
+    const raw = normalize(q).split(' ').filter((t) => t.length > 1);
+    const out = [];
+    for (const t of raw) {
+      if (STOP.has(t)) continue;
+      const st = stemToken(t);
+      if (STOP.has(st)) continue;
+      out.push(t);
+      if (st !== t && st.length > 1) out.push(st);
+    }
+    return [...new Set(out)];
+  }
+
+  function expandQuery(query) {
+    const qNorm = normalize(query);
+    const qNoAl = qNorm.split(' ').map(stripArPrefix).join(' ');
+    const baseTokens = tokenize(query);
+    const expandedPhrases = new Set();
+    const expandedTokens = new Set();
+
+    for (const entry of CONCEPT_MAP) {
+      let matched = false;
+      for (const k of entry.keys) {
+        const kn = normalize(k);
+        const kNoAl = kn.split(' ').map(stripArPrefix).join(' ');
+        if (
+          (kn.length >= 2 && qNorm.includes(kn)) ||
+          (kNoAl.length >= 3 && qNoAl.includes(kNoAl))
+        ) {
+          matched = true;
+          break;
+        }
+      }
+      if (matched) {
+        for (const ex of entry.expand) {
+          const exn = normalize(ex);
+          expandedPhrases.add(exn);
+          for (const tok of exn.split(' ')) {
+            if (tok.length > 1 && !STOP.has(tok)) {
+              expandedTokens.add(tok);
+              expandedTokens.add(stemToken(tok));
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      rawNorm: qNorm,
+      tokens: baseTokens,
+      expandedPhrases: [...expandedPhrases],
+      expandedTokens: [...expandedTokens]
+    };
+  }
+
+  function scoreText(text, exp) {
     const hay = normalize(text);
     if (!hay) return 0;
     let score = 0;
-    if (rawNorm.length >= 3 && hay.includes(rawNorm)) score += 10;
-    for (const tok of tokens) {
-      if (hay.includes(tok)) score += 3;
+    if (exp.rawNorm.length >= 3 && hay.includes(exp.rawNorm)) score += 14;
+    for (const tok of exp.tokens) {
+      if (tok.length >= 2 && hay.includes(tok)) score += 4;
+    }
+    for (const ph of exp.expandedPhrases) {
+      if (ph.length >= 3 && hay.includes(ph)) score += 8;
+    }
+    for (const tok of exp.expandedTokens) {
+      if (tok.length >= 3 && hay.includes(tok)) score += 2.5;
     }
     return score;
   }
 
   function buildAnswer(query) {
-    const rawNorm = normalize(query);
-    const tokens = tokenize(query);
-    if (!tokens.length && rawNorm.length < 2) {
-      return { hits: [], note: 'اكتب مصطلح أو سؤال (مثلاً: SEJ، rail creep، cant، falling weight، المقياس القياسي).' };
+    const exp = expandQuery(query);
+    if (!exp.tokens.length && !exp.expandedTokens.length && exp.rawNorm.length < 2) {
+      return {
+        hits: [],
+        expanded: [],
+        note: 'اكتب سؤالك بالعربي أو بالإنجليزي (مثلاً: «يعني ايه زحف القضيب؟» أو «الفرق بين السرعة المتوسطة وسرعة الجدول» أو «مواعيد الامتحانات» أو «SEJ»).'
+      };
     }
 
     const hits = [];
+    const data = window.STUDY_DATA || { subjects: [] };
+    const isExamQuery = EXAM_TRIGGER.some((k) => exp.rawNorm.includes(normalize(k)));
+    const isFormulaQuery = FORMULA_TRIGGER.some((k) => exp.rawNorm.includes(normalize(k)));
+
+    if (isExamQuery) {
+      let specificCount = 0;
+      for (const s of data.subjects) {
+        const info = EXAM_INFO[s.id];
+        if (!info) continue;
+        const subjMatch = scoreText(`${s.enTitle} ${info.ar} ${s.id}`, exp);
+        if (subjMatch > 0) {
+          specificCount++;
+          hits.push({
+            score: 30 + subjMatch,
+            kind: 'موعد امتحان رسمي',
+            title: `${s.enTitle} — ${info.ar}`,
+            body: `📅 ${info.date}\n🕐 ${info.time}\n📍 ${info.hall}`,
+            source: 'Final exam level 3.pdf'
+          });
+        }
+      }
+      if (specificCount === 0) {
+        const lines = data.subjects
+          .filter((s) => EXAM_INFO[s.id])
+          .map((s) => `• ${s.enTitle}: ${EXAM_INFO[s.id].date} (${EXAM_INFO[s.id].time})`)
+          .join('\n');
+        hits.push({
+          score: 32,
+          kind: 'جدول الامتحانات الرسمي',
+          title: 'مواعيد امتحانات الفاينال — ترم أول 2026–2027',
+          body: lines,
+          source: 'Final exam level 3.pdf'
+        });
+      }
+    }
+
     const gloss = window.RAILWAY_GLOSSARY || [];
     for (const g of gloss) {
-      const sc = scoreText(`${g.en} ${g.ar} ${g.def} ${(g.related || []).join(' ')}`, tokens, rawNorm);
-      if (sc > 0) {
+      const sc = scoreText(`${g.en} ${g.ar} ${g.def} ${(g.related || []).join(' ')}`, exp);
+      if (sc >= 3.5) {
         hits.push({
-          score: sc + 2, // Slight boost for exact definitions
-          kind: 'مصطلح موثّق',
+          score: sc + 6,
+          kind: 'تعريف موثّق',
           title: `${g.en} — ${g.ar}`,
           body: g.def,
           source: g.source
@@ -66,12 +268,30 @@
       }
     }
 
-    const data = window.STUDY_DATA || { subjects: [] };
+    for (const s of data.subjects) {
+      for (const f of (s.formulas || [])) {
+        const itemsTxt = (f.items || []).map((it) => {
+          if (typeof it === 'string') return it;
+          return `${it.name || it.label || ''}: ${it.eq || it.formula || ''} ${it.desc || it.note || ''}`;
+        }).join('\n');
+        const sc = scoreText(`${f.tag || ''} ${f.title || ''} ${itemsTxt} ${s.enTitle}`, exp);
+        if (sc >= 4 || (isFormulaQuery && sc >= 2.5)) {
+          hits.push({
+            score: sc + (isFormulaQuery ? 5 : 1),
+            kind: `قوانين • ${s.enTitle}`,
+            title: f.title || f.tag || 'قوانين المادة',
+            body: itemsTxt.slice(0, 420) + (itemsTxt.length > 420 ? '…' : ''),
+            source: f.tag || s.enTitle
+          });
+        }
+      }
+    }
+
     for (const s of data.subjects) {
       for (const q of (s.questions || [])) {
         const correctOpt = q.options && q.options[q.ans] ? q.options[q.ans] : '';
-        const sc = scoreText(`${q.q} ${correctOpt} ${q.idea || ''} ${q.sheet || ''}`, tokens, rawNorm);
-        if (sc >= 3) {
+        const sc = scoreText(`${q.q} ${correctOpt} ${q.idea || ''} ${q.sheet || ''} ${s.enTitle}`, exp);
+        if (sc >= 4) {
           hits.push({
             score: sc,
             kind: `سؤال موثّق • ${s.enTitle}`,
@@ -83,13 +303,13 @@
       }
       for (const grp of ['headlineDocs', 'lectures', 'assignments']) {
         for (const it of (s[grp] || [])) {
-          const sc = scoreText(`${it.title || ''} ${it.ar || ''} ${it.pdfUrl || ''}`, tokens, rawNorm);
-          if (sc >= 3) {
+          const sc = scoreText(`${it.title || ''} ${it.ar || ''} ${it.pdfUrl || ''} ${s.enTitle}`, exp);
+          if (sc >= 4) {
             hits.push({
-              score: sc - 0.5,
+              score: sc - 1,
               kind: `ملف • ${s.enTitle}`,
               title: it.title,
-              body: it.ar || 'افتح الملف مباشرة من المكتبة.',
+              body: it.ar || 'اضغط لفتح الملف مباشرة جوّه الموقع.',
               source: grp === 'assignments' ? 'شيت / بنك أسئلة' : 'ملف / محاضرة',
               item: it,
               subjId: s.id
@@ -100,7 +320,30 @@
     }
 
     hits.sort((a, b) => b.score - a.score);
-    return { hits: hits.slice(0, 6) };
+    const seen = new Set();
+    const finalHits = [];
+    for (const h of hits) {
+      const key = `${h.kind}|${normalize(h.title).slice(0, 48)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      finalHits.push(h);
+      if (finalHits.length >= 6) break;
+    }
+
+    return { hits: finalHits, expanded: exp.expandedPhrases.slice(0, 4) };
+  }
+
+  function formatContext(hits) {
+    return (hits || []).slice(0, 5).map((h, idx) => (
+      `[${idx + 1}] (${h.kind}) ${h.title}\n${h.body}\nالمصدر: ${h.source}`
+    )).join('\n\n');
+  }
+
+  function renderSimpleMarkdown(text) {
+    let out = esc(text);
+    out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.08);padding:1px 4px;border-radius:4px;">$1</code>');
+    return out;
   }
 
   function injectStyles() {
@@ -133,8 +376,8 @@
         position: fixed;
         bottom: 72px;
         left: 18px;
-        width: min(400px, calc(100vw - 24px));
-        max-height: min(560px, calc(100vh - 110px));
+        width: min(420px, calc(100vw - 24px));
+        max-height: min(620px, calc(100vh - 104px));
         z-index: 95;
         display: none;
         flex-direction: column;
@@ -155,12 +398,14 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 15px;
+        gap: 8px;
+        padding: 12px 14px;
         background: #111827;
         color: #fff;
         font-weight: 900;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
       }
+      .rsl-ai-head-actions { display: flex; gap: 6px; align-items: center; }
       .rsl-ai-head button {
         background: rgba(255,255,255,0.14);
         color: #fff;
@@ -169,32 +414,99 @@
         padding: 4px 9px;
         cursor: pointer;
         font-weight: 800;
+        font-family: inherit;
+        font-size: 0.78rem;
+      }
+      .rsl-ai-head button:hover { background: rgba(255,255,255,0.24); }
+      .rsl-ai-status {
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 5px 12px;
+        background: rgba(19,138,94,0.09);
+        color: #0b5c3e;
+        border-bottom: 1px solid rgba(15,23,42,0.08);
+      }
+      html[data-theme="dark"] .rsl-ai-status {
+        background: rgba(52,211,153,0.12);
+        color: #6ee7b7;
+        border-bottom-color: rgba(255,255,255,0.08);
+      }
+      .rsl-ai-chips {
+        display: flex;
+        gap: 6px;
+        padding: 8px 10px 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .rsl-ai-chips::-webkit-scrollbar { display: none; }
+      .rsl-ai-chip {
+        white-space: nowrap;
+        border: 1px solid rgba(19,138,94,0.28);
+        background: rgba(19,138,94,0.08);
+        color: #0b5c3e;
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      html[data-theme="dark"] .rsl-ai-chip {
+        background: rgba(52,211,153,0.14);
+        color: #6ee7b7;
+        border-color: rgba(52,211,153,0.3);
       }
       .rsl-ai-msgs {
         flex: 1;
         overflow-y: auto;
-        padding: 12px;
+        padding: 10px 12px;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
       }
+      .rsl-ai-user {
+        align-self: flex-start;
+        background: #138a5e;
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 14px 14px 14px 4px;
+        font-weight: 700;
+        max-width: 88%;
+        line-height: 1.45;
+      }
+      .rsl-ai-bot-group { display: flex; flex-direction: column; gap: 7px; }
+      .rsl-ai-understood {
+        font-size: 0.72rem;
+        color: #0f766e;
+        font-weight: 700;
+        padding: 0 4px;
+      }
+      html[data-theme="dark"] .rsl-ai-understood { color: #5eead4; }
       .rsl-ai-hit {
         padding: 10px 12px;
         border-radius: 12px;
         background: rgba(15,23,42,0.05);
         border: 1px solid rgba(15,23,42,0.08);
-        line-height: 1.5;
+        line-height: 1.55;
       }
       html[data-theme="dark"] .rsl-ai-hit {
         background: #1a1f2b;
         border-color: rgba(255,255,255,0.12);
         color: #f1f5f9;
       }
-      .rsl-ai-hit small { opacity: 0.72; display: block; margin-top: 4px; font-size: 0.73rem; }
+      .rsl-ai-hit.is-ai {
+        background: rgba(19,138,94,0.08);
+        border-color: rgba(19,138,94,0.28);
+      }
+      html[data-theme="dark"] .rsl-ai-hit.is-ai {
+        background: rgba(16,185,129,0.12);
+        border-color: rgba(52,211,153,0.32);
+      }
+      .rsl-ai-hit small { opacity: 0.72; display: block; margin-top: 5px; font-size: 0.72rem; }
       .rsl-ai-kind {
         display: inline-block;
-        font-size: 0.7rem;
+        font-size: 0.69rem;
         font-weight: 800;
         padding: 2px 7px;
         border-radius: 999px;
@@ -238,29 +550,28 @@
         cursor: pointer;
         font-family: inherit;
       }
-      .rsl-ai-nb {
-        margin: 8px 10px 0;
-        padding: 8px 12px;
-        border-radius: 10px;
-        border: 1px dashed rgba(19,138,94,0.5);
-        background: rgba(19,138,94,0.08);
-        color: #0b5c3e;
-        font-size: 0.8rem;
-        font-weight: 800;
-        text-align: center;
-        cursor: pointer;
-        text-decoration: none;
-        display: block;
-      }
-      html[data-theme="dark"] .rsl-ai-nb { color: #6ee7b7; }
+      .rsl-ai-send:disabled { opacity: 0.6; cursor: not-allowed; }
     `;
     document.head.appendChild(style);
+  }
+
+  function welcomeHTML() {
+    const modeNote = WORKER_URL
+      ? 'اسأل أي سؤال طبيعي بالعربي أو الإنجليزي — وأنت أونلاين هيرد عليك <b>Gemini AI</b> مع ربط بملفاتك، ولو النت فصل هيرجع تلقائيًا للمساعد الأوفلاين!'
+      : 'المساعد الأوفلاين شغال الآن (عربي ↔ إنجليزي). لتفعيل الذكاء الاصطناعي الأونلاين (Gemini)، الصق رابط الـ Cloudflare Worker في أول ملف <code>assets/js/assistant.js</code>.';
+    return `
+      <div class="rsl-ai-hit">
+        <span class="rsl-ai-kind">${WORKER_URL ? '✨ وضع هجين (أونلاين + أوفلاين)' : '⚡ وضع أوفلاين جاهز'}</span>
+        <div>${modeNote}</div>
+      </div>
+    `;
   }
 
   function mount() {
     if (document.getElementById('rsl-ai-fab')) return;
     injectStyles();
 
+    const chatHistory = [];
     const fab = document.createElement('button');
     fab.type = 'button';
     fab.id = 'rsl-ai-fab';
@@ -274,68 +585,35 @@
     drawer.setAttribute('aria-label', 'مساعد السكك الحديدية');
     drawer.innerHTML = `
       <div class="rsl-ai-head">
-        <span>🤖 مساعد السكك الحديدية (أوفلاين)</span>
-        <button type="button" id="rsl-ai-close" aria-label="إغلاق">✕</button>
-      </div>
-      <a class="rsl-ai-nb" id="rsl-ai-nb-link" ${NOTEBOOKLM_URL ? `href="${esc(NOTEBOOKLM_URL)}" target="_blank" rel="noopener"` : 'href="#"'}>
-        ${NOTEBOOKLM_URL ? '✨ افتح NotebookLM للأسئلة المفتوحة والشرح العميق ↗' : '✨ ربط NotebookLM (ضع رابط الدفتر في assistant.js)'}
-      </a>
-      <div class="rsl-ai-msgs" id="rsl-ai-msgs">
-        <div class="rsl-ai-hit">
-          <span class="rsl-ai-kind">جاهز 100% أوفلاين</span>
-          اكتب أي مصطلح أو سؤال من الـ 6 مواد (مثلاً: <b>SEJ</b> أو <b>rail creep</b> أو <b>cant</b> أو <b>falling weight</b> أو <b>المقياس القياسي</b>) وهجيبلك الإجابة الموثّقة فوراً من ملفاتك والـ 538 سؤال والقاموس!
+        <span>🤖 مساعد السكك الحديدية</span>
+        <div class="rsl-ai-head-actions">
+          <button type="button" id="rsl-ai-clear" title="مسح المحادثة">مسح</button>
+          <button type="button" id="rsl-ai-close" aria-label="إغلاق">✕</button>
         </div>
       </div>
+      <div class="rsl-ai-status" id="rsl-ai-status">
+        ${WORKER_URL ? '🟢 متصل بوضع الذكاء الاصطناعي الهجين (Gemini + أوفلاين)' : '⚡ أوفلاين (عربي ↔ إنجليزي) — جاهز لربط رابط Worker'}
+      </div>
+      <div class="rsl-ai-chips" id="rsl-ai-chips">
+        ${QUICK_CHIPS.map((c) => `<button type="button" class="rsl-ai-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
+      </div>
+      <div class="rsl-ai-msgs" id="rsl-ai-msgs">${welcomeHTML()}</div>
       <form class="rsl-ai-form" id="rsl-ai-form">
-        <input type="text" id="rsl-ai-input" placeholder="اسأل عن مصطلح أو سؤال أو ملف..." autocomplete="off" />
-        <button type="submit" class="rsl-ai-send">اسأل</button>
+        <input type="text" id="rsl-ai-input" placeholder="اسأل أي سؤال بالعربي أو الإنجليزي..." autocomplete="off" />
+        <button type="submit" class="rsl-ai-send" id="rsl-ai-send">اسأل</button>
       </form>
     `;
     document.body.appendChild(drawer);
 
-    fab.addEventListener('click', () => drawer.classList.toggle('open'));
-    drawer.querySelector('#rsl-ai-close').addEventListener('click', () => drawer.classList.remove('open'));
-    drawer.querySelector('#rsl-ai-nb-link').addEventListener('click', (e) => {
-      if (!NOTEBOOKLM_URL) {
-        e.preventDefault();
-        alert('لربط NotebookLM:\n1) اعمل Notebook مجاني على notebooklm.google.com وارفع فيه ملفات المواد.\n2) اعمل Share وخُد الرابط.\n3) افتح assets/js/assistant.js وحط الرابط جوه NOTEBOOKLM_URL.');
-      }
-    });
-
     const msgs = drawer.querySelector('#rsl-ai-msgs');
     const inp = drawer.querySelector('#rsl-ai-input');
+    const sendBtn = drawer.querySelector('#rsl-ai-send');
+    const statusEl = drawer.querySelector('#rsl-ai-status');
 
-    drawer.querySelector('#rsl-ai-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const q = (inp.value || '').trim();
-      if (!q) return;
-      const res = buildAnswer(q);
-      if (res.note) {
-        msgs.innerHTML = `<div class="rsl-ai-hit">${esc(res.note)}</div>`;
-        return;
-      }
-      if (!res.hits.length) {
-        msgs.innerHTML = `
-          <div class="rsl-ai-hit">
-            <strong>مفيش تطابق مباشر لـ «${esc(q)}» في الملفات الموثّقة حالياً.</strong>
-            <small>جرّب كلمة أبسط (إنجليزي أو عربي)، أو اضغط على زرار NotebookLM فوق للأسئلة المفتوحة.</small>
-          </div>
-        `;
-        return;
-      }
-      msgs.innerHTML = res.hits.map((h, i) => `
-        <div class="rsl-ai-hit">
-          <span class="rsl-ai-kind">${esc(h.kind)}</span>
-          <div style="font-weight:800;margin-bottom:3px;direction:auto;">${esc(h.title)}</div>
-          <div style="white-space:pre-line;direction:auto;">${esc(h.body)}</div>
-          <small>المصدر: ${esc(h.source)}</small>
-          ${h.item ? `<button type="button" class="dash-chip" style="margin-top:6px;" data-ai-open="${i}">افتح الملف ←</button>` : ''}
-        </div>
-      `).join('');
-
-      msgs.querySelectorAll('[data-ai-open]').forEach((b) => {
+    function wireOpenButtons(container, hits) {
+      container.querySelectorAll('[data-ai-open]').forEach((b) => {
         b.addEventListener('click', () => {
-          const h = res.hits[parseInt(b.dataset.aiOpen, 10)];
+          const h = hits[parseInt(b.dataset.aiOpen, 10)];
           if (h && h.item && typeof window.RSL_OPEN_READER === 'function') {
             drawer.classList.remove('open');
             window.RSL_OPEN_READER({
@@ -351,11 +629,136 @@
           }
         });
       });
+    }
+
+    function renderOfflineHits(container, q, res, fallbackNote) {
+      if (res.note) {
+        container.innerHTML = `<div class="rsl-ai-hit">${esc(res.note)}</div>`;
+        return;
+      }
+      const noteHTML = fallbackNote
+        ? `<div class="rsl-ai-understood">ℹ️ ${esc(fallbackNote)}</div>`
+        : '';
+      if (!res.hits.length) {
+        container.innerHTML = noteHTML + `
+          <div class="rsl-ai-hit">
+            <strong>مفيش نتيجة مطابقة لـ «${esc(q)}» في ملفات الـ 6 مواد دلوقتي.</strong>
+            <small>جرّب كلمة تانية (بالعربي أو اختصار بالإنجليزي زي LWR أو SEJ أو Cant أو مركز الثقل).</small>
+          </div>
+        `;
+        return;
+      }
+      const understoodHTML = res.expanded && res.expanded.length
+        ? `<div class="rsl-ai-understood">🔎 فهمت المصطلح ودوّرت كمان على: ${esc(res.expanded.join('، '))}</div>`
+        : '';
+      container.innerHTML = noteHTML + understoodHTML + res.hits.map((h, i) => `
+        <div class="rsl-ai-hit">
+          <span class="rsl-ai-kind">${esc(h.kind)}</span>
+          <div style="font-weight:800;margin-bottom:3px;direction:auto;">${esc(h.title)}</div>
+          <div style="white-space:pre-line;direction:auto;">${esc(h.body)}</div>
+          <small>المصدر: ${esc(h.source)}</small>
+          ${h.item ? `<button type="button" class="dash-chip" style="margin-top:6px;" data-ai-open="${i}">افتح الملف ←</button>` : ''}
+        </div>
+      `).join('');
+      wireOpenButtons(container, res.hits);
+    }
+
+    async function handleAsk(rawQuery) {
+      const q = (rawQuery || '').trim();
+      if (!q) return;
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'rsl-ai-user';
+      userBubble.textContent = q;
+      msgs.appendChild(userBubble);
+
+      const botGroup = document.createElement('div');
+      botGroup.className = 'rsl-ai-bot-group';
+      msgs.appendChild(botGroup);
+
+      const offlineRes = buildAnswer(q);
+
+      if (!WORKER_URL || !navigator.onLine) {
+        const note = WORKER_URL && !navigator.onLine ? 'أنت أوفلاين دلوقتي — ده رد سريع من ملفاتك:' : '';
+        renderOfflineHits(botGroup, q, offlineRes, note);
+        msgs.scrollTop = msgs.scrollHeight;
+        return;
+      }
+
+      // Online AI mode via Cloudflare Worker
+      sendBtn.disabled = true;
+      botGroup.innerHTML = `<div class="rsl-ai-hit is-ai">⏳ جاري التفكير والبحث في المنهج…</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+
+      try {
+        const resp = await fetch(WORKER_URL.replace(/\/$/, ''), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: q,
+            context: formatContext(offlineRes.hits),
+            history: chatHistory.slice(-6)
+          })
+        });
+
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.answer) {
+          const reason = data.error === 'RATE_LIMIT'
+            ? 'ضغط مؤقت على الخطة المجانية — رديت عليك من البحث الأوفلاين:'
+            : 'تعذّر الاتصال بالذكاء الاصطناعي — رديت عليك من البحث الأوفلاين:';
+          renderOfflineHits(botGroup, q, offlineRes, reason);
+          statusEl.textContent = '⚠️ احتياطي أوفلاين مؤقت';
+        } else {
+          chatHistory.push({ role: 'user', text: q });
+          chatHistory.push({ role: 'model', text: data.answer });
+
+          const fileRefs = offlineRes.hits.filter((h) => h.item).slice(0, 2);
+          const filesHTML = fileRefs.length
+            ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${fileRefs.map((f, i) => `<button type="button" class="dash-chip" data-ai-open="${i}">📄 ${esc(f.title.slice(0, 32))}</button>`).join('')}</div>`
+            : '';
+
+          botGroup.innerHTML = `
+            <div class="rsl-ai-hit is-ai">
+              <span class="rsl-ai-kind">✨ Gemini AI${offlineRes.hits.length ? ' • مدعوم بملفات المنهج' : ''}</span>
+              <div style="white-space:pre-line;direction:auto;">${renderSimpleMarkdown(data.answer)}</div>
+              ${filesHTML}
+            </div>
+          `;
+          if (fileRefs.length) wireOpenButtons(botGroup, fileRefs);
+          statusEl.textContent = '🟢 متصل بالذكاء الاصطناعي (Gemini)';
+        }
+      } catch {
+        renderOfflineHits(botGroup, q, offlineRes, 'مفيش اتصال بالـ Worker دلوقتي — ده رد من البحث الأوفلاين:');
+        statusEl.textContent = '⚡ أوفلاين (المساعد المحلي)';
+      } finally {
+        sendBtn.disabled = false;
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+    }
+
+    fab.addEventListener('click', () => {
+      drawer.classList.toggle('open');
+      if (drawer.classList.contains('open')) setTimeout(() => inp.focus(), 60);
+    });
+    drawer.querySelector('#rsl-ai-close').addEventListener('click', () => drawer.classList.remove('open'));
+    drawer.querySelector('#rsl-ai-clear').addEventListener('click', () => {
+      chatHistory.length = 0;
+      msgs.innerHTML = welcomeHTML();
+    });
+    drawer.querySelector('#rsl-ai-chips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-chip]');
+      if (!btn) return;
+      handleAsk(btn.dataset.chip);
+    });
+    drawer.querySelector('#rsl-ai-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = inp.value;
+      inp.value = '';
+      handleAsk(q);
     });
   }
 
-  // Expose pure matcher for testing
-  window.RSL_ASSISTANT = { buildAnswer };
+  window.RSL_ASSISTANT = { buildAnswer, expandQuery, formatContext };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mount);
