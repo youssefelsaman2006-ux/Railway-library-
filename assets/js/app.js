@@ -477,10 +477,219 @@
     }));
   }
 
+
+  /* ---------------- Branch Filter (Electrical / Mechanical / All) ---------------- */
+  const BRANCH_KEY = 'rsl_branch_v1';
+  const WRONG_KEY = 'rsl_wrong_qs_v1';
+  const NOTIF_KEY = 'rsl_exam_notif_v1';
+
+  function getBranch() {
+    try { return localStorage.getItem(BRANCH_KEY) || 'all'; } catch { return 'all'; }
+  }
+  function setBranch(b) {
+    try { localStorage.setItem(BRANCH_KEY, b); } catch {}
+    window.RSL_BRANCH = b;
+  }
+  window.RSL_BRANCH = getBranch();
+
+  function isSubjectInBranch(subjectId, branch) {
+    const b = branch || getBranch();
+    if (b === 'electrical') return subjectId !== 'diesel-injection';
+    if (b === 'mechanical') return subjectId !== 'modernization';
+    return true;
+  }
+  function getVisibleSubjects() {
+    return (DATA.subjects || []).filter((s) => isSubjectInBranch(s.id));
+  }
+  function getVisibleSchedule() {
+    return (DATA.meta.examSchedule || []).filter((ex) => isSubjectInBranch(ex.subjectId));
+  }
+  window.RSL_GET_VISIBLE_SUBJECTS = getVisibleSubjects;
+
+  function updateTopbarCount() {
+    const el = $('#topbar-subj-count');
+    if (el) {
+      const n = getVisibleSubjects().length;
+      el.textContent = `الـ ${n} مواد`;
+    }
+  }
+
+  function renderBranchBar() {
+    const bar = $('#branch-filter-bar');
+    if (!bar) return;
+    const b = getBranch();
+    bar.innerHTML = `
+      <button type="button" class="branch-pill ${b === 'all' ? 'active' : ''}" data-branch="all">الكل (7)</button>
+      <button type="button" class="branch-pill ${b === 'electrical' ? 'active' : ''}" data-branch="electrical">⚡ شعبة كهرباء (6)</button>
+      <button type="button" class="branch-pill ${b === 'mechanical' ? 'active' : ''}" data-branch="mechanical">⚙️ شعبة ميكانيكا (6)</button>
+    `;
+    bar.querySelectorAll('[data-branch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setBranch(btn.dataset.branch);
+        updateTopbarCount();
+        renderBranchBar();
+        renderShelf();
+        renderExamSchedule();
+        renderEvalPanel();
+      });
+    });
+  }
+
+  /* ---------------- Persistent Wrong Answers per Subject ---------------- */
+  function loadWrongMap() {
+    try { return JSON.parse(localStorage.getItem(WRONG_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveWrongMap(map) {
+    try { localStorage.setItem(WRONG_KEY, JSON.stringify(map)); } catch {}
+  }
+  function getWrongKeys(subjectId) {
+    const m = loadWrongMap();
+    return Array.isArray(m[subjectId]) ? m[subjectId] : [];
+  }
+  function qStableKey(q) {
+    return String(q.q || '').trim().slice(0, 120);
+  }
+  function recordExamMistakes(subjectId, pool, answers) {
+    const map = loadWrongMap();
+    const set = new Set(Array.isArray(map[subjectId]) ? map[subjectId] : []);
+    pool.forEach((q, idx) => {
+      const k = qStableKey(q);
+      if (!k) return;
+      if (answers[idx] === q.ans) set.delete(k);
+      else set.add(k);
+    });
+    map[subjectId] = Array.from(set);
+    saveWrongMap(map);
+  }
+
+  /* ---------------- Exam Notifications & .ics Calendar Export ---------------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function toIcsUtc(iso) {
+    const d = new Date(iso);
+    return d.getUTCFullYear() + pad2(d.getUTCMonth()+1) + pad2(d.getUTCDate()) + 'T' +
+           pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + '00Z';
+  }
+  function downloadExamIcs() {
+    const sched = getVisibleSchedule();
+    if (!sched.length) return;
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Railway Study Library//Exams//AR',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:امتحانات السكك الحديدية - ترم أول 2026/2027'
+    ];
+    const nowStamp = toIcsUtc(new Date().toISOString());
+    sched.forEach((ex, i) => {
+      const summary = `${ex.title} (${ex.ar})`;
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:rsl-exam-${ex.subjectId}-${i}@railway-library`,
+        `DTSTAMP:${nowStamp}`,
+        `DTSTART:${toIcsUtc(ex.start)}`,
+        `DTEND:${toIcsUtc(ex.end || ex.start)}`,
+        `SUMMARY:${summary}`,
+        `LOCATION:${ex.hall || ''}`,
+        `DESCRIPTION:امتحان الفاينل - ${ex.title} - ${ex.timeLabel} - ${ex.hall}`,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:تذكير: غداً امتحان ${ex.title}`,
+        'TRIGGER:-P1D',
+        'END:VALARM',
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:تذكير: امتحان ${ex.title} بعد ساعتين!`,
+        'TRIGGER:-PT2H',
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `railway-exams-${getBranch()}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('تم تحميل جدول الامتحانات (.ics) — افتحه ليضيف تذكيرات على تليفونك 📅');
+  }
+
+  function sendLocalNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = {
+      body,
+      icon: 'apple-touch-icon.png',
+      badge: 'favicon-32.png',
+      dir: 'rtl',
+      lang: 'ar',
+      tag: 'rsl-exam-reminder'
+    };
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then((reg) => {
+        if (reg && reg.showNotification) reg.showNotification(title, opts);
+        else new Notification(title, opts);
+      }).catch(() => { try { new Notification(title, opts); } catch {} });
+    } else {
+      try { new Notification(title, opts); } catch {}
+    }
+  }
+
+  function checkUpcomingExamAlert() {
+    try {
+      if (localStorage.getItem(NOTIF_KEY) !== '1') return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const now = Date.now();
+      const next = getVisibleSchedule()
+        .map((ex) => ({ ex, startMs: new Date(ex.start).getTime() }))
+        .filter((o) => o.startMs > now)
+        .sort((a, b) => a.startMs - b.startMs)[0];
+      if (!next) return;
+      const diffHours = (next.startMs - now) / (3600 * 1000);
+      const stampKey = `rsl_notif_sent_${next.ex.subjectId}_${new Date().toDateString()}`;
+      if (diffHours <= 48 && !localStorage.getItem(stampKey)) {
+        localStorage.setItem(stampKey, '1');
+        const whenTxt = diffHours <= 24
+          ? `بعد حوالي ${Math.max(1, Math.round(diffHours))} ساعة`
+          : `يوم ${next.ex.day} ${next.ex.dateLabel}`;
+        sendLocalNotification(
+          `⏰ تذكير امتحان: ${next.ex.title}`,
+          `${whenTxt} • ${next.ex.timeLabel} • ${next.ex.hall}`
+        );
+      }
+    } catch {}
+  }
+
+  async function enableExamNotifications() {
+    if (!('Notification' in window)) {
+      showToast('متصفحك لا يدعم الإشعارات — حمّل ملف التقويم (.ics) كبديل مضمون');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      try { localStorage.setItem(NOTIF_KEY, '1'); } catch {}
+      showToast('تم تفعيل إشعارات الامتحانات 🔔');
+      const next = getVisibleSchedule()
+        .map((ex) => ({ ex, startMs: new Date(ex.start).getTime() }))
+        .filter((o) => o.startMs > Date.now())
+        .sort((a, b) => a.startMs - b.startMs)[0];
+      sendLocalNotification(
+        '✅ إشعارات مكتبة السكك الحديدية مفعّلة',
+        next ? `الامتحان الجاي: ${next.ex.title} (${next.ex.day} ${next.ex.dateLabel})` : 'كل التوفيق في امتحاناتك!'
+      );
+      renderExamSchedule();
+    } else {
+      showToast('لم يتم السماح بالإشعارات — تقدر تحمّل ملف التقويم (.ics) بدلاً منها');
+    }
+  }
+
   /* ---------------- Countdown Timer (Auto-Advancing Exam Schedule) ---------------- */
   function renderExamSchedule() {
     const panel = $('#exam-schedule-panel');
-    const sched = DATA.meta.examSchedule || [];
+    const sched = getVisibleSchedule();
     if (!panel || !sched.length) return;
     const now = Date.now();
     let nextAssigned = false;
@@ -517,6 +726,12 @@
       <div class="es-head">
         <h3>جدول امتحانات الفاينل — برنامج السكك الحديدية</h3>
         <span>العداد فوق بيتحوّل تلقائيًا للامتحان اللي بعده أول ما كل امتحان يخلص</span>
+        <div class="es-actions-row">
+          <button type="button" class="dash-chip ${localStorage.getItem(NOTIF_KEY) === '1' && ('Notification' in window) && Notification.permission === 'granted' ? 'continue-btn' : ''}" id="btn-exam-notif">
+            ${localStorage.getItem(NOTIF_KEY) === '1' && ('Notification' in window) && Notification.permission === 'granted' ? '🔔 الإشعارات مفعّلة' : '🔔 فعّل إشعارات الامتحانات'}
+          </button>
+          <button type="button" class="dash-chip" id="btn-exam-ics">📅 أضف الجدول للتقويم (.ics)</button>
+        </div>
       </div>
       <div class="es-table-wrap">
         <table class="es-table">
@@ -548,7 +763,7 @@
     const unitsEl = $('#cd-units');
     if (!unitsEl) return;
 
-    const sched = (DATA.meta.examSchedule || []).slice().sort(
+    const sched = getVisibleSchedule().slice().sort(
       (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime()
     );
     let lastActiveKey = null;
@@ -669,42 +884,114 @@
     `;
   }
 
+  const SHORT_SHELF_LABELS = {
+    'applied-mechanics': 'Mechanics',
+    'modernization': 'Modernization ⚡',
+    'diesel-injection': 'Diesel ⚙️',
+    'modern-welded': 'Modern & Welded',
+    'testing-track': 'Testing Track',
+    'assembly-testing': 'Assembly',
+    'english-2': 'English 2'
+  };
+
+  let shelfActiveIdx = 0;
+
   function renderShelf() {
     const car = $('#books-carousel');
     const dots = $('#shelf-dots');
     if (!car) return;
-    car.innerHTML = DATA.subjects.map(subj => `
+    const vis = getVisibleSubjects();
+    if (shelfActiveIdx >= vis.length) shelfActiveIdx = 0;
+    car.innerHTML = vis.map(subj => `
       <div class="book-slot" role="listitem" data-slot="${esc(subj.id)}">
         ${buildBookMarkup(subj)}
       </div>
     `).join('');
 
     if (dots) {
-      dots.innerHTML = DATA.subjects.map((subj, idx) => `
-        <button type="button" class="shelf-dot ${idx === 0 ? 'active' : ''}"
-                data-dot-idx="${idx}" aria-label="الانتقال إلى ${esc(subj.title)}"></button>
+      dots.innerHTML = vis.map((subj, idx) => `
+        <button type="button" class="shelf-pill-btn ${idx === shelfActiveIdx ? 'active' : ''}"
+                data-dot-idx="${idx}" aria-label="الانتقال إلى ${esc(subj.title)}">${esc(SHORT_SHELF_LABELS[subj.id] || subj.enTitle || subj.title)}</button>
       `).join('');
     }
+    updateTopbarCount();
+    renderBranchBar();
   }
 
   function bindShelfControls() {
     const car = $('#books-carousel');
     if (!car) return;
-    let activeIdx = 0;
 
-    function focusIndex(idx) {
-      activeIdx = Math.max(0, Math.min(DATA.subjects.length - 1, idx));
-      const slot = $$('.book-slot', car)[activeIdx];
-      if (slot) slot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      $$('#shelf-dots .shelf-dot').forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+    function syncActivePill(idx) {
+      const pills = $$('#shelf-dots .shelf-pill-btn');
+      if (!pills.length) return;
+      shelfActiveIdx = Math.max(0, Math.min(pills.length - 1, idx));
+      pills.forEach((p, i) => p.classList.toggle('active', i === shelfActiveIdx));
     }
 
-    $('#shelf-next')?.addEventListener('click', () => focusIndex(activeIdx + 1));
-    $('#shelf-prev')?.addEventListener('click', () => focusIndex(activeIdx - 1));
+    function focusIndex(idx) {
+      const slots = $$('.book-slot', car);
+      if (!slots.length) return;
+      const target = Math.max(0, Math.min(slots.length - 1, idx));
+      syncActivePill(target);
+      slots[target].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    function detectCenteredIndex() {
+      const slots = $$('.book-slot', car);
+      if (!slots.length) return 0;
+      const cRect = car.getBoundingClientRect();
+      const mid = cRect.left + cRect.width / 2;
+      let bestIdx = 0, bestDist = Infinity;
+      slots.forEach((s, i) => {
+        const r = s.getBoundingClientRect();
+        const d = Math.abs((r.left + r.width / 2) - mid);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      });
+      return bestIdx;
+    }
+
+    $('#shelf-next')?.addEventListener('click', () => focusIndex(shelfActiveIdx + 1));
+    $('#shelf-prev')?.addEventListener('click', () => focusIndex(shelfActiveIdx - 1));
     $('#shelf-dots')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-dot-idx]');
       if (btn) focusIndex(parseInt(btn.dataset.dotIdx, 10));
     });
+
+    // Smooth single-flick mouse wheel / trackpad stepping
+    let wheelLock = false;
+    car.addEventListener('wheel', (e) => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 12) return;
+      // Only intercept horizontal wheel or shift+wheel or gentle hover wheel inside carousel
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+        e.preventDefault();
+        if (wheelLock) return;
+        wheelLock = true;
+        const step = delta > 0 ? 1 : -1;
+        focusIndex(shelfActiveIdx + step);
+        setTimeout(() => { wheelLock = false; }, 260);
+      }
+    }, { passive: false });
+
+    // Keyboard Left/Right arrows on home view
+    window.addEventListener('keydown', (e) => {
+      if (state.currentSubjectId) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if ($('#rsl-tools-modal')?.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') focusIndex(shelfActiveIdx + 1);
+      else if (e.key === 'ArrowRight') focusIndex(shelfActiveIdx - 1);
+    });
+
+    // Sync active pill smoothly while dragging/scrolling
+    let scrollRaf = null;
+    car.addEventListener('scroll', () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        syncActivePill(detectCenteredIndex());
+      });
+    }, { passive: true });
 
     // Pointer drag-to-scroll
     let isDown = false, startX = 0, startScroll = 0, moved = false;
@@ -730,6 +1017,8 @@
       if (!isDown) return;
       isDown = false;
       car.classList.remove('dragging');
+      // Snap softly to nearest centered book
+      focusIndex(detectCenteredIndex());
     });
 
     car.addEventListener('click', (e) => {
@@ -1526,11 +1815,15 @@
     const allQs = ex.subject.questions || [];
     const uniqueSheets = Array.from(new Set(allQs.map(q => q.sheet)));
     const hasExamBankPrefix = uniqueSheets.some(s => (s || '').startsWith('Exam Bank'));
-    const sheets = ['all', ...(hasExamBankPrefix ? ['__prefix:Exam Bank'] : []), ...uniqueSheets];
+    const savedWrongCnt = allQs.filter((q) => getWrongKeys(ex.subject.id).includes(qStableKey(q))).length;
+    const sheets = ['all', ...(savedWrongCnt ? ['__wrong__'] : []), ...(hasExamBankPrefix ? ['__prefix:Exam Bank'] : []), ...uniqueSheets];
     const qScores = loadQuizScores();
 
     if (ex.phase === 'setup') {
-      const filteredQs = filterQuestions(allQs, ex.filter);
+      const wrongSet = new Set(getWrongKeys(ex.subject.id));
+    const filteredQs = ex.filter === '__wrong__'
+      ? allQs.filter((q) => wrongSet.has(qStableKey(q)))
+      : filterQuestions(allQs, ex.filter);
       const filteredLen = filteredQs.length;
       const counts = [10, 15, 25, 50, filteredLen].filter((v, i, a) => v <= filteredLen && a.indexOf(v) === i);
       if (!counts.includes(filteredLen)) counts.push(filteredLen);
@@ -1541,9 +1834,9 @@
           <span class="setup-label">اختار بنك الأسئلة أو الشيت:</span>
           <div class="chip-row">
             ${sheets.map(sh => {
-              const cnt = filterQuestions(allQs, sh).length;
+              const cnt = sh === '__wrong__' ? savedWrongCnt : filterQuestions(allQs, sh).length;
               const sc = sh !== 'all' ? qScores[`${ex.subject.id}::${sh}`] : null;
-              const lbl = sh === 'all' ? `كل المنهج (${cnt})` : `${filterDisplayLabel(sh)} (${cnt})${sc ? ` • ${sc.best}%` : ''}`;
+              const lbl = sh === 'all' ? `كل المنهج (${cnt})` : sh === '__wrong__' ? `🎯 أخطائي المحفوظة (${cnt})` : `${filterDisplayLabel(sh)} (${cnt})${sc ? ` • ${sc.best}%` : ''}`;
               return `<button type="button" class="chip-opt ${ex.filter === sh ? 'active' : ''}" data-ex-filter="${esc(sh)}">${esc(lbl)}</button>`;
             }).join('')}
           </div>
@@ -1700,6 +1993,7 @@
     if (!ex._savedScore) {
       ex._savedScore = true;
       saveExamScore(ex.subject.id, correct, ex.pool.length);
+      recordExamMistakes(ex.subject.id, ex.pool, ex.answers);
       saveQuizScore(ex.subject.id, ex.filter, correct, ex.pool.length);
       const usedSec = ex.startedAt ? Math.round((Date.now() - ex.startedAt) / 1000) : 0;
       if (window.RSL_FEATURES && !ex._historySaved) {
@@ -1841,6 +2135,7 @@
     renderEvalPanel();
     state.localFiles = await idbGetAll();
     renderShelf();
+    setTimeout(checkUpcomingExamAlert, 1800);
     bindShelfControls();
 
     // Topbar scroll tint

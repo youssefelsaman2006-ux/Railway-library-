@@ -217,9 +217,9 @@
       return;
     }
     try {
-      const cache = await caches.open('rsl-files-v14');
+      const cache = await caches.open('rsl-files-v16');
       const keys = await cache.keys();
-      const shell = await caches.open('rsl-shell-v14');
+      const shell = await caches.open('rsl-shell-v16');
       const skeys = await shell.keys();
       out.textContent = `${keys.length} ملف + ${skeys.length} عنصر واجهة`;
     } catch {
@@ -257,6 +257,7 @@
       glossary: '📘 القاموس الهندسي (عربي ↔ إنجليزي)',
       bookmarks: '★ المفضلة والملاحظات والنسخ الاحتياطي',
       flashcards: '🃏 البطاقات التعليمية (Spaced Review)',
+      formulas: '📐 ورقة القوانين المجمعة (جاهزة للطباعة)',
       history: '📜 سجل الامتحانات السابقة',
       offline: '📶 حالة الأوفلاين والـ PWA'
     };
@@ -268,6 +269,7 @@
         <button type="button" class="rsl-tab ${currentTab === 'glossary' ? 'active' : ''}" data-tab="glossary">القاموس</button>
         <button type="button" class="rsl-tab ${currentTab === 'bookmarks' ? 'active' : ''}" data-tab="bookmarks">المفضلة والملاحظات</button>
         <button type="button" class="rsl-tab ${currentTab === 'flashcards' ? 'active' : ''}" data-tab="flashcards">Flashcards</button>
+        <button type="button" class="rsl-tab ${currentTab === 'formulas' ? 'active' : ''}" data-tab="formulas">القوانين</button>
         <button type="button" class="rsl-tab ${currentTab === 'history' ? 'active' : ''}" data-tab="history">السجل</button>
         <button type="button" class="rsl-tab ${currentTab === 'offline' ? 'active' : ''}" data-tab="offline">Offline</button>
       </div>
@@ -286,6 +288,7 @@
     else if (currentTab === 'glossary') renderGlossaryTab(content);
     else if (currentTab === 'bookmarks') renderBookmarksTab(content);
     else if (currentTab === 'flashcards') renderFlashcardsTab(content);
+    else if (currentTab === 'formulas') renderFormulasTab(content);
     else if (currentTab === 'history') renderHistoryTab(content);
     else if (currentTab === 'offline') renderOfflineTab(content);
   }
@@ -825,6 +828,57 @@
     });
   }
 
+  /* ---- Tab 7: Printable Formula Cheat Sheet (All Subjects) ---- */
+  function renderFormulasTab(el) {
+    const subjects = window.RSL_GET_VISIBLE_SUBJECTS
+      ? window.RSL_GET_VISIBLE_SUBJECTS()
+      : ((window.STUDY_DATA && window.STUDY_DATA.subjects) || []);
+    const withFormulas = subjects.filter((s) => Array.isArray(s.formulas) && s.formulas.length);
+    const totalCards = withFormulas.reduce((acc, s) => acc + s.formulas.length, 0);
+
+    el.innerHTML = `
+      <div class="formulas-top-bar">
+        <p style="margin:0;font-size:0.84rem;opacity:0.8;">
+          مجمّع لك <b>${totalCards}</b> كارت قوانين من <b>${withFormulas.length}</b> مواد (حسب الشعبة المختارة).
+        </p>
+        <button type="button" class="dash-chip continue-btn" id="rsl-print-formulas">🖨️ طباعة / حفظ PDF</button>
+      </div>
+      <div class="formulas-cheat-grid" id="rsl-formulas-print-area">
+        ${withFormulas.map((s) => `
+          <section class="fcs-subject">
+            <h4 class="fcs-subj-title" style="border-right-color:${esc(s.color || '#0f8b75')};">
+              ${esc(s.enTitle || s.title)} <small>${esc(s.title)}</small>
+            </h4>
+            ${s.formulas.map((fc) => `
+              <div class="fcs-card">
+                <div class="fcs-card-head">
+                  <strong>${esc(fc.title || '')}</strong>
+                  ${fc.tag ? `<span class="rsl-badge">${esc(fc.tag)}</span>` : ''}
+                </div>
+                <div class="fcs-items">
+                  ${(fc.items || []).map((it) => `
+                    <div class="fcs-item">
+                      <span class="fcs-name">${esc(it.name || '')}</span>
+                      <code class="fcs-eq" dir="ltr">${esc(it.eq || '')}</code>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </section>
+        `).join('') || '<p style="text-align:center;opacity:0.7;">لا توجد قوانين متاحة للشعبة المختارة.</p>'}
+      </div>
+    `;
+
+    el.querySelector('#rsl-print-formulas')?.addEventListener('click', () => {
+      document.body.classList.add('printing-formulas');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => document.body.classList.remove('printing-formulas'), 400);
+      }, 60);
+    });
+  }
+
   /* ---- Tab 4: Previous Exam Results ---- */
   function renderHistoryTab(el) {
     const hist = readJSON(KEYS.HISTORY, []);
@@ -850,7 +904,7 @@
       el.innerHTML = '<p>المتصفح ده لا يدعم Service Worker / Cache API.</p>';
       return;
     }
-    const cache = await caches.open('rsl-files-v14');
+    const cache = await caches.open('rsl-files-v16');
     const cachedKeys = (await cache.keys()).map((r) => r.url);
     const data = window.STUDY_DATA || { subjects: [] };
     const sampleFiles = [];
@@ -919,6 +973,7 @@
     document.getElementById('rsl-search-btn')?.addEventListener('click', () => openToolsModal('search'));
     document.getElementById('rsl-gloss-btn')?.addEventListener('click', () => openToolsModal('glossary'));
     document.getElementById('rsl-fc-btn')?.addEventListener('click', () => openToolsModal('flashcards'));
+    document.getElementById('rsl-formulas-btn')?.addEventListener('click', () => openToolsModal('formulas'));
     document.getElementById('rsl-tools-close')?.addEventListener('click', closeToolsModal);
     document.getElementById('rsl-tools-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'rsl-tools-modal') closeToolsModal();
