@@ -12,35 +12,11 @@
 (function () {
   'use strict';
 
-  const KEYS = {
-    THEME: 'rsl_theme_v1',
-    RECENT: 'rsl_recent_v1',
-    BOOKMARKS: 'rsl_bookmarks_v1',
-    NOTES: 'rsl_notes_v1',
-    POSITIONS: 'rsl_positions_v1',
-    FLASHCARDS: 'rsl_flashcards_v1',
-    HISTORY: 'rsl_exam_history_v1',
-    PROGRESS: 'rsl_progress_v1',
-    EXAM_SCORES: 'rsl_exam_scores_v1',
-    QUIZ_SCORES: 'rsl_quiz_scores_v1'
-  };
-
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
-
-  function readJSON(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      const val = JSON.parse(raw);
-      return val == null ? fallback : val;
-    } catch { return fallback; }
-  }
-
-  function writeJSON(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-  }
+  const U = window.RSL_UTILS;
+  const KEYS = U.KEYS;
+  const esc = U.esc;
+  const readJSON = U.readJSON;
+  const writeJSON = U.writeJSON;
 
   /* ---------------- IndexedDB Lightweight Offline Index ---------------- */
   const IDB_NAME = 'rsl_offline_db';
@@ -241,9 +217,9 @@
       return;
     }
     try {
-      const cache = await caches.open('rsl-files-v2');
+      const cache = await caches.open('rsl-files-v3');
       const keys = await cache.keys();
-      const shell = await caches.open('rsl-shell-v2');
+      const shell = await caches.open('rsl-shell-v3');
       const skeys = await shell.keys();
       out.textContent = `${keys.length} ملف + ${skeys.length} عنصر واجهة`;
     } catch {
@@ -605,7 +581,7 @@
       el.innerHTML = '<p>المتصفح ده لا يدعم Service Worker / Cache API.</p>';
       return;
     }
-    const cache = await caches.open('rsl-files-v2');
+    const cache = await caches.open('rsl-files-v3');
     const cachedKeys = (await cache.keys()).map((r) => r.url);
     const data = window.STUDY_DATA || { subjects: [] };
     const sampleFiles = [];
