@@ -9,7 +9,7 @@
   'use strict';
 
   // >>> Paste your Cloudflare Worker URL here (e.g. 'https://railway-ai.YOURNAME.workers.dev') <<<
-  const WORKER_URL = '';
+  const WORKER_URL = 'https://railway-ai.youssefelsaman2006.workers.dev/';
 
   const U = window.RSL_UTILS || {
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
