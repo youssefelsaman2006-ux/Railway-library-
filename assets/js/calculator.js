@@ -103,7 +103,7 @@
   function evalExpression(raw, xOverride) {
     if (!raw || !raw.trim()) return 0;
     const xVal = (typeof xOverride === 'number') ? xOverride : varX;
-    let s = raw
+    let s = expandFractions(raw)
       .replace(/×/g, '*')
       .replace(/÷/g, '/')
       .replace(/−/g, '-')
@@ -199,17 +199,122 @@
     return NaN;
   }
 
-  // Pretty Natural-V.P.A.M. LCD expression HTML (renders simple a/b as stacked fractions!)
+  // Pretty Natural-V.P.A.M. LCD expression HTML with TRUE stacked fraction boxes!
+  // Uses internal fraction template tokens: `⟦num|den⟧` (created by □⁄□ or auto-converted from a/b)
   function renderNaturalExpr(raw) {
     if (!raw) return '<span class="es-caret"></span>';
-    const before = raw.slice(0, cursorPos);
-    const after = raw.slice(cursorPos);
-    const fmt = (str) => esc(str)
-      .replace(/\(([^()]{1,18})\)\s*\/\s*\(([^()]{1,18})\)/g,
-        '<span class="es-nat-frac"><span class="es-nn">$1</span><span class="es-nd">$2</span></span>')
+
+    // Insert a sentinel marker for caret so it renders INSIDE numerator or denominator box!
+    const CARET = '\uE000';
+    const withCaret = raw.slice(0, cursorPos) + CARET + raw.slice(cursorPos);
+
+    function renderChunk(str) {
+      let out = '';
+      let i = 0;
+      while (i < str.length) {
+        if (str[i] === '⟦') {
+          // Find matching ⟧ supporting nested fractions
+          let depth = 0, barIdx = -1, endIdx = -1;
+          for (let j = i; j < str.length; j++) {
+            if (str[j] === '⟦') depth++;
+            else if (str[j] === '⟧') {
+              depth--;
+              if (depth === 0) { endIdx = j; break; }
+            } else if (str[j] === '|' && depth === 1 && barIdx === -1) {
+              barIdx = j;
+            }
+          }
+          if (barIdx !== -1 && endIdx !== -1) {
+            const numRaw = str.slice(i + 1, barIdx);
+            const denRaw = str.slice(barIdx + 1, endIdx);
+            const numEmpty = numRaw.replace(CARET, '').length === 0;
+            const denEmpty = denRaw.replace(CARET, '').length === 0;
+            const numHtml = numEmpty
+              ? (numRaw.includes(CARET) ? '<span class="es-box active"><span class="es-caret"></span></span>' : '<span class="es-box"></span>')
+              : renderChunk(numRaw);
+            const denHtml = denEmpty
+              ? (denRaw.includes(CARET) ? '<span class="es-box active"><span class="es-caret"></span></span>' : '<span class="es-box"></span>')
+              : renderChunk(denRaw);
+            out += `<span class="es-nat-frac"><span class="es-nn">${numHtml}</span><span class="es-nd">${denHtml}</span></span>`;
+            i = endIdx + 1;
+            continue;
+          }
+        }
+        if (str[i] === '^') {
+          i++;
+          // Case 1: ^( ... ) grouped exponent
+          if (str[i] === '(') {
+            let d = 0, close = -1;
+            for (let j = i; j < str.length; j++) {
+              if (str[j] === '(') d++;
+              else if (str[j] === ')') { d--; if (d === 0) { close = j; break; } }
+            }
+            if (close !== -1) {
+              const inner = str.slice(i + 1, close);
+              const innerClean = inner.replace(CARET, '');
+              out += `<sup class="es-sup">${innerClean ? renderChunk(inner) : (inner.includes(CARET) ? '<span class="es-sup-box active"><span class="es-caret"></span></span>' : '<span class="es-sup-box"></span>')}</sup>`;
+              i = close + 1;
+              continue;
+            }
+          }
+          // Case 2: empty exponent right after ^ (show raised dashed box!)
+          let exp = '';
+          while (i < str.length && (str[i] === CARET || /[0-9a-zA-Zπ.−-]/.test(str[i]))) {
+            // Stop at operators after first char (except negative right after ^)
+            if ((str[i] === '-' || str[i] === '−') && exp.replace(CARET, '').length > 0) break;
+            exp += str[i];
+            i++;
+          }
+          const expClean = exp.replace(CARET, '');
+          if (!expClean) {
+            out += `<sup class="es-sup">${exp.includes(CARET) ? '<span class="es-sup-box active"><span class="es-caret"></span></span>' : '<span class="es-sup-box"></span>'}</sup>`;
+          } else {
+            out += `<sup class="es-sup">${renderChunk(exp)}</sup>`;
+          }
+          continue;
+        }
+        const ch = str[i];
+        if (ch === CARET) out += '<span class="es-caret"></span>';
+        else out += esc(ch);
+        i++;
+      }
+      return out;
+    }
+
+    // Also auto-display any typed "a/b" as stacked fraction just in case user used keyboard '/'
+    let prepared = renderChunk(withCaret);
+    prepared = prepared
       .replace(/(\d+(?:\.\d+)?|X|Y|π|e)\s*\/\s*(\d+(?:\.\d+)?|X|Y|π|e)/g,
         '<span class="es-nat-frac"><span class="es-nn">$1</span><span class="es-nd">$2</span></span>');
-    return `${fmt(before)}<span class="es-caret"></span>${fmt(after)}`;
+    return prepared;
+  }
+
+  // Convert internal `⟦num|den⟧` fraction tokens into `((num)/(den))` for exact evaluation
+  function expandFractions(raw) {
+    let s = raw;
+    let guard = 0;
+    while (s.includes('⟦') && guard++ < 40) {
+      let start = -1, depth = 0, barIdx = -1, endIdx = -1;
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '⟦') {
+          if (depth === 0) { start = i; barIdx = -1; }
+          depth++;
+        } else if (s[i] === '|' && depth === 1 && barIdx === -1) {
+          barIdx = i;
+        } else if (s[i] === '⟧') {
+          depth--;
+          if (depth === 0 && start !== -1 && barIdx !== -1) {
+            endIdx = i;
+            break;
+          }
+        }
+      }
+      if (endIdx === -1) break;
+      const num = s.slice(start + 1, barIdx).trim() || '0';
+      const den = s.slice(barIdx + 1, endIdx).trim() || '1';
+      s = s.slice(0, start) + `((${num})/(${den}))` + s.slice(endIdx + 1);
+    }
+    return s;
   }
 
   function renderResultHTML() {
@@ -346,8 +451,8 @@
 
           <!-- Row 3 -->
           <div class="es-cell">
-            <span class="es-lbls"><i class="y">a b/c</i></span>
-            <button type="button" class="es-sk es-frac-key" data-cw="FRAC">□⁄□</button>
+            <span class="es-lbls"><i class="y">a<sup style="font-size:0.75em">b</sup>⁄<sub style="font-size:0.75em">c</sub></i></span>
+            <button type="button" class="es-sk es-frac-key" data-cw="FRAC" aria-label="Fraction"><svg viewBox="0 0 22 22" width="16" height="16" aria-hidden="true"><rect x="7" y="2" width="8" height="6.5" rx="0.8" fill="#f8fafc"/><line x1="3" y1="11" x2="19" y2="11" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/><rect x="7" y="13.5" width="8" height="6.5" rx="0.8" fill="none" stroke="#f8fafc" stroke-width="1.6"/></svg></button>
           </div>
           <div class="es-cell">
             <span class="es-lbls"><i class="y">∛</i></span>
@@ -515,7 +620,7 @@
       else if (k === '+') { e.preventDefault(); insertText('+'); refreshDisplay(); }
       else if (k === '-') { e.preventDefault(); insertText('−'); refreshDisplay(); }
       else if (k === '*') { e.preventDefault(); insertText('×'); refreshDisplay(); }
-      else if (k === '/') { e.preventDefault(); insertText('/'); refreshDisplay(); }
+      else if (k === '/') { e.preventDefault(); handleKey('FRAC'); }
       else if (k === '^') { e.preventDefault(); insertText('^'); refreshDisplay(); }
       else if (k === '=') { e.preventDefault(); handleKey('='); }
       else if (k === 'Enter') { e.preventDefault(); handleKey('='); }
@@ -549,7 +654,25 @@
     if (k === 'ALPHA') { alphaOn = !alphaOn; shiftOn = false; refreshDisplay(); return; }
     if (k === 'LEFT') { cursorPos = Math.max(0, cursorPos - 1); refreshDisplay(); return; }
     if (k === 'RIGHT') { cursorPos = Math.min(expr.length, cursorPos + 1); refreshDisplay(); return; }
+    if (k === 'DOWN') {
+      // If inside a fraction numerator (before '|'), jump directly into denominator!
+      const barAfter = expr.indexOf('|', cursorPos);
+      const endAfter = expr.indexOf('⟧', cursorPos);
+      if (barAfter !== -1 && (endAfter === -1 || barAfter < endAfter)) {
+        cursorPos = barAfter + 1;
+      } else if (endAfter !== -1) {
+        cursorPos = endAfter + 1;
+      }
+      refreshDisplay(); return;
+    }
     if (k === 'UP') {
+      // If inside a fraction denominator (after '|'), jump directly into numerator!
+      const barBefore = expr.lastIndexOf('|', cursorPos - 1);
+      const startBefore = expr.lastIndexOf('⟦', cursorPos - 1);
+      if (barBefore !== -1 && startBefore !== -1 && barBefore > startBefore) {
+        cursorPos = startBefore + 1;
+        refreshDisplay(); return;
+      }
       if (history.length) {
         expr = history[0].expr; cursorPos = expr.length;
         lastRawResult = history[0].val; justEvaluated = false; customMsg = '';
@@ -568,7 +691,27 @@
     }
     if (k === 'DEL') {
       if (justEvaluated) { expr = ''; cursorPos = 0; justEvaluated = false; }
-      else if (cursorPos > 0) { expr = expr.slice(0, cursorPos - 1) + expr.slice(cursorPos); cursorPos--; }
+      else if (cursorPos > 0) {
+        const ch = expr[cursorPos - 1];
+        if (ch === '|' || ch === '⟦' || ch === '⟧') {
+          // Remove empty fraction skeleton cleanly
+          if (expr.slice(cursorPos - 1, cursorPos + 2) === '⟦|⟧') {
+            expr = expr.slice(0, cursorPos - 1) + expr.slice(cursorPos + 2);
+            cursorPos--;
+          } else if (expr.slice(cursorPos - 2, cursorPos + 1) === '⟦|⟧') {
+            expr = expr.slice(0, cursorPos - 2) + expr.slice(cursorPos + 1);
+            cursorPos -= 2;
+          } else if (expr.slice(cursorPos - 3, cursorPos) === '⟦|⟧') {
+            expr = expr.slice(0, cursorPos - 3) + expr.slice(cursorPos);
+            cursorPos -= 3;
+          } else {
+            cursorPos--; // just move cursor out of delimiter instead of corrupting structure
+          }
+        } else {
+          expr = expr.slice(0, cursorPos - 1) + expr.slice(cursorPos);
+          cursorPos--;
+        }
+      }
       customMsg = '';
       refreshDisplay(); return;
     }
@@ -665,7 +808,27 @@
     }
 
     // Handle SHIFT/ALPHA modified inputs
-    if (k === 'FRAC') insertText('/');
+    if (k === 'FRAC') {
+      if (justEvaluated) {
+        expr = '⟦Ans|⟧';
+        cursorPos = expr.indexOf('|') + 1;
+        justEvaluated = false;
+      } else {
+        const before = expr.slice(0, cursorPos);
+        const after = expr.slice(cursorPos);
+        const m = before.match(/((?:Ans|π|e|X|Y|\d+(?:\.\d+)?|\)))$/);
+        if (m) {
+          const num = m[1];
+          const prefix = before.slice(0, before.length - num.length);
+          expr = `${prefix}⟦${num}|⟧${after}`;
+          cursorPos = `${prefix}⟦${num}|`.length;
+        } else {
+          expr = `${before}⟦|⟧${after}`;
+          cursorPos = `${before}⟦`.length;
+        }
+      }
+      customMsg = ''; engStep = 0;
+    }
     else if (k === 'SQRT') insertText(shiftOn ? 'cbrt(' : '√(');
     else if (k === 'SQ') insertText(shiftOn ? '^3' : '^2');
     else if (k === 'POW') insertText(shiftOn ? '^(1/' : '^');
