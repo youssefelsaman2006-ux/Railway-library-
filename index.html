@@ -6,7 +6,10 @@
   <title>مكتبة السكك الحديدية | الفرقة الثالثة</title>
   <meta name="description" content="مكتبة مذاكرة تفاعلية ثلاثية الأبعاد لمواد تكنولوجيا السكك الحديدية — ملخصات، حلول الشيتات، قارئ PDF مزدوج، وامتحانات MCQ أوفلاين." />
   <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111827" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/features.css" />
 </head>
 <body>
 
@@ -22,10 +25,16 @@
         </span>
         <span>مكتبة السكك الحديدية</span>
       </div>
-      <a href="#shelf" class="topbar-chip">
-        <span>الـ 6 مواد</span>
-        <span aria-hidden="true">↓</span>
-      </a>
+      <div class="topbar-actions">
+        <button type="button" class="tool-pill" id="rsl-search-btn" title="Ctrl+K">🔎 بحث</button>
+        <button type="button" class="tool-pill" id="rsl-gloss-btn">📘 القاموس</button>
+        <button type="button" class="tool-pill" id="rsl-fc-btn">🃏 Flashcards</button>
+        <button type="button" class="tool-pill" id="rsl-theme-btn">🌙 داكن</button>
+        <a href="#shelf" class="topbar-chip">
+          <span>الـ 6 مواد</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </header>
 
     <section class="hero" aria-label="الواجهة الرئيسية">
@@ -58,7 +67,7 @@
         </div>
 
         <div class="hero-countdown" id="hero-countdown" aria-live="polite">
-          <span>أقرب امتحان: <strong id="cd-label">Modernization (RAL551) • 28 ديسمبر 2026</strong></span>
+          <span>أقرب امتحان: <strong id="cd-label">Applied Mechanics • 28 ديسمبر 2026</strong></span>
           <span class="cd-units" id="cd-units"></span>
         </div>
       </div>
@@ -94,6 +103,7 @@
         مكتبة شخصية جاهزة للعمل بدون إنترنت (أوفلاين) • التقدم والملفات المضافة بتتحفظ تلقائيًا على جهازك
       </p>
     
+      <div id="dashboard-panel" class="dashboard-panel" aria-label="لوحة الطالب"></div>
       <div id="eval-panel" class="eval-panel" aria-label="تقييم مستواك في المواد"></div>
       <div id="exam-schedule-panel" class="exam-schedule-panel" aria-label="جدول امتحانات الفاينل"></div>
     </section>
@@ -118,6 +128,7 @@
         <button type="button" class="r-btn" id="reader-zoom-out" title="تصغير">−</button>
         <span id="reader-zoom-val" class="reader-page-badge tabular">100%</span>
         <button type="button" class="r-btn" id="reader-zoom-in" title="تكبير">+</button>
+        <button type="button" class="r-btn" id="reader-bookmark">☆ مفضلة</button>
         <a id="reader-download" class="r-btn" download>تحميل PDF</a>
         <button type="button" class="r-btn close" id="reader-close">إغلاق ✕</button>
       </div>
@@ -152,6 +163,19 @@
     </div>
   </div>
 
+    <!-- ================= PHASE 2 TOOLS MODAL ================= -->
+  <div id="rsl-tools-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="أدوات المذاكرة">
+    <div class="dialog-scroll">
+      <div class="dialog-card">
+        <div class="dialog-head">
+          <h3 id="rsl-tools-title">أدوات المذاكرة</h3>
+          <button type="button" class="dialog-close" id="rsl-tools-close" aria-label="إغلاق">✕</button>
+        </div>
+        <div id="rsl-tools-body" class="dialog-body"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TOAST ================= -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -159,6 +183,8 @@
   <input type="file" id="local-file-input" accept="application/pdf,.pdf" multiple hidden />
 
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/glossary-data.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/features.js"></script>
 </body>
 </html>
