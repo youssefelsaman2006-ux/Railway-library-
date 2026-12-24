@@ -656,3 +656,127 @@ html[data-theme="dark"] .sum-en { color: #e2e8f0; }
   font-weight: 700;
 }
 html[data-theme="dark"] .sum-ar { color: #6ee7b7; }
+
+/* --- AI Dictionary & 7-Subject Flashcards --- */
+.rsl-dict-search-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.rsl-dict-ai-box {
+  background: rgba(15, 139, 117, 0.08);
+  border: 1px solid rgba(15, 139, 117, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.rsl-dict-ai-box.is-warn {
+  background: rgba(217, 119, 6, 0.09);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+html[data-theme="dark"] .rsl-dict-ai-box {
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+.rsl-dict-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: #0f766e;
+  margin-bottom: 8px;
+}
+html[data-theme="dark"] .rsl-dict-ai-head { color: #6ee7b7; }
+.rsl-dict-ai-body {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  white-space: pre-line;
+  direction: auto;
+}
+.rsl-dict-deep-btn {
+  background: rgba(15, 139, 117, 0.12) !important;
+  color: #0f766e !important;
+  border-color: rgba(15, 139, 117, 0.3) !important;
+  font-weight: 700;
+}
+html[data-theme="dark"] .rsl-dict-deep-btn {
+  color: #6ee7b7 !important;
+}
+
+.fc-subject-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.fc-pill {
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.04);
+  color: inherit;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.fc-pill:hover { border-color: #0f8b75; }
+.fc-pill.active {
+  background: #0f8b75;
+  color: #fff;
+  border-color: #0f8b75;
+}
+html[data-theme="dark"] .fc-pill {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .fc-pill.active {
+  background: #10b981;
+  color: #06281e;
+  border-color: #10b981;
+}
+.fc-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.fc-tag {
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+.fc-card-text {
+  font-size: 1rem;
+  line-height: 1.55;
+  font-weight: 700;
+}
+.fc-reset-link {
+  border: none;
+  background: none;
+  color: #0f8b75;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+.fc-add-wrap {
+  margin-top: 14px;
+  border: 1px dashed rgba(15, 23, 42, 0.2);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.fc-add-wrap summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+html[data-theme="dark"] .fc-add-wrap {
+  border-color: rgba(255, 255, 255, 0.22);
+}
