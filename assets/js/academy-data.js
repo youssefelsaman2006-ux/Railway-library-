@@ -240,76 +240,167 @@ window.ACADEMY_DATA = {
   // -------- 3. IMAGE OCCLUSION DECKS (Explicitly marked Educational Illustration) --------
   occlusionDecks: [
     {
-      id: 'occ-common-rail',
-      subjectId: 'diesel-injection',
-      title: 'مخطط نظام Common Rail (رسم توضيحي تعليمي)',
-      badge: 'Educational Illustration • ليس رسماً رسمياً من المنهج',
-      source: 'مستند إلى الوصف في diesel_final_rev.pdf (p.6)',
-      svg: `<svg class="occ-bg" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-        <rect width="800" height="320" fill="#faf7f0"/>
-        <rect x="28" y="120" width="110" height="90" rx="10" fill="#dbeafe" stroke="#1e40af" stroke-width="3"/>
-        <text x="83" y="170" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">Fuel Tank</text>
-        <path d="M138 165 H188" stroke="#0f766e" stroke-width="6" fill="none"/>
-        <rect x="188" y="130" width="104" height="70" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
-        <text x="240" y="170" text-anchor="middle" font-size="13" font-weight="800" fill="#14532d">Filter</text>
-        <path d="M292 165 H342" stroke="#0f766e" stroke-width="6" fill="none"/>
-        <rect x="342" y="120" width="118" height="90" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
-        <text x="401" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#78350f">HP Pump</text>
-        <text x="401" y="182" text-anchor="middle" font-size="11" fill="#92400e">(Radial)</text>
-        <path d="M460 165 H510" stroke="#b91c1c" stroke-width="7" fill="none"/>
-        <rect x="510" y="92" width="250" height="44" rx="22" fill="#fee2e2" stroke="#b91c1c" stroke-width="3.5"/>
-        <text x="635" y="119" text-anchor="middle" font-size="15" font-weight="900" fill="#7f1d1d">COMMON RAIL</text>
-        <path d="M555 136 V195 M610 136 V195 M665 136 V195 M720 136 V195" stroke="#b91c1c" stroke-width="4"/>
-        <rect x="541" y="195" width="28" height="58" rx="6" fill="#ede9fe" stroke="#5b21b6" stroke-width="2.5"/>
-        <rect x="596" y="195" width="28" height="58" rx="6" fill="#ede9fe" stroke="#5b21b6" stroke-width="2.5"/>
-        <rect x="651" y="195" width="28" height="58" rx="6" fill="#ede9fe" stroke="#5b21b6" stroke-width="2.5"/>
-        <rect x="706" y="195" width="28" height="58" rx="6" fill="#ede9fe" stroke="#5b21b6" stroke-width="2.5"/>
-        <text x="635" y="280" text-anchor="middle" font-size="13" font-weight="800" fill="#4c1d95">ECU-Controlled Injectors (Solenoid / Piezo)</text>
-        <rect x="510" y="26" width="250" height="38" rx="8" fill="#171412"/>
-        <text x="635" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#f6d58e">ECU + Rail Pressure Sensor</text>
-      </svg>`,
+      id: 'occ-tt-wheel-track',
+      subjectId: 'testing-track',
+      subjectLabel: 'Testing of Track',
+      title: 'مكونات العجلة والسكة الحديدية (Train Wheel & Track)',
+      badge: 'رسم محاضرة أصلي • Testing of Track',
+      source: 'testing-track/tt_l1.pdf (p.8)',
+      imgSrc: 'assets/academy-diagrams/tt_wheel_track.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'الصورة مستخرجة مباشرة من المحاضرة الأصلية بعد إخفاء الأسماء فقط — اكتب اسم كل مكون أمام رقمه.',
       masks: [
-        { id: 'm1', x: 18, y: 40, w: 14, h: 18, label: 'Filter (الفلتر)' },
-        { id: 'm2', x: 42, y: 37, w: 15, h: 24, label: 'HP Pump (ضغط عالي)' },
-        { id: 'm3', x: 64, y: 28, w: 30, h: 14, label: 'Common Rail (مجمّع)' },
-        { id: 'm4', x: 65, y: 60, w: 29, h: 21, label: 'Solenoid / Piezo Injectors' },
-        { id: 'm5', x: 64, y: 8, w: 31, h: 12, label: 'ECU + Pressure Sensor' }
+        { id: 'w1', num: 1, pinX: 13.5, pinY: 36.5, label: 'Wheel', ar: 'العجلة', aliases: ['wheel', 'train wheel', 'عجلة', 'العجلة'] },
+        { id: 'w2', num: 2, pinX: 46.0, pinY: 22.8, label: 'Axle', ar: 'المحور', aliases: ['axle', 'axis', 'shaft', 'محور', 'المحور', 'اكس'] },
+        { id: 'w3', num: 3, pinX: 52.3, pinY: 16.5, label: 'Flange', ar: 'شفة العجلة', aliases: ['flange', 'wheel flange', 'شفة', 'الشفة', 'شفة العجلة', 'فلانج', 'فلانجة'] },
+        { id: 'w4', num: 4, pinX: 13.5, pinY: 53.5, label: 'Rail', ar: 'القضيب', aliases: ['rail', 'steel rail', 'قضيب', 'القضيب', 'سكة', 'قضيب حديد'] },
+        { id: 'w5', num: 5, pinX: 46.0, pinY: 51.5, label: 'Sleeper', ar: 'الفلنكة', aliases: ['sleeper', 'tie', 'crosstie', 'railroad tie', 'فلنكة', 'الفلنكة', 'فلانكة'] },
+        { id: 'w6', num: 6, pinX: 72.3, pinY: 46.0, label: 'Spike', ar: 'مسمار التثبيت', aliases: ['spike', 'rail spike', 'dog spike', 'fastener', 'مسمار', 'مسمار تثبيت', 'مسمار التثبيت', 'سبايك'] },
+        { id: 'w7', num: 7, pinX: 87.5, pinY: 46.0, label: 'Ballast', ar: 'الزلط / الحصى', aliases: ['ballast', 'crushed stone', 'زلط', 'الزلط', 'حصى', 'بالاست'] },
+        { id: 'w8', num: 8, pinX: 89.2, pinY: 63.0, label: 'Subgrade', ar: 'طبقة التأسيس / القاعدة الترابية', aliases: ['subgrade', 'formation', 'sub grade', 'تأسيس', 'طبقة التأسيس', 'قاعدة ترابية', 'ساب جريد'] }
       ]
     },
     {
-      id: 'occ-track-layers',
-      subjectId: 'assembly-testing',
-      title: 'مكونات الطريق الدائم (رسم توضيحي تعليمي)',
-      badge: 'Educational Illustration • ليس رسماً رسمياً من المنهج',
-      source: 'مستند إلى glossary-data.js (Permanent Way) و assembly-testing/at_l1.pdf',
-      svg: `<svg class="occ-bg" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-        <rect width="800" height="320" fill="#faf7f0"/>
-        <polygon points="80,290 720,290 670,228 130,228" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/>
-        <text x="400" y="266" text-anchor="middle" font-size="16" font-weight="900" fill="#1e293b">Formation / Subgrade</text>
-        <polygon points="130,228 670,228 615,158 185,158" fill="#e5e7eb" stroke="#64748b" stroke-width="2.5"/>
-        <text x="400" y="200" text-anchor="middle" font-size="16" font-weight="900" fill="#334155">Ballast (الزلط)</text>
-        <rect x="190" y="128" width="420" height="32" rx="6" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>
-        <text x="400" y="149" text-anchor="middle" font-size="14" font-weight="800" fill="#fef3c7">Sleeper (الفلنكة)</text>
-        <rect x="242" y="114" width="54" height="14" rx="3" fill="#e29d27" stroke="#78350f" stroke-width="2"/>
-        <rect x="504" y="114" width="54" height="14" rx="3" fill="#e29d27" stroke="#78350f" stroke-width="2"/>
-        <text x="400" y="110" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Fastenings & Bearing Plates</text>
-        <path d="M258 64h22v10h-6v32h10v8h-30v-8h10V74h-6Z" fill="#334155"/>
-        <path d="M520 64h22v10h-6v32h10v8h-30v-8h10V74h-6Z" fill="#334155"/>
-        <text x="269" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">Rail</text>
-        <text x="531" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">Rail</text>
-      </svg>`,
+      id: 'occ-mod-ac-loco',
+      subjectId: 'modernization',
+      subjectLabel: 'Modernization',
+      title: 'مخطط القاطرة الكهربائية (Block Diagram of an AC Locomotive)',
+      badge: 'رسم محاضرة أصلي • Modernization',
+      source: 'modernization/mod_l4.pdf (p.9)',
+      imgSrc: 'assets/academy-diagrams/mod_ac_loco.jpg',
+      mode: 'pins',
+      hideExistingPins: true,
+      note: 'الأرقام 1 إلى 8 مطابقة تماماً لمخطط محاضرة الدكتور (تم فصل قائمة الأسماء حتى تختبر نفسك فعلياً).',
       masks: [
-        { id: 't1', x: 30, y: 10, w: 40, h: 12, label: 'Rails (القضبان)' },
-        { id: 't2', x: 30, y: 28, w: 40, h: 11, label: 'Fastenings & Bearing Plates' },
-        { id: 't3', x: 25, y: 40, w: 50, h: 11, label: 'Sleeper (الفلنكة)' },
-        { id: 't4', x: 25, y: 54, w: 50, h: 14, label: 'Ballast (الزلط)' },
-        { id: 't5', x: 20, y: 74, w: 60, h: 14, label: 'Formation (طبقة التأسيس)' }
+        { id: 'ac1', num: 1, pinX: 6.5,  pinY: 11.0, label: 'OH contact wire', ar: 'سلك التلامس العلوي', aliases: ['oh contact wire', 'overhead contact wire', 'contact wire', 'catenary', 'overhead line', 'ohe', 'سلك علوي', 'سلك التلامس العلوي', 'خط علوي', 'كاتينري'] },
+        { id: 'ac2', num: 2, pinX: 16.5, pinY: 20.5, label: 'Pantograph', ar: 'البانتوجراف', aliases: ['pantograph', 'panto', 'بانتوجراف', 'بانتوغراف', 'البانتوجراف', 'لاقط تيار'] },
+        { id: 'ac3', num: 3, pinX: 52.5, pinY: 14.5, label: 'C.B. (Circuit Breaker)', ar: 'قاطع الدائرة', aliases: ['cb', 'c.b.', 'circuit breaker', 'main breaker', 'vcb', 'قاطع دائرة', 'قاطع الدائرة', 'سيركت بريكر', 'مفتاح قاطع'] },
+        { id: 'ac4', num: 4, pinX: 65.5, pinY: 32.0, label: 'On load tap changer', ar: 'مغير الخطوات تحت الحمل', aliases: ['on load tap changer', 'tap changer', 'oltc', 'مغير الخطوات', 'مغير الجهد', 'تاب تشينجر'] },
+        { id: 'ac5', num: 5, pinX: 57.5, pinY: 32.0, label: 'Transformer', ar: 'المحول الكهربائي', aliases: ['transformer', 'main transformer', 'traction transformer', 'محول', 'المحول', 'ترانسفورمر'] },
+        { id: 'ac6', num: 6, pinX: 45.0, pinY: 32.0, label: 'Rectifier', ar: 'المقوم', aliases: ['rectifier', 'diode bridge', 'converter', 'مقوم', 'المقوم', 'ريكتيفاير', 'موحد تيار'] },
+        { id: 'ac7', num: 7, pinX: 32.5, pinY: 32.0, label: 'Smoothing chock', ar: 'ملف التنعيم', aliases: ['smoothing chock', 'smoothing choke', 'choke', 'chock', 'inductor', 'smoothing reactor', 'ملف تنعيم', 'ملف التنعيم', 'تشوك'] },
+        { id: 'ac8', num: 8, pinX: 32.0, pinY: 96.0, label: 'DC Traction Motors', ar: 'محركات الجر DC', aliases: ['dc traction motors', 'traction motor', 'traction motors', 'dc motor', 'dc motors', 'motors', 'محرك جر', 'محركات جر', 'محركات الجر', 'موتور جر'] }
+      ]
+    },
+    {
+      id: 'occ-at-fastening-parts',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'مكونات نظام التثبيت (Rail Fastening System — Naming of Parts)',
+      badge: 'رسم هام من ملف الدكتور • Assembly & Testing',
+      source: 'Question bank2 (20/7/2026) — p.12 (Section 2.2)',
+      imgSrc: 'assets/academy-diagrams/at_fastening_parts.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'من الرسومات التي أكد الدكتور على التركيز عليها في آخر الملف — سمِّ كل مكون يشير إليه الرقم.',
+      masks: [
+        { id: 'fp-rail', num: 1, pinX: 50.0, pinY: 36.0, label: 'Rail', ar: 'القضيب', aliases: ['rail', 'steel rail', 'قضيب', 'القضيب'] },
+        { id: 'fp-clip', num: 2, pinX: 25.0, pinY: 50.0, label: 'Clip', ar: 'المشبك المرن (Clip)', aliases: ['clip', 'clips', 'rail clip', 'elastic clip', 'مشبك', 'المشبك', 'كليب', 'كليبس'] },
+        { id: 'fp-ins',  num: 3, pinX: 35.5, pinY: 64.5, label: 'Insulator', ar: 'العازل (Insulator)', aliases: ['insulator', 'insulators', 'عازل', 'العازل', 'انسوليتر'] },
+        { id: 'fp-shld', num: 4, pinX: 24.5, pinY: 67.5, label: 'Shoulder', ar: 'الكتف (Shoulder)', aliases: ['shoulder', 'shoulders', 'كتف', 'الكتف', 'شولدر'] },
+        { id: 'fp-pad',  num: 5, pinX: 50.0, pinY: 73.0, label: 'Railpad', ar: 'وسادة القضيب (Railpad)', aliases: ['railpad', 'rail pad', 'pad', 'وسادة', 'وسادة القضيب', 'باد', 'ريل باد'] }
+      ]
+    },
+    {
+      id: 'occ-at-fastening-forces',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'قوى مشبك التثبيت (Forces Applied by Clip)',
+      badge: 'رسم هام من ملف الدكتور • Assembly & Testing',
+      source: 'Question bank2 (20/7/2026) — p.12 (Section 2.4)',
+      imgSrc: 'assets/academy-diagrams/at_fastening_forces.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'مطلوب تحديد اتجاه القوى وأذرع العزم (Heel / Pivot / Toe / A / B) — القوانين: Fh = Ft×B/A و Fc = Ft×(1+B/A).',
+      masks: [
+        { id: 'ff-fh', num: 1, pinX: 29.0, pinY: 43.0, label: 'Fh (Heel force)', ar: 'قوة الكعب Fh', aliases: ['fh', 'f_h', 'heel force', 'heel', 'كعب', 'قوة الكعب', 'هيل'] },
+        { id: 'ff-fc', num: 2, pinX: 51.0, pinY: 23.0, label: 'Fc (Center reaction)', ar: 'رد فعل المركز Fc', aliases: ['fc', 'f_c', 'center force', 'centre force', 'reaction', 'bolt force', 'قوة المركز', 'رد فعل المركز'] },
+        { id: 'ff-ft', num: 3, pinX: 65.5, pinY: 39.0, label: 'Ft (Clamping force / toe load)', ar: 'قوة التثبيت / حمل المقدمة Ft', aliases: ['ft', 'f_t', 'toe load', 'toe force', 'clamping force', 'toe', 'قوة التثبيت', 'حمل المقدمة', 'تو لود'] },
+        { id: 'ff-a',  num: 4, pinX: 38.5, pinY: 26.0, label: 'A (Heel lever arm)', ar: 'الذراع A', aliases: ['a', 'arm a', 'lever arm a', 'الذراع a', 'ذراع a'] },
+        { id: 'ff-b',  num: 5, pinX: 58.0, pinY: 26.0, label: 'B (Toe lever arm)', ar: 'الذراع B', aliases: ['b', 'arm b', 'lever arm b', 'الذراع b', 'ذراع b'] }
+      ]
+    },
+    {
+      id: 'occ-at-fang-hook',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'مقارنة مسمار الفانج ومسمار الهوك (Fang Bolt vs Hook Bolt)',
+      badge: 'رسم هام من ملف الدكتور • Assembly & Testing',
+      source: 'Question bank2 (20/7/2026) — p.13',
+      imgSrc: 'assets/academy-diagrams/at_fang_hook.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'حدد نوع كل مسمار من الرسم القطاعي الموضح في ملف الدكتور.',
+      masks: [
+        { id: 'fh-fang', num: 1, pinX: 16.5, pinY: 72.0, label: 'Fang Bolt', ar: 'مسمار الفانج (Fang Bolt)', aliases: ['fang bolt', 'fang', 'فانج بولت', 'مسمار فانج', 'فانج'] },
+        { id: 'fh-hook', num: 2, pinX: 37.5, pinY: 72.0, label: 'Hook Bolt', ar: 'مسمار الهوك (Hook Bolt)', aliases: ['hook bolt', 'hook', 'هوك بولت', 'مسمار هوك', 'هوك'] }
+      ]
+    },
+    {
+      id: 'occ-at-spikes-types',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'أنواع مسامير التثبيت الأربعة (Types of Spikes)',
+      badge: 'رسم هام من ملف الدكتور • Assembly & Testing',
+      source: 'Question bank2 (20/7/2026) — p.14',
+      imgSrc: 'assets/academy-diagrams/at_spikes_types.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'تعرّف على الأنواع الأربعة للمسامير من أشكالها الهندسية في الرسم الأصلي.',
+      masks: [
+        { id: 'sp-dog',   num: 1, pinX: 13.0, pinY: 92.0, label: 'Dog spike', ar: 'مسمار دوج (Dog spike)', aliases: ['dog spike', 'dog spikes', 'dog', 'دوج سبايك', 'مسمار دوج'] },
+        { id: 'sp-screw', num: 2, pinX: 31.5, pinY: 92.0, label: 'Screw spike', ar: 'مسمار ملولب (Screw spike)', aliases: ['screw spike', 'screw spikes', 'screw', 'مسمار ملولب', 'سكرو سبايك', 'مسمار قلاووظ'] },
+        { id: 'sp-round', num: 3, pinX: 46.0, pinY: 92.0, label: 'Round spike', ar: 'مسمار دائري (Round spike)', aliases: ['round spike', 'round spikes', 'round', 'مسمار دائري', 'راوند سبايك'] },
+        { id: 'sp-elast', num: 4, pinX: 57.0, pinY: 92.0, label: 'Elastic spike', ar: 'مسمار مرن (Elastic spike)', aliases: ['elastic spike', 'elastic spikes', 'elastic', 'مسمار مرن', 'إلاستيك سبايك'] }
+      ]
+    },
+    {
+      id: 'occ-at-fishplate',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'أنواع ألواح الوصل (Bone Shape & Increased Depth Fish Plate)',
+      badge: 'رسم محاضرة أصلي • Assembly & Testing',
+      source: 'assembly-testing/at_l23.pdf (p.8)',
+      imgSrc: 'assets/academy-diagrams/at_fishplate.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'رسم قطاعي حقيقي من محاضرة Assembly & Testing — اكتب اسم كل عنصر يشير إليه السهم.',
+      masks: [
+        { id: 'fp1', num: 1, pinX: 74.5, pinY: 8.5,  label: 'F.F. rail (44.7 kg)', ar: 'قضيب ذو قاعدة مسطحة', aliases: ['ff rail', 'f.f. rail', 'flat footed rail', 'flat bottom rail', 'rail', 'قضيب مسطح', 'قضيب قاعدة مسطحة', 'قضيب'] },
+        { id: 'fp2', num: 2, pinX: 16.5, pinY: 19.5, label: 'Bone shaped fish plate', ar: 'لوح وصل على شكل عظمة', aliases: ['bone shaped fish plate', 'bone shape fish plate', 'fish plate', 'bone fish plate', 'فيش بليت', 'لوح وصل', 'بون شيب'] },
+        { id: 'fp3', num: 3, pinX: 82.0, pinY: 28.0, label: 'Fish bolt', ar: 'مسمار وصل القضبان', aliases: ['fish bolt', 'bolt', 'rail bolt', 'مسمار فيش', 'فيش بولت', 'مسمار وصل', 'مسمار'] },
+        { id: 'fp4', num: 4, pinX: 67.0, pinY: 60.0, label: 'BH rail (43.9 kg)', ar: 'قضيب بول هيد', aliases: ['bh rail', 'bull headed rail', 'bull head rail', 'rail', 'قضيب بول هيد', 'قضيب'] },
+        { id: 'fp5', num: 5, pinX: 76.0, pinY: 74.0, label: 'Increased depth fish plate', ar: 'لوح وصل عميق', aliases: ['increased depth fish plate', 'deep fish plate', 'fish plate', 'لوح وصل عميق', 'فيش بليت عميق'] },
+        { id: 'fp6', num: 6, pinX: 80.5, pinY: 86.5, label: 'Fish bolt', ar: 'مسمار وصل القضبان', aliases: ['fish bolt', 'bolt', 'rail bolt', 'مسمار فيش', 'فيش بولت', 'مسمار وصل', 'مسمار'] }
       ]
     }
   ],
 
   // -------- 4. FORMULA TRAINER (Derived strictly from window.STUDY_DATA formulas) --------
   formulaDrills: [
+    {
+      id: 'fm-clip-fh',
+      subjectId: 'assembly-testing',
+      title: 'قوة الكعب على مشبك التثبيت (Heel Force Fh)',
+      formula: 'Fh = Ft × [ ? ]',
+      missingHint: 'النسبة بين ذراع المقدمة B وذراع الكعب A',
+      choices: ['B / A', 'A / B', '1 + B / A', 'A × B'],
+      answer: 'B / A',
+      units: 'Ft = clamping force / toe load (N أو kN)',
+      source: 'Question bank2 (20/7/2026) — p.12 (Section 2.4)'
+    },
+    {
+      id: 'fm-clip-fc',
+      subjectId: 'assembly-testing',
+      title: 'قوة رد الفعل بالمركز (Center Reaction Fc)',
+      formula: 'Fc = Ft × [ ? ]',
+      missingHint: 'مجموع القوتين Ft + Fh بدلالة النسبة B/A',
+      choices: ['(1 + B / A)', '(1 - B / A)', 'B / A', 'A / B'],
+      answer: '(1 + B / A)',
+      units: 'Fc = Ft + Fh = Ft × (1 + B/A)',
+      source: 'Question bank2 (20/7/2026) — p.12 (Section 2.4)'
+    },
     {
       id: 'fm-lwr-stress',
       subjectId: 'modern-welded',

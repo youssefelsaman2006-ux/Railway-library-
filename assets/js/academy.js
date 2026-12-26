@@ -236,10 +236,7 @@
     else if (currentTab === 'formulas') renderFormulas(root);
     else if (currentTab === 'planner') renderPlanner(root);
 
-    root.querySelector('#aca-back-home')?.addEventListener('click', closeAcademy);
-    root.querySelectorAll('[data-aca-tab]').forEach((b) => {
-      b.addEventListener('click', () => openAcademy(b.dataset.acaTab));
-    });
+    // Nav & tab clicks are handled via permanent event delegation in mount()
   }
 
   // ==================== 1. DASHBOARD ====================
@@ -525,154 +522,372 @@
   }
 
   // ==================== 3. IMAGE OCCLUSION (Educational Illustrations + Local Custom Upload) ====================
-  let occDeckIdx = 0;
-  let occRevealed = new Set();
+  // ==================== 3. PRO IMAGE OCCLUSION STUDIO (REAL LECTURE DIAGRAMS) ====================
+  const AI_WORKER_URL = 'https://railway-ai.youssefelsaman2006.workers.dev';
+  let occSubjectFilter = 'all';
+  let occDeckId = null;
   let occCreateMode = false;
   let draftCustomImg = null;
-  let draftMasks = [];
+  let draftPins = [];
+  let occTyped = {};      // { [deckId]: { [maskId]: string } }
+  let occEval = {};       // { [deckId]: { mode: 'offline'|'ai', score, total, items: { [maskId]: { status:'ok'|'near'|'bad', msg } } } }
+  let occFocusId = null;
+  let occShowAnswers = false;
+  let occAiBusy = false;
 
   function loadCustomDecks() { return U.readJSON(LOCAL_IMG_KEY, []); }
   function saveCustomDecks(arr) { return U.writeJSON(LOCAL_IMG_KEY, arr); }
+
+  function normAns(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/[\u064B-\u0652]/g, '')
+      .replace(/[^a-z0-9\u0600-\u06FF\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function lev(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = a[i - 1] === b[j - 1]
+          ? dp[i - 1][j - 1]
+          : 1 + Math.min(dp[i - 1][j - 1], dp[i][j - 1], dp[i - 1][j]);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function gradeItemOffline(rawInput, mask) {
+    const inp = normAns(rawInput);
+    const correctDisplay = mask.ar ? `${mask.label} (${mask.ar})` : mask.label;
+    if (!inp) return { status: 'bad', msg: `لم تكتب إجابة — الصحيح: ${correctDisplay}` };
+    const cands = [mask.label, mask.ar || '', ...(mask.aliases || [])].map(normAns).filter(Boolean);
+    for (const c of cands) {
+      if (inp === c) return { status: 'ok', msg: `✅ صح! (${correctDisplay})` };
+    }
+    // Check substring or typo tolerance (Levenshtein)
+    let bestD = 999, bestL = 1;
+    for (const c of cands) {
+      const d = lev(inp, c);
+      if (d < bestD) { bestD = d; bestL = Math.max(inp.length, c.length); }
+      if (c.length >= 4 && (inp.includes(c) || c.includes(inp))) {
+        return { status: 'near', msg: `🟡 قريب جداً / صح جزئياً — الأصح تكتب: ${correctDisplay}` };
+      }
+    }
+    const sim = 1 - bestD / bestL;
+    if ((bestD <= 2 && bestL >= 4) || sim >= 0.72) {
+      return { status: 'near', msg: `🟡 صح مع خطأ إملائي بسيط — كان المفروض تكتب: ${correctDisplay}` };
+    }
+    return { status: 'bad', msg: `❌ غلط — الإجابة الصحيحة: ${correctDisplay}` };
+  }
+
+  function evalDeckOffline(deck) {
+    const answers = occTyped[deck.id] || {};
+    const items = {};
+    let score = 0;
+    const masks = deck.masks || [];
+    masks.forEach(m => {
+      const r = gradeItemOffline(answers[m.id] || '', m);
+      items[m.id] = r;
+      if (r.status === 'ok' || r.status === 'near') score++;
+    });
+    occEval[deck.id] = { mode: 'offline', score, total: masks.length, items };
+    const cur = loadState();
+    cur.occStats[deck.id] = cur.occStats[deck.id] || { ok: 0, bad: 0 };
+    cur.occStats[deck.id].ok += score;
+    cur.occStats[deck.id].bad += (masks.length - score);
+    logActivity(cur, `تقييم رسمة (${deck.title}): ${score}/${masks.length}`, 'occlusion');
+    saveState(cur);
+  }
+
+  async function evalDeckWithAI(deck, root) {
+    const answers = occTyped[deck.id] || {};
+    const masks = deck.masks || [];
+    occAiBusy = true;
+    renderOcclusion(root);
+    try {
+      const itemsPrompt = masks.map((m, i) => {
+        const stu = (answers[m.id] || '').trim() || '(فارغ)';
+        return `${i + 1}. Expected: "${m.label}"${m.ar ? ` / "${m.ar}"` : ''} | Student typed: "${stu}"`;
+      }).join('\n');
+      const prompt = [
+        'أنت أستاذ هندسة سكك حديدية تصحح اختبار أسماء مكونات على رسمة.',
+        'قيّم كل رقم من الإجابات التالية بدقة (اقبل الإجابة بالعربي أو الإنجليزي، وتسامح مع خطأ حرف/حرفين إملائي واكتب كان المفروض يكتب إيه).',
+        'أرجع JSON فقط بهذا الشكل بدون أي كلام إضافي أو markdown:',
+        '{"results":[{"num":1,"status":"ok|near|bad","msg":"ملاحظة قصيرة بالعربي"}]}',
+        'القائمة:',
+        itemsPrompt
+      ].join('\n');
+
+      const res = await fetch(AI_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: prompt, context: `Diagram source: ${deck.source || deck.title}` })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const raw = String(data.answer || data.text || data.reply || '').trim();
+      const mJson = raw.match(/\{[\s\S]*\}/);
+      if (!mJson) throw new Error('No JSON in AI reply');
+      const parsed = JSON.parse(mJson[0]);
+      if (!Array.isArray(parsed.results)) throw new Error('Invalid AI results');
+
+      const items = {};
+      let score = 0;
+      masks.forEach((m, idx) => {
+        const found = parsed.results.find(r => Number(r.num) === (m.num || idx + 1)) || parsed.results[idx];
+        if (found && ['ok', 'near', 'bad'].includes(found.status)) {
+          items[m.id] = { status: found.status, msg: String(found.msg || '') };
+          if (found.status === 'ok' || found.status === 'near') score++;
+        } else {
+          const fb = gradeItemOffline(answers[m.id] || '', m);
+          items[m.id] = fb;
+          if (fb.status === 'ok' || fb.status === 'near') score++;
+        }
+      });
+      occEval[deck.id] = { mode: 'ai', score, total: masks.length, items };
+      const cur = loadState();
+      cur.occStats[deck.id] = cur.occStats[deck.id] || { ok: 0, bad: 0 };
+      cur.occStats[deck.id].ok += score;
+      cur.occStats[deck.id].bad += (masks.length - score);
+      logActivity(cur, `تقييم ذكي بالـ AI لرسمة (${deck.title}): ${score}/${masks.length}`, 'occlusion');
+      saveState(cur);
+    } catch (err) {
+      evalDeckOffline(deck);
+      if (occEval[deck.id]) occEval[deck.id].fallbackNote = 'تعذّر الاتصال بالـ AI حالياً (أو أوفلاين)، فتم التقييم الذكي المحلي بنجاح.';
+    } finally {
+      occAiBusy = false;
+      renderOcclusion(root);
+    }
+  }
+
+  function getOcclusionSubjects(allDecks) {
+    const base = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
+    const counts = {};
+    allDecks.forEach(d => { const k = d.subjectId || 'custom'; counts[k] = (counts[k] || 0) + 1; });
+    const list = [{ id: 'all', title: 'كل المواد', count: allDecks.length }];
+    base.forEach(s => { list.push({ id: s.id, title: s.title, count: counts[s.id] || 0 }); });
+    if (counts.custom) list.push({ id: 'custom', title: 'رسوماتي المرفوعة', count: counts.custom });
+    return list;
+  }
 
   function renderOcclusion(root) {
     const builtIn = (window.ACADEMY_DATA && window.ACADEMY_DATA.occlusionDecks) || [];
     const custom = loadCustomDecks();
     const allDecks = [...builtIn, ...custom];
-    if (occDeckIdx >= allDecks.length) occDeckIdx = 0;
-    const deck = allDecks[occDeckIdx];
 
     if (occCreateMode) {
       root.innerHTML = shellHTML(`
-        <div class="aca-card" style="max-width:820px;margin:0 auto;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <h2 style="font-weight:900;">➕ إنشاء تمرين إخفاء صورة (محلياً على جهازك)</h2>
-            <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" id="occ-cancel-create">رجوع</button>
+        <div class="aca-card" style="max-width:860px;margin:0 auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <h2 style="font-weight:900;">➕ رفع صورة رسمة ووضع أسهم مرقّمة</h2>
+            <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" id="occ-cancel-create">رجوع للاستوديو</button>
           </div>
-          <p style="font-size:0.8rem;opacity:0.78;margin-bottom:12px;">الصور المرفوعة تُحفظ محلياً في جهازك فقط (لا تُرفع لـ Firestore حتى لا تمتلئ مساحة المزامنة).</p>
-          <input class="aca-input" id="occ-new-title" placeholder="اسم التمرين (مثلاً: مخطط المحاور)" style="margin-bottom:10px;" />
+          <p style="font-size:0.8rem;opacity:0.8;margin-bottom:12px;">ارفع أي صورة من المحاضرة أو ملف الدكتور واضغط مكان كل مكون لوضع رقم سهم (بدون تغطية الجزء نفسه). الصور تُحفظ محلياً في جهازك فقط.</p>
+          <div style="display:grid;grid-template-columns:1fr 200px;gap:8px;margin-bottom:10px;">
+            <input class="aca-input" id="occ-new-title" placeholder="اسم الرسمة (مثلاً: مخطط البوجي أو الفلنكة)" />
+            <select class="aca-select" id="occ-new-subj">
+              <option value="custom">رسوماتي المرفوعة</option>
+              ${((window.STUDY_DATA && window.STUDY_DATA.subjects) || []).map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}
+            </select>
+          </div>
           <input type="file" accept="image/*" id="occ-new-file" style="margin-bottom:12px;" />
           <div id="occ-draft-area">
             ${draftCustomImg ? `
-              <p style="font-size:0.8rem;margin-bottom:6px;">اضغط في أي مكان على الصورة لإضافة مربع إخفاء (ثم اكتب اسمه):</p>
-              <div class="aca-occ-stage" id="occ-draft-stage">
-                <img src="${draftCustomImg}" alt="custom" />
-                ${draftMasks.map((m, i) => `<div class="aca-occ-mask" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;">${esc(m.label)}</div>`).join('')}
+              <p style="font-size:0.78rem;margin-bottom:6px;">اضغط على الصورة لوضع دبوس مرقّم (<strong>${draftPins.length}</strong> أسهم مضافة):</p>
+              <div class="occ-img-stage" id="occ-draft-stage" style="cursor:crosshair;">
+                <img src="${draftCustomImg}" alt="custom diagram" />
+                ${draftPins.map(p => `<span class="occ-pin is-focus" style="left:${p.pinX}%;top:${p.pinY}%;" title="${esc(p.label)}">${p.num}</span>`).join('')}
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                <button type="button" class="aca-btn aca-btn-primary" id="occ-save-custom">حفظ التمرين</button>
-                <button type="button" class="aca-btn aca-btn-danger" id="occ-clear-masks">مسح المربعات (${draftMasks.length})</button>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                ${draftPins.map((p, i) => `<span class="aca-badge">${p.num}: ${esc(p.label)} <button type="button" data-del-pin="${i}" style="border:0;background:none;color:inherit;cursor:pointer;font-weight:900;">×</button></span>`).join('')}
               </div>
-            ` : ''}
+              <div class="occ-actions">
+                <button type="button" class="aca-btn aca-btn-primary" id="occ-save-custom">حفظ التمرين محلياً</button>
+                <button type="button" class="aca-btn aca-btn-ghost" id="occ-clear-masks">مسح الدبابيس</button>
+              </div>
+            ` : '<div style="padding:28px;text-align:center;opacity:0.65;border:1px dashed rgba(128,128,128,0.4);border-radius:12px;">اختر صورة من جهازك أو لقطة شاشة من المحاضرة للبدء</div>'}
           </div>
         </div>
       `);
       root.querySelector('#occ-cancel-create')?.addEventListener('click', () => { occCreateMode = false; renderOcclusion(root); });
       root.querySelector('#occ-new-file')?.addEventListener('change', (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
         const r = new FileReader();
-        r.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const maxW = 900;
-            const s = img.width > maxW ? maxW / img.width : 1;
-            const c = document.createElement('canvas');
-            c.width = Math.round(img.width * s);
-            c.height = Math.round(img.height * s);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            draftCustomImg = c.toDataURL('image/jpeg', 0.78);
-            draftMasks = [];
-            renderOcclusion(root);
-          };
-          img.src = r.result;
-        };
-        r.readAsDataURL(f);
+        r.onload = () => { draftCustomImg = r.result; draftPins = []; renderOcclusion(root); };
+        r.readAsDataURL(file);
       });
       root.querySelector('#occ-draft-stage')?.addEventListener('click', (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        const x = Math.max(0, Math.min(82, Math.round(((e.clientX - rect.left) / rect.width) * 100 - 8)));
-        const y = Math.max(0, Math.min(86, Math.round(((e.clientY - rect.top) / rect.height) * 100 - 6)));
-        const label = window.prompt('اكتب الإجابة التي ستظهر عند كشف هذا المربع:');
-        if (label && label.trim()) {
-          draftMasks.push({ id: 'cm' + Date.now(), x, y, w: 18, h: 12, label: label.trim() });
+        const pinX = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
+        const pinY = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1));
+        const lbl = window.prompt('اكتب الاسم الصحيح لهذا المكون (إنجليزي أو عربي):');
+        if (lbl && lbl.trim()) {
+          draftPins.push({ id: 'cp-' + Date.now(), num: draftPins.length + 1, pinX, pinY, label: lbl.trim(), ar: '', aliases: [lbl.trim()] });
           renderOcclusion(root);
         }
       });
-      root.querySelector('#occ-clear-masks')?.addEventListener('click', () => { draftMasks = []; renderOcclusion(root); });
+      root.querySelectorAll('[data-del-pin]').forEach(b => b.addEventListener('click', () => {
+        draftPins.splice(parseInt(b.dataset.delPin, 10), 1);
+        draftPins.forEach((p, i) => { p.num = i + 1; });
+        renderOcclusion(root);
+      }));
+      root.querySelector('#occ-clear-masks')?.addEventListener('click', () => { draftPins = []; renderOcclusion(root); });
       root.querySelector('#occ-save-custom')?.addEventListener('click', () => {
-        const title = (root.querySelector('#occ-new-title').value || '').trim() || 'تمرين صورة مخصّص';
-        if (!draftCustomImg || !draftMasks.length) return alert('ارفع صورة وأضف مربع إخفاء واحد على الأقل.');
-        const arr = loadCustomDecks();
-        arr.push({ id: 'custom-' + Date.now(), title, badge: 'Custom Local Image', source: 'صورة مرفوعة محلياً من جهازك', img: draftCustomImg, masks: draftMasks });
-        saveCustomDecks(arr);
-        occDeckIdx = allDecks.length;
-        occCreateMode = false;
-        draftCustomImg = null;
-        draftMasks = [];
-        occRevealed = new Set();
+        const title = (root.querySelector('#occ-new-title').value || '').trim() || 'رسمة مخصصة';
+        const subjId = root.querySelector('#occ-new-subj').value || 'custom';
+        if (!draftCustomImg || !draftPins.length) { window.alert('ارفع صورة وأضف دبوساً واحداً على الأقل.'); return; }
+        const list = loadCustomDecks();
+        const newId = 'custom-' + Date.now();
+        list.push({ id: newId, subjectId: subjId, subjectLabel: 'مرفوع محلياً', title, badge: 'Custom Local • محفوظ على جهازك', source: 'صورة مرفوعة محلياً', imgSrc: draftCustomImg, mode: 'pins', hideExistingPins: false, masks: draftPins });
+        saveCustomDecks(list);
+        occCreateMode = false; draftCustomImg = null; draftPins = [];
+        occSubjectFilter = 'all'; occDeckId = newId;
         renderOcclusion(root);
       });
       return;
     }
 
-    const st = loadState();
-    const stat = st.occStats[deck.id] || { ok: 0, bad: 0 };
+    const subjects = getOcclusionSubjects(allDecks);
+    const filtered = occSubjectFilter === 'all' ? allDecks : allDecks.filter(d => (d.subjectId || 'custom') === occSubjectFilter);
+    let deck = filtered.find(d => d.id === occDeckId) || filtered[0] || null;
+    if (deck) occDeckId = deck.id;
+
+    const answers = deck ? (occTyped[deck.id] || {}) : {};
+    const evalRes = deck ? occEval[deck.id] : null;
+
     root.innerHTML = shellHTML(`
-      <div class="aca-card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-          <div>
-            <h2 style="font-weight:900;">${esc(deck.title)}</h2>
-            <span class="aca-badge">${esc(deck.badge)}</span>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <select class="aca-select" id="occ-pick" style="width:auto;">
-              ${allDecks.map((d, i) => `<option value="${i}" ${i === occDeckIdx ? 'selected' : ''}>${esc(d.title)}</option>`).join('')}
-            </select>
-            <button type="button" class="aca-btn aca-btn-amber aca-btn-sm" id="occ-create-btn">+ أضف صورتك</button>
-          </div>
-        </div>
-        <div class="aca-occ-stage">
-          ${deck.svg ? deck.svg : `<img src="${deck.img}" alt="${esc(deck.title)}" />`}
-          ${(deck.masks || []).map((m) => `
-            <button type="button" class="aca-occ-mask ${occRevealed.has(m.id) ? 'revealed' : ''}" data-mask="${esc(m.id)}"
-              style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;">
-              ${occRevealed.has(m.id) ? esc(m.label) : '؟ اكشف'}
+      <div class="occ-studio">
+        <aside class="occ-sidebar aca-card" style="padding:12px;">
+          <div style="font-size:0.78rem;font-weight:900;opacity:0.72;margin-bottom:4px;padding:0 4px;">اختر المادة</div>
+          ${subjects.map(s => `
+            <button type="button" class="occ-subj-btn ${occSubjectFilter === s.id ? 'active' : ''}" data-occ-subj="${esc(s.id)}">
+              <span>${esc(s.title)}</span>
+              <span class="occ-subj-cnt">${s.count}</span>
             </button>
           `).join('')}
+          <button type="button" class="aca-btn aca-btn-primary aca-btn-sm" id="occ-create-btn" style="margin-top:8px;width:100%;">+ رفع رسمة جديدة</button>
+        </aside>
+
+        <div class="aca-card">
+          ${!deck ? `
+            <div style="text-align:center;padding:34px 16px;">
+              <h3 style="font-weight:900;margin-bottom:8px;">لا توجد رسومات مستخرجة لهذه المادة بعد</h3>
+              <p style="font-size:0.84rem;opacity:0.78;margin-bottom:14px;">ارفع أي رسمة من محاضرات المادة (أو ابعت ملف الدكتور لإضافتها مباشرةً في التحديث القادم).</p>
+              <button type="button" class="aca-btn aca-btn-primary" id="occ-create-empty">+ رفع صورة رسمة لهذه المادة</button>
+            </div>
+          ` : `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <div>
+                <h2 style="font-weight:900;font-size:1.1rem;">🖼️ ${esc(deck.title)}</h2>
+                <span class="aca-badge">${esc(deck.badge || 'رسم محاضرة أصلي')}</span>
+              </div>
+              <select class="aca-select" id="occ-pick" style="max-width:290px;">
+                ${filtered.map(d => `<option value="${esc(d.id)}" ${d.id === deck.id ? 'selected' : ''}>${esc(d.title)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="aca-source-note" style="margin-bottom:12px;">📌 المصدر: <strong>${esc(deck.source || '')}</strong>${deck.note ? ` — ${esc(deck.note)}` : ''}</div>
+
+            <div class="occ-img-stage">
+              <img src="${esc(deck.imgSrc)}" alt="${esc(deck.title)}" />
+              ${!deck.hideExistingPins ? (deck.masks || []).map((m, i) => {
+                const it = evalRes && evalRes.items ? evalRes.items[m.id] : null;
+                const cls = it ? (it.status === 'ok' ? 'is-ok' : it.status === 'near' ? 'is-near' : 'is-bad') : (occFocusId === m.id ? 'is-focus' : '');
+                return `<button type="button" class="occ-pin ${cls}" data-pin-focus="${esc(m.id)}" style="left:${m.pinX}%;top:${m.pinY}%;" title="اكتب اسم المكون رقم ${m.num || i + 1}">${m.num || i + 1}</button>`;
+              }).join('') : ''}
+            </div>
+
+            <div style="font-size:0.82rem;font-weight:800;margin-bottom:4px;">اكتب اسم كل مكون أمام رقمه (إنجليزي أو عربي):</div>
+            <div class="occ-inputs-grid">
+              ${(deck.masks || []).map((m, i) => {
+                const it = evalRes && evalRes.items ? evalRes.items[m.id] : null;
+                const rowCls = it ? (it.status === 'ok' ? 'is-ok' : it.status === 'near' ? 'is-near' : 'is-bad') : '';
+                const val = answers[m.id] || '';
+                return `
+                  <div class="occ-q-row ${rowCls}" data-qrow="${esc(m.id)}">
+                    <div class="occ-q-head">
+                      <span class="occ-q-num">${m.num || i + 1}</span>
+                      <span>العنصر رقم ${m.num || i + 1}</span>
+                    </div>
+                    <input type="text" class="occ-q-input" dir="auto" data-occ-inp="${esc(m.id)}" value="${esc(val)}" placeholder="اكتب اسم المكون..." />
+                    ${it ? `<div class="occ-q-fb">${esc(it.msg)}</div>` : (occShowAnswers ? `<div class="occ-q-fb"><strong>الإجابة:</strong> ${esc(m.label)}${m.ar ? ` (${esc(m.ar)})` : ''}</div>` : '')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="occ-actions">
+              <button type="button" class="aca-btn aca-btn-primary" id="occ-eval-offline">تقييم إجاباتي (فوري أوفلاين)</button>
+              <button type="button" class="aca-btn aca-btn-accent" id="occ-eval-ai" ${occAiBusy ? 'disabled' : ''}>${occAiBusy ? 'جاري التقييم بالـ AI...' : 'تقييم ذكي بالـ AI ✨'}</button>
+              <button type="button" class="aca-btn aca-btn-ghost" id="occ-toggle-ans">${occShowAnswers ? 'إخفاء الإجابات' : 'إظهار الإجابات النموذجية'}</button>
+              <button type="button" class="aca-btn aca-btn-ghost" id="occ-reset-quiz">مسح وإعادة المحاولة</button>
+            </div>
+
+            ${evalRes ? `
+              <div class="occ-score-banner">
+                نتيجتك: <strong>${evalRes.score} / ${evalRes.total}</strong> (${Math.round((evalRes.score / Math.max(1, evalRes.total)) * 100)}%)
+                — طريقة التصحيح: <strong>${evalRes.mode === 'ai' ? 'ذكاء اصطناعي (AI)' : 'تصحيح فوري ذكي أوفلاين'}</strong>
+                ${evalRes.fallbackNote ? `<div style="font-size:0.78rem;margin-top:4px;font-weight:600;opacity:0.9;">${esc(evalRes.fallbackNote)}</div>` : ''}
+              </div>
+            ` : ''}
+          `}
         </div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" id="occ-show-all">Show All (اكشف الكل)</button>
-            <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" id="occ-hide-all">إخفاء الكل</button>
-            <button type="button" class="aca-btn aca-btn-primary aca-btn-sm" id="occ-mark-ok">✓ تقييم: صح</button>
-            <button type="button" class="aca-btn aca-btn-danger aca-btn-sm" id="occ-mark-bad">✗ تقييم: خطأ</button>
-          </div>
-          <span style="font-size:0.8rem;font-weight:800;">نتيجتك: ✓ ${stat.ok} | ✗ ${stat.bad}</span>
-        </div>
-        <div class="aca-src">المصدر: ${esc(deck.source)}</div>
       </div>
     `);
-    root.querySelector('#occ-pick')?.addEventListener('change', (e) => { occDeckIdx = parseInt(e.target.value, 10); occRevealed = new Set(); renderOcclusion(root); });
-    root.querySelector('#occ-create-btn')?.addEventListener('click', () => { occCreateMode = true; renderOcclusion(root); });
-    root.querySelectorAll('[data-mask]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const id = b.dataset.mask;
-        if (occRevealed.has(id)) occRevealed.delete(id); else occRevealed.add(id);
-        renderOcclusion(root);
-      });
-    });
-    root.querySelector('#occ-show-all')?.addEventListener('click', () => { (deck.masks || []).forEach(m => occRevealed.add(m.id)); renderOcclusion(root); });
-    root.querySelector('#occ-hide-all')?.addEventListener('click', () => { occRevealed = new Set(); renderOcclusion(root); });
-    const recordOcc = (isOk) => {
-      const cur = loadState();
-      cur.occStats[deck.id] = cur.occStats[deck.id] || { ok: 0, bad: 0 };
-      if (isOk) cur.occStats[deck.id].ok++; else cur.occStats[deck.id].bad++;
-      logActivity(cur, `تقييم Image Occlusion (${deck.title})`, 'occlusion');
-      saveState(cur);
+
+    // Subject sidebar
+    root.querySelectorAll('[data-occ-subj]').forEach(b => b.addEventListener('click', () => {
+      occSubjectFilter = b.dataset.occSubj;
+      occDeckId = null;
+      occShowAnswers = false;
       renderOcclusion(root);
-    };
-    root.querySelector('#occ-mark-ok')?.addEventListener('click', () => recordOcc(true));
-    root.querySelector('#occ-mark-bad')?.addEventListener('click', () => recordOcc(false));
+    }));
+    root.querySelector('#occ-create-btn')?.addEventListener('click', () => { occCreateMode = true; renderOcclusion(root); });
+    root.querySelector('#occ-create-empty')?.addEventListener('click', () => { occCreateMode = true; renderOcclusion(root); });
+
+    if (!deck) return;
+
+    root.querySelector('#occ-pick')?.addEventListener('change', (e) => {
+      occDeckId = e.target.value;
+      occShowAnswers = false;
+      renderOcclusion(root);
+    });
+    root.querySelectorAll('[data-pin-focus]').forEach(p => p.addEventListener('click', () => {
+      occFocusId = p.dataset.pinFocus;
+      const inp = root.querySelector(`[data-occ-inp="${occFocusId}"]`);
+      if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }));
+    root.querySelectorAll('[data-occ-inp]').forEach(inp => inp.addEventListener('input', () => {
+      occTyped[deck.id] = occTyped[deck.id] || {};
+      occTyped[deck.id][inp.dataset.occInp] = inp.value;
+    }));
+    root.querySelector('#occ-eval-offline')?.addEventListener('click', () => {
+      evalDeckOffline(deck);
+      renderOcclusion(root);
+    });
+    root.querySelector('#occ-eval-ai')?.addEventListener('click', () => {
+      evalDeckWithAI(deck, root);
+    });
+    root.querySelector('#occ-toggle-ans')?.addEventListener('click', () => {
+      occShowAnswers = !occShowAnswers;
+      renderOcclusion(root);
+    });
+    root.querySelector('#occ-reset-quiz')?.addEventListener('click', () => {
+      occTyped[deck.id] = {};
+      delete occEval[deck.id];
+      occShowAnswers = false;
+      renderOcclusion(root);
+    });
   }
 
   // ==================== 4. FAULT DIAGNOSIS CHALLENGE ====================
@@ -1058,6 +1273,20 @@
 
   function mount() {
     document.getElementById('rsl-academy-btn')?.addEventListener('click', () => openAcademy('dashboard'));
+    // Permanent event delegation on #view-academy so sub-view re-renders NEVER break nav buttons
+    const root = document.getElementById('view-academy');
+    if (root && !root.dataset.acaDelegated) {
+      root.dataset.acaDelegated = '1';
+      root.addEventListener('click', (e) => {
+        const back = e.target.closest('#aca-back-home');
+        if (back) { e.preventDefault(); closeAcademy(); return; }
+        const tabBtn = e.target.closest('[data-aca-tab]');
+        if (tabBtn && tabBtn.dataset.acaTab) {
+          e.preventDefault();
+          openAcademy(tabBtn.dataset.acaTab);
+        }
+      });
+    }
     window.addEventListener('hashchange', handleHashRoute);
     handleHashRoute();
   }
