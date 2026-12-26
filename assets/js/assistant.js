@@ -966,27 +966,104 @@
     const statusEl = drawer.querySelector('#rsl-ai-status');
     const DEFAULT_STATUS = statusEl ? statusEl.textContent.trim() : '';
 
-    // Voice Input via Web Speech API — ONE-TAP TOGGLE with live status, full error handling & language fallback
+    // ===== UNIVERSAL VOICE ENGINE (Works in Brave, Firefox, Safari, Chrome, Edge, Android, iOS!) =====
+    // 1) Tries Web Speech API for instant live text on Chrome/Edge.
+    // 2) On Brave / Firefox / ANY browser where SpeechRecognition is missing or blocked ('network'),
+    //    AUTOMATICALLY falls back to standard MediaRecorder -> Gemini Audio Transcription via your free Worker!
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const MIC_LANGS = ['ar-EG', 'ar-SA', 'ar', ''];
-    let micLangIdx = 0;
+    let speechBlockedInit = false;
+    if (navigator.brave && typeof navigator.brave.isBrave === 'function') { navigator.brave.isBrave().then((b) => { if (b) speechBlocked = true; }).catch(() => {}); }
+    const canMediaRec = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    let speechBlocked = speechBlockedInit; // Brave blocks Google Speech API by default -> go straight to universal recorder!
     let rec = null;
     let isRec = false;
     let manualStop = false;
+    let recMode = ''; // 'speech' | 'media'
     let micCommitted = '';
     let micCurFinal = '';
     let micStartedAt = 0;
     let micFastEnds = 0;
     let micHadResult = false;
     let micFatalError = false;
+    let mediaRec = null;
+    let mediaStream = null;
+    let mediaChunks = [];
+    let recTimerId = null;
+    let recSeconds = 0;
 
     function setMicStatus(msg) {
       if (statusEl) statusEl.textContent = msg;
     }
 
-    function stopMic(keepStatusMsg) {
+    function setMicUI(recording) {
+      if (!micBtn) return;
+      if (recording) {
+        micBtn.classList.add('recording');
+        micBtn.innerHTML = ICON_STOP;
+        micBtn.title = 'اضغط على المربع لإيقاف التسجيل';
+        micBtn.setAttribute('aria-label', 'إيقاف التسجيل');
+        inp.placeholder = 'بيسجّل الآن... اتكلم براحتك ودوس على المربع للإيقاف';
+      } else {
+        micBtn.classList.remove('recording');
+        micBtn.innerHTML = ICON_MIC;
+        micBtn.title = 'اضغط للتحدث بصوتك';
+        micBtn.setAttribute('aria-label', 'تشغيل الميكروفون');
+        inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+      }
+    }
+
+    function clearRecTimer() {
+      if (recTimerId) {
+        clearInterval(recTimerId);
+        recTimerId = null;
+      }
+    }
+
+    function fmtSec(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          resolve(res.includes(',') ? res.split(',')[1] : res);
+        };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function stopMediaStream() {
+      if (mediaStream) {
+        try { mediaStream.getTracks().forEach((t) => t.stop()); } catch {}
+        mediaStream = null;
+      }
+    }
+
+    function stopMic(keepStatusMsg, skipTranscribe) {
       manualStop = true;
       isRec = false;
+      clearRecTimer();
+
+      if (recMode === 'media' && mediaRec) {
+        const active = mediaRec;
+        mediaRec = null;
+        if (skipTranscribe) active._skipTranscribe = true;
+        try {
+          if (active.state !== 'inactive') active.stop();
+        } catch {
+          stopMediaStream();
+        }
+        recMode = '';
+        setMicUI(false);
+        if (keepStatusMsg !== undefined) setMicStatus(keepStatusMsg || DEFAULT_STATUS);
+        return;
+      }
+
       if (rec) {
         try {
           rec.onresult = null;
@@ -997,26 +1074,122 @@
         } catch {}
         rec = null;
       }
-      if (micBtn) {
-        micBtn.classList.remove('recording');
-        micBtn.innerHTML = ICON_MIC;
-        micBtn.title = 'اضغط للتحدث بصوتك';
-        micBtn.setAttribute('aria-label', 'تشغيل الميكروفون');
+      recMode = '';
+      setMicUI(false);
+      setMicStatus(keepStatusMsg || DEFAULT_STATUS);
+    }
+
+    async function transcribeViaWorker(blob, mimeType) {
+      if (!WORKER_URL || !navigator.onLine) {
+        setMicStatus('⚠️ محتاج اتصال بالإنترنت لتحويل الصوت لنص في هذا المتصفح');
+        return;
       }
-      inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
-      if (keepStatusMsg) {
-        setMicStatus(keepStatusMsg);
-      } else {
-        setMicStatus(DEFAULT_STATUS);
+      setMicStatus('⏳ جاري تحويل صوتك لنص...');
+      inp.placeholder = 'جاري تحويل صوتك لنص...';
+      try {
+        const data = await blobToBase64(blob);
+        const resp = await fetch(WORKER_URL.replace(/\/$/, ''), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'transcribe',
+            audio: { mimeType: mimeType || 'audio/webm', data }
+          })
+        });
+        const j = await resp.json().catch(() => ({}));
+        if (!resp.ok || !j.transcript) {
+          if (j.error === 'EMPTY_QUESTION') {
+            setMicStatus('⚠️ حدّث كود worker-vision.js في Cloudflare عشان الصوت يشتغل في Brave وكل المتصفحات');
+          } else {
+            setMicStatus('⚠️ تعذّر تحويل الصوت الآن — تأكد من النت أو جرّب مرة تانية');
+          }
+          inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+          return;
+        }
+        const combined = (micCommitted + j.transcript).replace(/\s+/g, ' ').trim();
+        inp.value = combined;
+        inp.scrollLeft = inp.scrollWidth;
+        try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch {}
+        inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+        inp.focus();
+        setMicStatus('✅ اتكتب كلامك — راجعه ودوس إرسال');
+      } catch {
+        setMicStatus('⚠️ تعذّر الاتصال بالخدمة لتحويل الصوت لنص');
+        inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
       }
     }
 
-    function startMicSession() {
+    async function startMediaRecorderFallback() {
+      if (!canMediaRec) {
+        setMicUI(false);
+        setMicStatus('⚠️ متصفحك لا يدعم تسجيل الصوت');
+        return;
+      }
+      try {
+        recMode = 'media';
+        manualStop = false;
+        isRec = true;
+        micCommitted = inp.value ? inp.value.trim() + ' ' : '';
+        mediaChunks = [];
+        setMicUI(true);
+        setMicStatus('🎙️ جاري فتح الميكروفون...');
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (manualStop || !isRec) {
+          stopMediaStream();
+          return;
+        }
+
+        const prefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+        const chosenMime = prefs.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+        mediaRec = chosenMime ? new MediaRecorder(mediaStream, { mimeType: chosenMime }) : new MediaRecorder(mediaStream);
+
+        mediaRec.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) mediaChunks.push(ev.data);
+        };
+        mediaRec.onstop = () => {
+          const skip = Boolean(mediaRec && mediaRec._skipTranscribe);
+          const mime = (mediaChunks[0] && mediaChunks[0].type) || chosenMime || 'audio/webm';
+          const blob = new Blob(mediaChunks, { type: mime });
+          mediaChunks = [];
+          stopMediaStream();
+          if (skip || blob.size < 400) {
+            if (!skip) setMicStatus('⚠️ ما سمعناش صوت واضح — جرّب تتكلم قريب من المايك');
+            return;
+          }
+          transcribeViaWorker(blob, mime);
+        };
+
+        mediaRec.start(250);
+        recSeconds = 0;
+        setMicStatus(`🎙️ بيسجّل صوتك ${fmtSec(recSeconds)} — دوس على المربع لإيقاف التسجيل`);
+        recTimerId = setInterval(() => {
+          recSeconds += 1;
+          setMicStatus(`🎙️ بيسجّل صوتك ${fmtSec(recSeconds)} — دوس على المربع لإيقاف التسجيل`);
+          if (recSeconds >= 60) stopMic('⏳ أقصى مدة دقيقة واحدة — جاري التحويل لنص...');
+        }, 1000);
+      } catch (err) {
+        stopMediaStream();
+        isRec = false;
+        recMode = '';
+        setMicUI(false);
+        const name = err && err.name ? err.name : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          setMicStatus('⚠️ اسمح بصلاحية الميكروفون من علامة القفل جنب الرابط');
+        } else if (name === 'NotFoundError') {
+          setMicStatus('⚠️ مفيش ميكروفون متصل بالجهاز');
+        } else {
+          setMicStatus('⚠️ تعذّر فتح الميكروفون في هذا المتصفح');
+        }
+      }
+    }
+
+    function startSpeechSession() {
       if (!SpeechRec || manualStop) return;
       try {
+        recMode = 'speech';
         rec = new SpeechRec();
-        const lang = MIC_LANGS[micLangIdx] || '';
-        if (lang) rec.lang = lang;
+        rec.lang = 'ar-EG';
         rec.interimResults = true;
         rec.continuous = true;
         rec.maxAlternatives = 1;
@@ -1026,8 +1199,7 @@
 
         rec.onstart = () => {
           if (!isRec || manualStop) return;
-          const label = lang ? `(${lang})` : '(تلقائي)';
-          setMicStatus(`🎙️ جاري الاستماع ${label}... اتكلم الآن ودوس على المربع لإيقاف التسجيل`);
+          setMicStatus('🎙️ جاري الاستماع... اتكلم الآن ودوس على المربع لإيقاف التسجيل');
         };
 
         rec.onresult = (ev) => {
@@ -1042,8 +1214,7 @@
             else sessionInterim += piece;
           }
           micCurFinal = sessionFinal;
-          const combined = (micCommitted + sessionFinal + sessionInterim).replace(/\s+/g, ' ').trimStart();
-          inp.value = combined;
+          inp.value = (micCommitted + sessionFinal + sessionInterim).replace(/\s+/g, ' ').trimStart();
           inp.scrollLeft = inp.scrollWidth;
           try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch {}
           setMicStatus('📝 بيكتب كلامك دلوقتي... دوس على المربع لما تخلّص');
@@ -1055,34 +1226,35 @@
             setMicStatus('🎙️ لسه مستني صوتك... قرّب من المايك واتكلم بوضوح');
             return;
           }
-          if (err === 'aborted' && !manualStop) {
+          if (err === 'aborted' && !manualStop) return;
+
+          // Brave / Firefox / Chromium forks block Google Speech API -> auto-switch seamlessly to universal MediaRecorder!
+          if (err === 'network' || err === 'service-not-allowed' || err === 'language-not-supported') {
+            speechBlocked = true;
+            micFatalError = true;
+            try { rec.onend = null; rec.stop(); } catch {}
+            rec = null;
+            if (canMediaRec && WORKER_URL) {
+              setMicStatus('🔄 بنحوّل لوضع التسجيل الشامل المتوافق مع متصفحك...');
+              startMediaRecorderFallback();
+            } else {
+              stopMic('⚠️ متصفحك مانع خدمة الصوت السحابية — اكتب سؤالك');
+            }
             return;
           }
-          if (err === 'language-not-supported' && micLangIdx < MIC_LANGS.length - 1) {
-            micLangIdx += 1;
-            setMicStatus('🔄 بنجرّب لغة عربية تانية...');
-            return;
-          }
-          if (err === 'not-allowed' || err === 'service-not-allowed') {
+
+          if (err === 'not-allowed') {
             micFatalError = true;
             stopMic('⚠️ المتصفح مانع صلاحية الميكروفون — اسمح بها من علامة القفل جنب الرابط');
-            inp.placeholder = 'اسمح بصلاحية الميكروفون من إعدادات المتصفح';
             return;
           }
           if (err === 'audio-capture') {
             micFatalError = true;
             stopMic('⚠️ مفيش ميكروفون متوصل أو المايك مستخدم في برنامج تاني');
-            inp.placeholder = 'تأكد إن الميكروفون متوصل وشغّال';
-            return;
-          }
-          if (err === 'network') {
-            micFatalError = true;
-            stopMic('⚠️ خدمة تحويل الصوت في المتصفح غير متاحة (جرّب Google Chrome أو تأكد من الإنترنت)');
-            inp.placeholder = 'تعذّر الاتصال بخدمة الصوت — اكتب سؤالك أو جرّب Chrome';
             return;
           }
           micFatalError = true;
-          stopMic(`⚠️ تعذّر تشغيل الصوت (${err || 'خطأ غير معروف'}) — جرّب Google Chrome`);
+          stopMic(`⚠️ تعذّر تشغيل الصوت (${err || 'خطأ'})`);
         };
 
         rec.onend = () => {
@@ -1092,67 +1264,61 @@
           }
           if (manualStop || !isRec || micFatalError) return;
           const elapsed = Date.now() - micStartedAt;
-          if (elapsed < 1200) {
+          if (elapsed < 1000) {
             micFastEnds += 1;
-            if (micFastEnds >= 3 && micLangIdx < MIC_LANGS.length - 1) {
-              micLangIdx += 1;
-              micFastEnds = 0;
-            } else if (micFastEnds >= 4) {
-              stopMic(micHadResult
-                ? '✅ اتوقف التسجيل — راجع الكلام وابعته'
-                : '⚠️ المتصفح فتح المايك بس ما لقطش كلام (تأكد من مايك الجهاز أو جرّب Google Chrome)');
+            if (micFastEnds >= 2 && canMediaRec && WORKER_URL) {
+              speechBlocked = true;
+              try { rec = null; } catch {}
+              startMediaRecorderFallback();
               return;
             }
           } else {
             micFastEnds = 0;
           }
           setTimeout(() => {
-            if (!manualStop && isRec && !micFatalError) startMicSession();
-          }, 300);
+            if (!manualStop && isRec && !micFatalError) startSpeechSession();
+          }, 260);
         };
 
         rec.start();
       } catch {
-        stopMic('⚠️ تعذّر بدء الميكروفون في المتصفح ده — جرّب Google Chrome أو Edge');
+        if (canMediaRec && WORKER_URL) {
+          speechBlocked = true;
+          startMediaRecorderFallback();
+        } else {
+          stopMic('⚠️ تعذّر بدء الميكروفون في هذا المتصفح');
+        }
       }
     }
 
     if (micBtn) {
-      if (!SpeechRec) {
-        micBtn.title = 'متصفحك لا يدعم الإدخال الصوتي — جرّب Chrome أو Edge';
+      if (!SpeechRec && !canMediaRec) {
+        micBtn.title = 'متصفحك لا يدعم تسجيل الصوت';
         micBtn.style.opacity = '0.45';
       }
       micBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!SpeechRec) {
-          setMicStatus('⚠️ متصفحك لا يدعم تحويل الصوت لنص — جرّب Google Chrome أو Edge');
-          inp.placeholder = 'جرّب Chrome أو Edge لاستخدام الميكروفون';
-          inp.focus();
+        if (isRec) {
+          stopMic(recMode === 'speech' ? (micHadResult ? '✅ تم إيقاف التسجيل — راجع الكلام ودوس إرسال' : DEFAULT_STATUS) : undefined);
           return;
         }
-        if (isRec) {
-          stopMic(micHadResult ? '✅ تم إيقاف التسجيل — راجع الكلام ودوس إرسال' : '');
-          inp.focus();
+        if (speechBlocked || !SpeechRec) {
+          startMediaRecorderFallback();
           return;
         }
         manualStop = false;
         isRec = true;
         micHadResult = false;
         micFastEnds = 0;
-        micLangIdx = 0;
         micCommitted = inp.value ? inp.value.trim() + ' ' : '';
         micCurFinal = '';
-        micBtn.classList.add('recording');
-        micBtn.innerHTML = ICON_STOP;
-        micBtn.title = 'اضغط على المربع لإيقاف التسجيل';
-        micBtn.setAttribute('aria-label', 'إيقاف التسجيل');
-        inp.placeholder = 'بيسجّل الآن... اتكلم براحتك ودوس على المربع للإيقاف';
+        setMicUI(true);
         setMicStatus('🎙️ جاري فتح الميكروفون...');
-        startMicSession();
+        startSpeechSession();
       });
     }
-    drawer.querySelector('#rsl-ai-form')?.addEventListener('submit', () => { if (isRec) stopMic(); }, true);
+    drawer.querySelector('#rsl-ai-form')?.addEventListener('submit', () => { if (isRec) stopMic(DEFAULT_STATUS, true); }, true);
 
     function wireOpenButtons(container, hits) {
       container.querySelectorAll('[data-ai-open]').forEach((b) => {
@@ -1208,12 +1374,18 @@
     }
 
     async function handleAsk(rawQuery) {
-      const q = (rawQuery || '').trim();
+      const imgPayload = pendingImage ? { mimeType: pendingImage.mimeType, data: pendingImage.data, dataUrl: pendingImage.dataUrl } : null;
+      const q = (rawQuery || '').trim() || (imgPayload ? 'اشرح الصورة المرفقة وحل أي مسألة فيها خطوة بخطوة.' : '');
       if (!q) return;
+      if (imgPayload) clearPendingImage();
 
       const userBubble = document.createElement('div');
       userBubble.className = 'rsl-ai-user';
-      userBubble.textContent = q;
+      if (imgPayload) {
+        userBubble.innerHTML = `<img src="${imgPayload.dataUrl}" alt="صورة مرفقة" style="max-width:180px;border-radius:10px;display:block;margin-bottom:6px;" /><div>${esc(q)}</div>`;
+      } else {
+        userBubble.textContent = q;
+      }
       msgs.appendChild(userBubble);
 
       const botGroup = document.createElement('div');
@@ -1246,7 +1418,8 @@
           body: JSON.stringify({
             question: q,
             context: fullCtx,
-            history: chatHistory.slice(-6)
+            history: chatHistory.slice(-6),
+            image: imgPayload ? { mimeType: imgPayload.mimeType, data: imgPayload.data } : undefined
           })
         });
 
