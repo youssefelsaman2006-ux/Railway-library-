@@ -7905,507 +7905,1181 @@ window.STUDY_DATA = {
       "examDate": "2027-01-13T10:00:00+02:00"
     },
     {
-        "id": "diesel-injection",
-        "title": "مضخات وحاقنات وقود الديزل",
-        "enTitle": "Diesel Injection Pumps & Injectors",
-        "code": "DIE-301 • شعبة ميكانيكا • الأربعاء 30 ديسمبر 2026",
-        "color": "#b45309",
-        "colorDark": "#78350f",
-        "colorSoft": "rgba(180, 83, 9, 0.12)",
-        "status": "ready",
-        "badge": "شعبة ميكانيكا • 24 سؤال تفاعلي",
-        "subtitle": "مادة شعبة ميكانيكا (بالتوازي مع Modernization لشعبة كهرباء — نفس معاد الامتحان الأربعاء 30 ديسمبر 2026، 10:00 ص – 12:00 م) • أنظمة حقن الوقود، أنواع المضخات، الفلاتر والمسائل المحلولة.",
-        "iconType": "gear",
-        "examDate": "2026-12-30T10:00:00+02:00",
-        "driveFolder": "https://drive.google.com/drive/folders/12JtYTN6wpYYjPudNwKQd_F0cS2T154re",
-        "headlineDocs": [
+      "id": "diesel-injection",
+      "title": "مضخات وحاقنات وقود الديزل",
+      "enTitle": "Diesel Injection Pumps & Injectors",
+      "code": "DIE-301 • شعبة ميكانيكا • الأربعاء 30 ديسمبر 2026",
+      "color": "#b45309",
+      "colorDark": "#78350f",
+      "colorSoft": "rgba(180, 83, 9, 0.12)",
+      "status": "ready",
+      "badge": "شعبة ميكانيكا • 24 سؤال تفاعلي",
+      "subtitle": "مادة شعبة ميكانيكا (بالتوازي مع Modernization لشعبة كهرباء — نفس معاد الامتحان الأربعاء 30 ديسمبر 2026، 10:00 ص – 12:00 م) • أنظمة حقن الوقود، أنواع المضخات، الفلاتر والمسائل المحلولة.",
+      "iconType": "gear",
+      "examDate": "2026-12-30T10:00:00+02:00",
+      "driveFolder": "https://drive.google.com/drive/folders/12JtYTN6wpYYjPudNwKQd_F0cS2T154re",
+      "headlineDocs": [
+        {
+          "id": "die-final-rev",
+          "title": "Diesel Final Revision (20 Pages)",
+          "meta": "PDF • 819 KB • 20 صفحة • المراجعة النهائية الشاملة",
+          "badge": "مراجعة نهائية",
+          "pdfUrl": "files/diesel-injection/diesel_final_rev.pdf",
+          "thumb": "assets/previews/die_final_rev.jpg",
+          "pages": 20
+        },
+        {
+          "id": "die-gimini-rev",
+          "title": "Diesel Fuel Injection — Final Revision",
+          "meta": "PDF • 197 KB • 10 صفحات • ملخص وجداول المقارنة",
+          "badge": "ملخص المقارنات",
+          "pdfUrl": "files/diesel-injection/diesel_gimini_rev.pdf",
+          "thumb": "assets/previews/die_gimini_rev.jpg",
+          "pages": 10
+        },
+        {
+          "id": "die-comparisons",
+          "title": "تجميع صور ومقارنات الامتحان",
+          "meta": "PDF • 656 KB • 6 صفحات • ورقة المراجعة السريعة",
+          "badge": "مقارنات سريعة",
+          "pdfUrl": "files/diesel-injection/diesel_comparisons.pdf",
+          "thumb": "assets/previews/die_comparisons.jpg",
+          "pages": 6
+        }
+      ],
+      "lectures": [
+        {
+          "id": "die-l1",
+          "num": "1",
+          "title": "Lecture 1 — Introduction to Diesel Fuel Injection Systems",
+          "ar": "مقدمة أنظمة حقن الديزل ودورة الأشواط الأربعة",
+          "size": "2.91 MB",
+          "pdfUrl": "files/diesel-injection/diesel_l1.pdf",
+          "thumb": "assets/previews/die_l1.jpg",
+          "pages": 10
+        },
+        {
+          "id": "die-l2",
+          "num": "2",
+          "title": "Lecture 2 — Fuel Supply & Filtration Systems",
+          "ar": "دائرة إمداد الوقود والفلاتر والضغوط",
+          "size": "3.51 MB",
+          "pdfUrl": "files/diesel-injection/diesel_l2.pdf",
+          "thumb": "assets/previews/die_l2.jpg",
+          "pages": 10
+        },
+        {
+          "id": "die-pump-types",
+          "num": "3",
+          "title": "Types of Fuel Injection Pumps (PDF)",
+          "ar": "أهم جزء في الفاينال: أنواع مضخات الحقن بالتفصيل",
+          "size": "7.00 MB",
+          "pdfUrl": "files/diesel-injection/diesel_pump_types.pdf",
+          "thumb": "assets/previews/die_pump_types.jpg",
+          "pages": 15
+        },
+        {
+          "id": "die-pumps-deck",
+          "num": "4",
+          "title": "Diesel Fuel Injection Pumps Deck",
+          "ar": "عرض شرح In-line وDistributor وCommon Rail",
+          "size": "1.79 MB",
+          "pdfUrl": "files/diesel-injection/diesel_pumps_deck.pdf",
+          "thumb": "assets/previews/die_pumps_deck.jpg",
+          "pages": 14
+        },
+        {
+          "id": "die-system-slides",
+          "num": "5",
+          "title": "Fuel Injection System (Slides)",
+          "ar": "شرائح أنظمة الحقن الهوائي والصلب والكاربراتير",
+          "size": "2.75 MB",
+          "pdfUrl": "files/diesel-injection/diesel_system_slides.pdf",
+          "thumb": "assets/previews/die_system_slides.jpg",
+          "pages": 50
+        },
+        {
+          "id": "die-survey-summary",
+          "num": "6",
+          "title": "DieselSurvey Summary",
+          "ar": "ملخص مختصر للأنواع الخمسة ومميزاتها وعيوبها",
+          "size": "36 KB",
+          "pdfUrl": "files/diesel-injection/diesel_survey_summary.pdf",
+          "thumb": "assets/previews/die_survey_summary.jpg",
+          "pages": 6
+        }
+      ],
+      "assignments": [
+        {
+          "id": "die-sheet3",
+          "num": "S3",
+          "title": "Tutorial Sheet 03 (Lecture_03_Sheet_v1.pdf)",
+          "ar": "مسألة أداء مضخة الحقن وضغط فتح الحاقن",
+          "size": "83 KB",
+          "pdfUrl": "files/diesel-injection/diesel_sheet3.pdf",
+          "thumb": "assets/previews/die_sheet3.jpg",
+          "pages": 1
+        },
+        {
+          "id": "die-sheet2-solved",
+          "num": "S2",
+          "title": "Tutorial Sheet 02 — Solved (حل المسألتين)",
+          "ar": "حل مسألة الفلاتر + قدرة مضخة التغذية",
+          "size": "40 KB",
+          "pdfUrl": "files/diesel-injection/diesel_sheet2_solved.docx"
+        },
+        {
+          "id": "die-sheet2-unsolved",
+          "num": "S2",
+          "title": "Tutorial Sheet 02 — Unsolved (مسألتين مش محلولين)",
+          "ar": "للتدريب قبل النظر للحل",
+          "size": "35 KB",
+          "pdfUrl": "files/diesel-injection/diesel_sheet2_unsolved.docx"
+        },
+        {
+          "id": "die-notes",
+          "num": "N",
+          "title": "Diesel Injection Notes (DOCX)",
+          "ar": "أعطال مضخة الحقن ومقارنتها بمضخة الوقود",
+          "size": "30 KB",
+          "pdfUrl": "files/diesel-injection/diesel_notes.docx"
+        }
+      ],
+      "formulas": [
+        {
+          "tag": "Sheet 02 • Filters & Feed Pump",
+          "title": "قوانين الفلاتر وقدرة مضخة التغذية",
+          "items": [
             {
-                "id": "die-final-rev",
-                "title": "Diesel Final Revision (20 Pages)",
-                "meta": "PDF • 819 KB • 20 صفحة • المراجعة النهائية الشاملة",
-                "badge": "مراجعة نهائية",
-                "pdfUrl": "files/diesel-injection/diesel_final_rev.pdf",
-                "thumb": "assets/previews/die_final_rev.jpg",
-                "pages": 20
+              "en": "Filter Pressure Drop (Direct Proportionality)",
+              "name": "هبوط الضغط في الفلتر (تناسب طردي)",
+              "eq": "ΔP₂ = ΔP₁ × (Q₂ / Q₁)"
             },
             {
-                "id": "die-gimini-rev",
-                "title": "Diesel Fuel Injection — Final Revision",
-                "meta": "PDF • 197 KB • 10 صفحات • ملخص وجداول المقارنة",
-                "badge": "ملخص المقارنات",
-                "pdfUrl": "files/diesel-injection/diesel_gimini_rev.pdf",
-                "thumb": "assets/previews/die_gimini_rev.jpg",
-                "pages": 10
+              "en": "Theoretical Pump Flow Rate",
+              "name": "التدفق النظري للمضخة",
+              "eq": "Qth = Vd × N  (cm³/min → L/h)"
             },
             {
-                "id": "die-comparisons",
-                "title": "تجميع صور ومقارنات الامتحان",
-                "meta": "PDF • 656 KB • 6 صفحات • ورقة المراجعة السريعة",
-                "badge": "مقارنات سريعة",
-                "pdfUrl": "files/diesel-injection/diesel_comparisons.pdf",
-                "thumb": "assets/previews/die_comparisons.jpg",
-                "pages": 6
+              "name": "التدفق الفعلي للمضخة",
+              "eq": "Qactual = ηv × Qth"
+            },
+            {
+              "en": "Hydraulic Power",
+              "name": "القدرة الهيدروليكية",
+              "eq": "Ph = ΔP (Pa) × Qactual (m³/s)"
+            },
+            {
+              "name": "قدرة العمود المطلوبة",
+              "eq": "Pshaft = Ph / ηo"
             }
-        ],
-        "lectures": [
+          ]
+        },
+        {
+          "tag": "Sheet 03 • Injection Pump & Injector",
+          "title": "قوانين مضخة الحقن وضغط فتح الرشاش",
+          "items": [
             {
-                "id": "die-l1",
-                "num": "1",
-                "title": "Lecture 1 — Introduction to Diesel Fuel Injection Systems",
-                "ar": "مقدمة أنظمة حقن الديزل ودورة الأشواط الأربعة",
-                "size": "2.91 MB",
-                "pdfUrl": "files/diesel-injection/diesel_l1.pdf",
-                "thumb": "assets/previews/die_l1.jpg",
-                "pages": 10
+              "name": "مساحة مقطع المكبس (Plunger)",
+              "eq": "A = π × d² / 4"
             },
             {
-                "id": "die-l2",
-                "num": "2",
-                "title": "Lecture 2 — Fuel Supply & Filtration Systems",
-                "ar": "دائرة إمداد الوقود والفلاتر والضغوط",
-                "size": "3.51 MB",
-                "pdfUrl": "files/diesel-injection/diesel_l2.pdf",
-                "thumb": "assets/previews/die_l2.jpg",
-                "pages": 10
+              "name": "الإزاحة النظرية لكل شوط",
+              "eq": "Vth = A × s"
             },
             {
-                "id": "die-pump-types",
-                "num": "3",
-                "title": "Types of Fuel Injection Pumps (PDF)",
-                "ar": "أهم جزء في الفاينال: أنواع مضخات الحقن بالتفصيل",
-                "size": "7.00 MB",
-                "pdfUrl": "files/diesel-injection/diesel_pump_types.pdf",
-                "thumb": "assets/previews/die_pump_types.jpg",
-                "pages": 15
+              "name": "قوة الشد المبدئي للسوستة",
+              "eq": "Fpreload = k × x₀"
             },
             {
-                "id": "die-pumps-deck",
-                "num": "4",
-                "title": "Diesel Fuel Injection Pumps Deck",
-                "ar": "عرض شرح In-line وDistributor وCommon Rail",
-                "size": "1.79 MB",
-                "pdfUrl": "files/diesel-injection/diesel_pumps_deck.pdf",
-                "thumb": "assets/previews/die_pumps_deck.jpg",
-                "pages": 14
-            },
-            {
-                "id": "die-system-slides",
-                "num": "5",
-                "title": "Fuel Injection System (Slides)",
-                "ar": "شرائح أنظمة الحقن الهوائي والصلب والكاربراتير",
-                "size": "2.75 MB",
-                "pdfUrl": "files/diesel-injection/diesel_system_slides.pdf",
-                "thumb": "assets/previews/die_system_slides.jpg",
-                "pages": 50
-            },
-            {
-                "id": "die-survey-summary",
-                "num": "6",
-                "title": "DieselSurvey Summary",
-                "ar": "ملخص مختصر للأنواع الخمسة ومميزاتها وعيوبها",
-                "size": "36 KB",
-                "pdfUrl": "files/diesel-injection/diesel_survey_summary.pdf",
-                "thumb": "assets/previews/die_survey_summary.jpg",
-                "pages": 6
+              "name": "ضغط فتح الحاقن (الرشاش)",
+              "eq": "Popening = Fpreload / Aneedle"
             }
-        ],
-        "assignments": [
-            {
-                "id": "die-sheet3",
-                "num": "S3",
-                "title": "Tutorial Sheet 03 (Lecture_03_Sheet_v1.pdf)",
-                "ar": "مسألة أداء مضخة الحقن وضغط فتح الحاقن",
-                "size": "83 KB",
-                "pdfUrl": "files/diesel-injection/diesel_sheet3.pdf",
-                "thumb": "assets/previews/die_sheet3.jpg",
-                "pages": 1
-            },
-            {
-                "id": "die-sheet2-solved",
-                "num": "S2",
-                "title": "Tutorial Sheet 02 — Solved (حل المسألتين)",
-                "ar": "حل مسألة الفلاتر + قدرة مضخة التغذية",
-                "size": "40 KB",
-                "pdfUrl": "files/diesel-injection/diesel_sheet2_solved.docx"
-            },
-            {
-                "id": "die-sheet2-unsolved",
-                "num": "S2",
-                "title": "Tutorial Sheet 02 — Unsolved (مسألتين مش محلولين)",
-                "ar": "للتدريب قبل النظر للحل",
-                "size": "35 KB",
-                "pdfUrl": "files/diesel-injection/diesel_sheet2_unsolved.docx"
-            },
-            {
-                "id": "die-notes",
-                "num": "N",
-                "title": "Diesel Injection Notes (DOCX)",
-                "ar": "أعطال مضخة الحقن ومقارنتها بمضخة الوقود",
-                "size": "30 KB",
-                "pdfUrl": "files/diesel-injection/diesel_notes.docx"
-            }
-        ],
-        "formulas": [
-            {
-                "tag": "Sheet 02 • Filters & Feed Pump",
-                "title": "قوانين الفلاتر وقدرة مضخة التغذية",
-                "items": [
-                    {
-                        "en": "Filter Pressure Drop (Direct Proportionality)",
-                        "name": "هبوط الضغط في الفلتر (تناسب طردي)",
-                        "eq": "ΔP₂ = ΔP₁ × (Q₂ / Q₁)"
-                    },
-                    {
-                        "en": "Theoretical Pump Flow Rate",
-                        "name": "التدفق النظري للمضخة",
-                        "eq": "Qth = Vd × N  (cm³/min → L/h)"
-                    },
-                    {
-                        "name": "التدفق الفعلي للمضخة",
-                        "eq": "Qactual = ηv × Qth"
-                    },
-                    {
-                        "en": "Hydraulic Power",
-                        "name": "القدرة الهيدروليكية",
-                        "eq": "Ph = ΔP (Pa) × Qactual (m³/s)"
-                    },
-                    {
-                        "name": "قدرة العمود المطلوبة",
-                        "eq": "Pshaft = Ph / ηo"
-                    }
-                ]
-            },
-            {
-                "tag": "Sheet 03 • Injection Pump & Injector",
-                "title": "قوانين مضخة الحقن وضغط فتح الرشاش",
-                "items": [
-                    {
-                        "name": "مساحة مقطع المكبس (Plunger)",
-                        "eq": "A = π × d² / 4"
-                    },
-                    {
-                        "name": "الإزاحة النظرية لكل شوط",
-                        "eq": "Vth = A × s"
-                    },
-                    {
-                        "name": "قوة الشد المبدئي للسوستة",
-                        "eq": "Fpreload = k × x₀"
-                    },
-                    {
-                        "name": "ضغط فتح الحاقن (الرشاش)",
-                        "eq": "Popening = Fpreload / Aneedle"
-                    }
-                ]
-            }
-        ],
-        "questions": [
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "What enters the cylinder during the Intake stroke of a diesel engine?",
-                "options": [
-                    "Air-fuel mixture",
-                    "Fresh air ONLY",
-                    "Diesel fuel vapor only",
-                    "Exhaust gas"
-                ],
-                "ans": 1,
-                "idea": "في محرك الديزل بيدخل هواء فقط في شوط السحب، والوقود بيتحقن بعد الانضغاط."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "What is the typical compression ratio range for a diesel engine?",
-                "options": [
-                    "6:1 – 8:1",
-                    "8:1 – 12:1",
-                    "14:1 – 22:1",
-                    "30:1 – 40:1"
-                ],
-                "ans": 2,
-                "idea": "نسبة انضغاط الديزل عالية (14:1 إلى 22:1) عشان توصل الحرارة 700–900 م° للاشتعال الذاتي."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "What is the typical Start of Injection (SOI) timing in a diesel engine?",
-                "options": [
-                    "10°–30° BTDC",
-                    "50°–70° ATDC",
-                    "180° BDC",
-                    "90° ATDC"
-                ],
-                "ans": 0,
-                "idea": "الحقن بيبدأ قبل النقطة الميتة العليا (BTDC) بـ 10° إلى 30° عشان يلحق يختلط ويشتعل."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "What is the effect of ADVANCED (too early) injection timing?",
-                "options": [
-                    "Black smoke and low peak pressure",
-                    "Higher NOx emissions and engine knocking",
-                    "Lower combustion temperature",
-                    "Incomplete combustion only"
-                ],
-                "ans": 1,
-                "idea": "التقديم الزيادة بيرفع الحرارة والضغط فيسبب طرق (Knocking) ويزود NOx."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "What is the effect of RETARDED (too late) injection timing?",
-                "options": [
-                    "Black smoke, lower efficiency, and higher fuel consumption",
-                    "Engine knocking and high NOx",
-                    "Higher thermal efficiency",
-                    "Easier cold starting"
-                ],
-                "ans": 0,
-                "idea": "التأخير الزيادة بيطلع دخان أسود ويقلل الكفاءة ويزوّد استهلاك الوقود."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "What does 'Cetane Number' measure for diesel fuel (typical range 45–55)?",
-                "options": [
-                    "Fuel viscosity",
-                    "Ignition quality rating",
-                    "Water content",
-                    "Sulfur content"
-                ],
-                "ans": 1,
-                "idea": "رقم السيتان بيقيس جودة الاشتعال الذاتي لوقود الديزل (45–55)."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "What is the typical compression air temperature in a diesel engine?",
-                "options": [
-                    "150–250 °C",
-                    "300–450 °C",
-                    "700–900 °C",
-                    "1500–2000 °C"
-                ],
-                "ans": 2,
-                "idea": "الهواء المضغوط بيوصل 30–50 bar وحرارة 700–900 °C."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "mcq",
-                "q": "Which of the following is NOT one of the 4 main functions of a fuel injection system?",
-                "options": [
-                    "Fuel metering",
-                    "Fuel pressurization",
-                    "Fuel atomization",
-                    "Generating spark ignition"
-                ],
-                "ans": 3,
-                "idea": "الديزل مفيهوش شرارة (Spark Ignition)؛ هو اشتعال بالضغط."
-            },
-            {
-                "sheet": "Lecture 1 • Basics",
-                "type": "tf",
-                "q": "One full 4-stroke diesel engine cycle equals 720° crank angle (2 revolutions).",
-                "options": [
-                    "True",
-                    "False"
-                ],
-                "ans": 0,
-                "idea": "الدورة الرباعية 4 أشواط × 180° = 720° (لفتين للكرنك)."
-            },
-            {
-                "sheet": "Lecture 2 • Filters & Feed",
-                "type": "mcq",
-                "q": "What is the typical micron rating of the Secondary (Fine) fuel filter?",
-                "options": [
-                    "2–10 μm",
-                    "50–150 μm",
-                    "200–500 μm",
-                    "1–2 mm"
-                ],
-                "ans": 0,
-                "idea": "الفلتر الثانوي الدقيق بيحجز الشوائب الصغيرة من 2 إلى 10 ميكرون بكفاءة > 98%."
-            },
-            {
-                "sheet": "Lecture 2 • Filters & Feed",
-                "type": "mcq",
-                "q": "What is the main function of the Primary Filter (Water Separator)?",
-                "options": [
-                    "Increase fuel pressure to 2000 bar",
-                    "Remove water and large particles (50–150 μm)",
-                    "Control injection timing",
-                    "Atomize fuel droplets"
-                ],
-                "ans": 1,
-                "idea": "الفلتر الابتدائي بيفصل المية والجزيئات الكبيرة (50–150 μm) قبل مضخة الحقن."
-            },
-            {
-                "sheet": "Lecture 2 • Filters & Feed",
-                "type": "mcq",
-                "q": "Typically, the feed pump flow rate should be how many times the engine fuel consumption?",
-                "options": [
-                    "0.5 times",
-                    "1 time exactly",
-                    "2–4 times",
-                    "20–30 times"
-                ],
-                "ans": 2,
-                "idea": "لازم مضخة التغذية تضخ 2–4 أضعاف استهلاك المحرك للتبريد والتزييت والضمان."
-            },
-            {
-                "sheet": "Lecture 2 • Filters & Feed",
-                "type": "mcq",
-                "q": "What is the typical low-pressure supply line pressure from the feed pump?",
-                "options": [
-                    "0.1–0.5 bar",
-                    "30–50 bar",
-                    "200–500 bar",
-                    "1500–2500 bar"
-                ],
-                "ans": 0,
-                "idea": "خط الضغط المنخفض من مضخة التغذية حوالي 0.1–0.5 bar (وفي بعض الأنظمة لحد 2–5 bar)."
-            },
-            {
-                "sheet": "Lecture 2 • Filters & Feed",
-                "type": "tf",
-                "q": "Excess fuel from the injection system returns to the fuel tank through the return line.",
-                "options": [
-                    "True",
-                    "False"
-                ],
-                "ans": 0,
-                "idea": "صح — الوقود الفائض بيرجع للتانك عبر خط الراجع (Return Line)."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "mcq",
-                "q": "Which injection pump has one separate plunger-and-barrel element for each cylinder arranged in a straight line?",
-                "options": [
-                    "In-line (Jerk) pump",
-                    "Distributor (Rotary) pump",
-                    "Common Rail (CRDI)",
-                    "Vane transfer pump"
-                ],
-                "ans": 0,
-                "idea": "مضخة الصف (In-line) فيها عنصر ضخ (مكبس وأسطوانة) لكل سلندر."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "mcq",
-                "q": "In an In-line pump, what controls the fuel quantity delivered per stroke?",
-                "options": [
-                    "Water separator drain",
-                    "Helical groove on the plunger rotated by the control rack",
-                    "Air intake valve",
-                    "Exhaust temperature"
-                ],
-                "ans": 1,
-                "idea": "المجرى الحلزوني (Helix) على المكبس بيلف عن طريق الجريدة المسننة (Control Rack) لتحديد كمية الوقود."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "mcq",
-                "q": "Which pump uses a single rotating and reciprocating plunger to distribute fuel to all cylinders in firing order?",
-                "options": [
-                    "In-line pump",
-                    "Distributor (Rotary) pump",
-                    "Unit Pump System (UPS)",
-                    "High-pressure rail"
-                ],
-                "ans": 1,
-                "idea": "المضخة الدوّارة (Distributor / Rotary) بتستخدم مكبس واحد يلف ويتحرك تردديًا ويوزّع بالترتيب."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "mcq",
-                "q": "What is the key feature of a Common Rail (CRDI) injection system?",
-                "options": [
-                    "It requires a carburetor",
-                    "Pressure generation and injection timing are separated",
-                    "It operates only at 3–10 bar",
-                    "It has no ECU"
-                ],
-                "ans": 1,
-                "idea": "في الكومن ريل (CRDI) توليد الضغط منفصل عن توقيت الحقن، والـ ECU بيتحكم إلكترونيًا."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "mcq",
-                "q": "What is the typical injection pressure range of a modern Common Rail (CRDI) system?",
-                "options": [
-                    "30–80 kPa",
-                    "3–10 bar",
-                    "300–800 bar",
-                    "1500–2500 bar"
-                ],
-                "ans": 3,
-                "idea": "ضغط الحقن في الكومن ريل عالي جدًا: 1500–2500 bar."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "mcq",
-                "q": "Which system combines the high-pressure pump and the injector nozzle into one single assembly per cylinder?",
-                "options": [
-                    "Common Rail",
-                    "Distributor pump",
-                    "Unit Injector System (UIS)",
-                    "In-line pump"
-                ],
-                "ans": 2,
-                "idea": "وحدة الحقن (UIS) بتدمج المضخة والرشاش في جسم واحد لكل سلندر من غير مواسير ضغط عالي."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "mcq",
-                "q": "How does a Unit Pump System (UPS) differ from a Unit Injector System (UIS)?",
-                "options": [
-                    "UPS connects each individual pump to its injector via a short high-pressure pipe",
-                    "UPS uses compressed air",
-                    "UPS uses only one central pump",
-                    "UPS works only on gasoline"
-                ],
-                "ans": 0,
-                "idea": "في UPS المضخة والرشاش منفصلين ومتصلين بماسورة قصيرة عالية الضغط."
-            },
-            {
-                "sheet": "Pump Types",
-                "type": "tf",
-                "q": "In a matched plunger-and-barrel pair of an In-line pump, a single worn plunger can be exchanged separately without its barrel.",
-                "options": [
-                    "True",
-                    "False"
-                ],
-                "ans": 1,
-                "idea": "غلط — المكبس والأسطوانة متطابقين بدقة ميكرونية (Matched & Lapped) ومينفعش يتبدل واحد لوحده."
-            },
-            {
-                "sheet": "Tutorial Sheet 02",
-                "type": "mcq",
-                "q": "In Sheet 02 Problem 2 (Vd = 6.0 cm³/rev, N = 1800 rpm, ηv = 78%), what is the theoretical flow rate Qth?",
-                "options": [
-                    "505.44 L/h",
-                    "648.00 L/h",
-                    "150.00 L/h",
-                    "355.44 L/h"
-                ],
-                "ans": 1,
-                "idea": "Qth = 6.0 × 1800 = 10,800 cm³/min = 10.8 L/min × 60 = 648.00 L/h."
-            },
-            {
-                "sheet": "Tutorial Sheet 02",
-                "type": "mcq",
-                "q": "In Sheet 02 Problem 1 (clean ΔP = 0.12 + 0.18 = 0.30 bar at 240 L/h), what is total clean ΔP at 300 L/h?",
-                "options": [
-                    "0.300 bar",
-                    "0.375 bar",
-                    "0.690 bar",
-                    "0.510 bar"
-                ],
-                "ans": 1,
-                "idea": "نسبة التدفق 300/240 = 1.25، إذن ΔP = 0.30 × 1.25 = 0.375 bar."
-            }
-        ]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "What enters the cylinder during the Intake stroke of a diesel engine?",
+          "options": [
+            "Air-fuel mixture",
+            "Fresh air ONLY",
+            "Diesel fuel vapor only",
+            "Exhaust gas"
+          ],
+          "ans": 1,
+          "idea": "في محرك الديزل بيدخل هواء فقط في شوط السحب، والوقود بيتحقن بعد الانضغاط."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "What is the typical compression ratio range for a diesel engine?",
+          "options": [
+            "6:1 – 8:1",
+            "8:1 – 12:1",
+            "14:1 – 22:1",
+            "30:1 – 40:1"
+          ],
+          "ans": 2,
+          "idea": "نسبة انضغاط الديزل عالية (14:1 إلى 22:1) عشان توصل الحرارة 700–900 م° للاشتعال الذاتي."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "What is the typical Start of Injection (SOI) timing in a diesel engine?",
+          "options": [
+            "10°–30° BTDC",
+            "50°–70° ATDC",
+            "180° BDC",
+            "90° ATDC"
+          ],
+          "ans": 0,
+          "idea": "الحقن بيبدأ قبل النقطة الميتة العليا (BTDC) بـ 10° إلى 30° عشان يلحق يختلط ويشتعل."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "What is the effect of ADVANCED (too early) injection timing?",
+          "options": [
+            "Black smoke and low peak pressure",
+            "Higher NOx emissions and engine knocking",
+            "Lower combustion temperature",
+            "Incomplete combustion only"
+          ],
+          "ans": 1,
+          "idea": "التقديم الزيادة بيرفع الحرارة والضغط فيسبب طرق (Knocking) ويزود NOx."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "What is the effect of RETARDED (too late) injection timing?",
+          "options": [
+            "Black smoke, lower efficiency, and higher fuel consumption",
+            "Engine knocking and high NOx",
+            "Higher thermal efficiency",
+            "Easier cold starting"
+          ],
+          "ans": 0,
+          "idea": "التأخير الزيادة بيطلع دخان أسود ويقلل الكفاءة ويزوّد استهلاك الوقود."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "What does 'Cetane Number' measure for diesel fuel (typical range 45–55)?",
+          "options": [
+            "Fuel viscosity",
+            "Ignition quality rating",
+            "Water content",
+            "Sulfur content"
+          ],
+          "ans": 1,
+          "idea": "رقم السيتان بيقيس جودة الاشتعال الذاتي لوقود الديزل (45–55)."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "What is the typical compression air temperature in a diesel engine?",
+          "options": [
+            "150–250 °C",
+            "300–450 °C",
+            "700–900 °C",
+            "1500–2000 °C"
+          ],
+          "ans": 2,
+          "idea": "الهواء المضغوط بيوصل 30–50 bar وحرارة 700–900 °C."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "Which of the following is NOT one of the 4 main functions of a fuel injection system?",
+          "options": [
+            "Fuel metering",
+            "Fuel pressurization",
+            "Fuel atomization",
+            "Generating spark ignition"
+          ],
+          "ans": 3,
+          "idea": "الديزل مفيهوش شرارة (Spark Ignition)؛ هو اشتعال بالضغط."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "tf",
+          "q": "One full 4-stroke diesel engine cycle equals 720° crank angle (2 revolutions).",
+          "options": [
+            "True",
+            "False"
+          ],
+          "ans": 0,
+          "idea": "الدورة الرباعية 4 أشواط × 180° = 720° (لفتين للكرنك)."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "What is the typical micron rating of the Secondary (Fine) fuel filter?",
+          "options": [
+            "2–10 μm",
+            "50–150 μm",
+            "200–500 μm",
+            "1–2 mm"
+          ],
+          "ans": 0,
+          "idea": "الفلتر الثانوي الدقيق بيحجز الشوائب الصغيرة من 2 إلى 10 ميكرون بكفاءة > 98%."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "What is the main function of the Primary Filter (Water Separator)?",
+          "options": [
+            "Increase fuel pressure to 2000 bar",
+            "Remove water and large particles (50–150 μm)",
+            "Control injection timing",
+            "Atomize fuel droplets"
+          ],
+          "ans": 1,
+          "idea": "الفلتر الابتدائي بيفصل المية والجزيئات الكبيرة (50–150 μm) قبل مضخة الحقن."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "Typically, the feed pump flow rate should be how many times the engine fuel consumption?",
+          "options": [
+            "0.5 times",
+            "1 time exactly",
+            "2–4 times",
+            "20–30 times"
+          ],
+          "ans": 2,
+          "idea": "لازم مضخة التغذية تضخ 2–4 أضعاف استهلاك المحرك للتبريد والتزييت والضمان."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "What is the typical low-pressure supply line pressure from the feed pump?",
+          "options": [
+            "0.1–0.5 bar",
+            "30–50 bar",
+            "200–500 bar",
+            "1500–2500 bar"
+          ],
+          "ans": 0,
+          "idea": "خط الضغط المنخفض من مضخة التغذية حوالي 0.1–0.5 bar (وفي بعض الأنظمة لحد 2–5 bar)."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "tf",
+          "q": "Excess fuel from the injection system returns to the fuel tank through the return line.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "ans": 0,
+          "idea": "صح — الوقود الفائض بيرجع للتانك عبر خط الراجع (Return Line)."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "Which injection pump has one separate plunger-and-barrel element for each cylinder arranged in a straight line?",
+          "options": [
+            "In-line (Jerk) pump",
+            "Distributor (Rotary) pump",
+            "Common Rail (CRDI)",
+            "Vane transfer pump"
+          ],
+          "ans": 0,
+          "idea": "مضخة الصف (In-line) فيها عنصر ضخ (مكبس وأسطوانة) لكل سلندر."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "In an In-line pump, what controls the fuel quantity delivered per stroke?",
+          "options": [
+            "Water separator drain",
+            "Helical groove on the plunger rotated by the control rack",
+            "Air intake valve",
+            "Exhaust temperature"
+          ],
+          "ans": 1,
+          "idea": "المجرى الحلزوني (Helix) على المكبس بيلف عن طريق الجريدة المسننة (Control Rack) لتحديد كمية الوقود."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "Which pump uses a single rotating and reciprocating plunger to distribute fuel to all cylinders in firing order?",
+          "options": [
+            "In-line pump",
+            "Distributor (Rotary) pump",
+            "Unit Pump System (UPS)",
+            "High-pressure rail"
+          ],
+          "ans": 1,
+          "idea": "المضخة الدوّارة (Distributor / Rotary) بتستخدم مكبس واحد يلف ويتحرك تردديًا ويوزّع بالترتيب."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "What is the key feature of a Common Rail (CRDI) injection system?",
+          "options": [
+            "It requires a carburetor",
+            "Pressure generation and injection timing are separated",
+            "It operates only at 3–10 bar",
+            "It has no ECU"
+          ],
+          "ans": 1,
+          "idea": "في الكومن ريل (CRDI) توليد الضغط منفصل عن توقيت الحقن، والـ ECU بيتحكم إلكترونيًا."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "What is the typical injection pressure range of a modern Common Rail (CRDI) system?",
+          "options": [
+            "30–80 kPa",
+            "3–10 bar",
+            "300–800 bar",
+            "1500–2500 bar"
+          ],
+          "ans": 3,
+          "idea": "ضغط الحقن في الكومن ريل عالي جدًا: 1500–2500 bar."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "Which system combines the high-pressure pump and the injector nozzle into one single assembly per cylinder?",
+          "options": [
+            "Common Rail",
+            "Distributor pump",
+            "Unit Injector System (UIS)",
+            "In-line pump"
+          ],
+          "ans": 2,
+          "idea": "وحدة الحقن (UIS) بتدمج المضخة والرشاش في جسم واحد لكل سلندر من غير مواسير ضغط عالي."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "How does a Unit Pump System (UPS) differ from a Unit Injector System (UIS)?",
+          "options": [
+            "UPS connects each individual pump to its injector via a short high-pressure pipe",
+            "UPS uses compressed air",
+            "UPS uses only one central pump",
+            "UPS works only on gasoline"
+          ],
+          "ans": 0,
+          "idea": "في UPS المضخة والرشاش منفصلين ومتصلين بماسورة قصيرة عالية الضغط."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "tf",
+          "q": "In a matched plunger-and-barrel pair of an In-line pump, a single worn plunger can be exchanged separately without its barrel.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "ans": 1,
+          "idea": "غلط — المكبس والأسطوانة متطابقين بدقة ميكرونية (Matched & Lapped) ومينفعش يتبدل واحد لوحده."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "mcq",
+          "q": "In Sheet 02 Problem 2 (Vd = 6.0 cm³/rev, N = 1800 rpm, ηv = 78%), what is the theoretical flow rate Qth?",
+          "options": [
+            "505.44 L/h",
+            "648.00 L/h",
+            "150.00 L/h",
+            "355.44 L/h"
+          ],
+          "ans": 1,
+          "idea": "Qth = 6.0 × 1800 = 10,800 cm³/min = 10.8 L/min × 60 = 648.00 L/h."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "mcq",
+          "q": "In Sheet 02 Problem 1 (clean ΔP = 0.12 + 0.18 = 0.30 bar at 240 L/h), what is total clean ΔP at 300 L/h?",
+          "options": [
+            "0.300 bar",
+            "0.375 bar",
+            "0.690 bar",
+            "0.510 bar"
+          ],
+          "ans": 1,
+          "idea": "نسبة التدفق 300/240 = 1.25، إذن ΔP = 0.30 × 1.25 = 0.375 bar."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "In a 4-stroke diesel engine, TDC and BDC correspond in Bosch VE (German) notation to:",
+          "options": [
+            "UT and OT",
+            "OT and UT",
+            "SOI and EOI",
+            "BTDC and ATDC"
+          ],
+          "ans": 1,
+          "idea": "في مراجع Bosch VE الألمانية: OT (Oberer Totpunkt) = TDC، وUT (Unterer Totpunkt) = BDC."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "Compared to a gasoline engine (25–35%), the typical thermal efficiency of a diesel engine is:",
+          "options": [
+            "15–22%",
+            "20–28%",
+            "35–46%",
+            "60–75%"
+          ],
+          "ans": 2,
+          "idea": "كفاءة محرك الديزل الحرارية أعلى (35–46%) بسبب نسبة الانضغاط العالية."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "Which injection classification uses compressed air to force fuel into the cylinder and is now obsolete?",
+          "options": [
+            "Solid (airless) injection",
+            "Air injection",
+            "Common Rail injection",
+            "Unit Injector system"
+          ],
+          "ans": 1,
+          "idea": "الحقن بالهواء المضغوط (Air Injection) أصبح قديماً لأنه يحتاج كمبروسرات متعددة المراحل ضخمة."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "mcq",
+          "q": "If Start of Injection (SOI) is 15° BTDC and injection duration is 20° crank angle, End of Injection (EOI) is:",
+          "options": [
+            "5° BTDC",
+            "5° ATDC",
+            "35° BTDC",
+            "20° ATDC"
+          ],
+          "ans": 1,
+          "idea": "EOI = 15 − 20 = −5°، والإشارة السالبة تعني بعد النقطة الميتة العليا: 5° ATDC."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "tf",
+          "q": "All modern diesel engines use Solid (airless) injection rather than compressed-air injection.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — كل محركات الديزل الحديثة بتستخدم الحقن الصلب (Solid Injection) لأنه أبسط وأكثر كفاءة."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "tf",
+          "q": "Advanced (too early) fuel injection timing increases black smoke and causes incomplete combustion.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — الحقن المتأخر (Retarded) هو اللي بيعمل دخان أسود واحتراق غير كامل؛ الحقن المبكر بيعمل فرقعة (Knocking) وزيادة NOx."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "tf",
+          "q": "Diesel fuel typically has a Cetane Number in the range of 45–55.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — رقم السيتان للوقود الديزل عادة 45–55 ويقيس سرعة وجودة الاشتعال الذاتي."
+        },
+        {
+          "sheet": "Lecture 1 • Basics & Fuel",
+          "type": "tf",
+          "q": "Injection pressure in a diesel engine (200–2,500 bar) is much lower than in a gasoline engine (3–10 bar).",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — العكس تماماً، ضغط حقن الديزل أعلى بكثير من البنزين (200–2,500 بار مقابل 3–10 بار)."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "In a spin-on diesel fuel filter, which direction does fuel flow through the filter media?",
+          "options": [
+            "Inside → Outside through the centre tube",
+            "Outside → Inside through the media to the centre tube",
+            "Top → Bottom bypassing the media",
+            "Directly through the anti-drain valve"
+          ],
+          "ans": 1,
+          "idea": "الوقود يدخل من الخارج إلى الداخل عبر الوسط المرشح، والشوائب تتحجز بره والوقود النظيف يخرج من الأنبوب المركزي."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "What is the typical micron rating and efficiency of a Water Separator (Primary Filter)?",
+          "options": [
+            "2–10 µm, >98%",
+            "50–150 µm, ~85–95%",
+            "0.5–1 µm, 100%",
+            "300–500 µm, ~50%"
+          ],
+          "ans": 1,
+          "idea": "فاصل المياه (الفلتر الابتدائي) بيشيل المياه والجسيمات الكبيرة بحجم 50–150 ميكرون وكفاءة 85–95%."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "What is the function of the anti-drain valve inside a spin-on fuel filter?",
+          "options": [
+            "Raises fuel pressure to 500 bar",
+            "Keeps the filter full and stops back-flow when the engine stops",
+            "Drains water into the exhaust",
+            "Measures fuel temperature"
+          ],
+          "ans": 1,
+          "idea": "صمام منع التفريغ (Anti-drain valve) يحافظ على امتلاء الفلتر ويمنع رجوع الوقود للخزان بعد إيقاف المحرك."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "Which filter stage is mounted before the high-pressure injection pump to remove fine particles (2–10 µm) with >98% efficiency?",
+          "options": [
+            "Tank strainer",
+            "Water separator",
+            "Secondary (fine) filter",
+            "Air filter"
+          ],
+          "ans": 2,
+          "idea": "الفلتر الثانوي الناعم (Secondary/Fine Filter) يحمي مضخة الحقن والرشاشات من أدق الشوائب (2–10 ميكرون)."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "mcq",
+          "q": "What is the recommended tank cleaning interval according to the Lecture 2 maintenance schedule?",
+          "options": [
+            "50–100 h",
+            "250–500 h",
+            "1,000 h",
+            "2,000–4,000 h"
+          ],
+          "ans": 3,
+          "idea": "تنظيف الخزان كل 2,000–4,000 ساعة تشغيل، وفحص مضخة التغذية كل 1,000–2,000 ساعة."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "tf",
+          "q": "A bypass valve inside a spin-on fuel filter opens when the pressure drop (ΔP) across the filter becomes too high.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — صمام التجاوز (Bypass valve) يفتح لما الفلتر يتسد ويزيد فرق الضغط ΔP عشان يمنع انقطاع الوقود عن المحرك."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "tf",
+          "q": "The feed (transfer) pump operates on the high-pressure side at 500–2,000 bar.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — مضخة التغذية (Feed pump) على خط الضغط المنخفض (حوالي 0.1–0.5 بار في L2 أو 30–80 kPa)."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "tf",
+          "q": "A coarse pre-filter typically captures medium particles in the 10–50 µm range with ~90–98% efficiency.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الفلتر الخشن المبدئي يحمي الفلتر الناعم والمضخة وبيحجز الشوائب المتوسطة (10–50 µm)."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "tf",
+          "q": "Air bleeding and leak checks in the low-pressure fuel system should only be done once every 4,000 hours.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — تنفيس الهواء وفحص التسريب يتعمل بانتظام (مثلاً أسبوعياً)، مش كل 4,000 ساعة."
+        },
+        {
+          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
+          "type": "tf",
+          "q": "Typical dust and sand contaminants in diesel fuel fall in the size range of about 5–20 µm.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الغبار والرمل حجمهم النموذجي 5–20 µm والصدأ 20–50 µm."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "In an In-Line (Jerk) injection pump, what happens at Stage ② (Port Cut-Off)?",
+          "options": [
+            "The barrel fills with fuel",
+            "The rising plunger covers the port, pressure builds, and injection starts",
+            "The spill helix uncovers the port and injection stops",
+            "The control rack disconnects the camshaft"
+          ],
+          "ans": 1,
+          "idea": "بمجرد ما المكبس يطلع ويغطي فتحة السحب (Port Cut-Off)، الضغط بيرتفع ويبدأ الحقن."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "In an In-Line pump, what ends fuel injection at Stage ③ (Spill)?",
+          "options": [
+            "The feed pump turns off",
+            "The spill helix groove uncovers the port so pressure collapses",
+            "The plunger reaches BDC",
+            "The ECU cuts power to the solenoid"
+          ],
+          "ans": 1,
+          "idea": "لما مجرى الحز الحلزوني (Spill Helix) يكشف الفتحة، الضغط بينهار فوراً وينتهي الحقن."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "Does the total mechanical stroke of the plunger change when the control rack rotates it in an In-Line pump?",
+          "options": [
+            "Yes, it doubles at full load",
+            "Yes, it becomes zero at shut-off",
+            "No, the total stroke is the SAME; only the effective stroke changes",
+            "Only in 2-stroke engines"
+          ],
+          "ans": 2,
+          "idea": "المشوار الكلي للمكبس ثابت دائماً، اللي بيتغير هو المشوار الفعّال (Effective Stroke) فقط."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "In a Bosch VE rotary (distributor) pump, which component sets the injected fuel QUANTITY?",
+          "options": [
+            "Control collar",
+            "Vane feed pump",
+            "Radiator fan",
+            "Glow plug"
+          ],
+          "ans": 0,
+          "idea": "في مضخة Bosch VE الموزعة، طوق التحكم (Control Collar) هو اللي بيحدد كمية الوقود المحقونة."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "Which governor type uses flyweights, bell-crank levers, and a sleeve to move the control rack?",
+          "options": [
+            "Pneumatic governor",
+            "Mechanical governor",
+            "Optical governor",
+            "Piezoelectric governor"
+          ],
+          "ans": 1,
+          "idea": "المنظم الميكانيكي (Mechanical governor) بيعتمد على أثقال الطرد المركزي (Flyweights) والروافع لتحريك الـ rack."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "mcq",
+          "q": "How does a pneumatic governor move the injection pump control rack?",
+          "options": [
+            "Engine intake vacuum acts on a diaphragm linked to the rack",
+            "Hydraulic oil pushes a cam plate",
+            "Battery voltage turns a servo motor",
+            "Centrifugal flyweights open a valve"
+          ],
+          "ans": 0,
+          "idea": "المنظم الهوائي (Pneumatic governor) بيستخدم التخلخل (Vacuum) المؤثر على غشاء مرن (Diaphragm) متصل بالـ rack."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "tf",
+          "q": "A rotary (distributor) pump has one plunger-and-barrel element per cylinder arranged in a straight row.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — ده وصف المضخة الخطية (In-Line / Jerk pump). المضخة الموزعة بتستخدم عنصر ضخ دوار واحد لكل السلندرات."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "tf",
+          "q": "In-Line (Jerk) pumps are widely used in heavy-duty engines because of their durability and reliability.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — المضخة الخطية قوية ومتينة ومناسبة جداً للمحركات الثقيلة واللوكموتيف."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "tf",
+          "q": "The rotary (distributor) pump reaches the highest injection pressure among all five pump types.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — Common Rail هو الأعلى ضغطاً (2,500+ بار)، والمضخة الموزعة هي الأقل نسبياً."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "tf",
+          "q": "In a rotary distributor pump, common pumping designs include axial-piston and radial-piston types.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — المضخة الموزعة قد تكون ذات مكبس محوري (Axial-piston) مثل Bosch VE أو قطري (Radial-piston)."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "tf",
+          "q": "At shut-off position of an In-Line pump rack, the spill slot stays aligned with the port so no fuel is delivered.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — في وضع الإيقاف (Shut-off)، الفتحة بتفضل مفتوحة فلا يتكوّن ضغط ولا يُضخ وقود."
+        },
+        {
+          "sheet": "Pumps • In-Line & Rotary",
+          "type": "tf",
+          "q": "A Bosch VE distributor pump contains a built-in low-pressure vane feed pump inside its housing.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — مضخة التغذية الريشية (Vane feed pump) مدمجة داخل جسم مضخة Bosch VE."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "In a Common Rail (CRDI) system, what component acts as the high-pressure fuel accumulator feeding all injectors?",
+          "options": [
+            "Vane feed pump",
+            "Common Rail manifold",
+            "Primary water separator",
+            "Control rack"
+          ],
+          "ans": 1,
+          "idea": "الـ Common Rail هو الماسورة/الخزان المجمِّع (Accumulator) اللي بيخزّن الوقود تحت ضغط عالي لكل الرشاشات."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "Which two actuator technologies are used to open/close injectors electronically in a Common Rail system?",
+          "options": [
+            "Vacuum diaphragm and flyweights",
+            "Solenoid and Piezo valves",
+            "Spill helix and control collar",
+            "Hand primer and check valve"
+          ],
+          "ans": 1,
+          "idea": "رشاشات Common Rail الحديثة بتشتغل إلكترونياً بصمامات Solenoid أو Piezo (الأسرع والأدق)."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "Why does a Unit Injector System (UIS) eliminate high-pressure fuel line pulsation and wave reflection?",
+          "options": [
+            "It uses a rubber fuel hose",
+            "Pump and nozzle are combined in one body with NO high-pressure pipes",
+            "It operates at atmospheric pressure",
+            "It uses compressed air"
+          ],
+          "ans": 1,
+          "idea": "لأن المضخة والرشاش في جسم واحد بدون مواسير ضغط عالي (Zero HP lines)، مفيش تسريب ولا انعكاس موجات."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "Typical peak injection pressure range of a Unit Injector System (UIS / PD) is:",
+          "options": [
+            "0.1–0.5 bar",
+            "3–10 bar",
+            "1,500–2,200 bar",
+            "10,000–15,000 bar"
+          ],
+          "ans": 2,
+          "idea": "نظام وحدة الحقن المدمجة UIS بيوصل لضغط عالي جداً بين 1,500 و2,200 بار."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "mcq",
+          "q": "In a Common Rail system, what is the purpose of multiple injection (pilot + main + post)?",
+          "options": [
+            "To reduce fuel tank size",
+            "To soften combustion noise (pilot), produce power (main), and cut emissions/soot (post)",
+            "To replace the engine camshaft",
+            "To increase engine knocking"
+          ],
+          "ans": 1,
+          "idea": "الحقن المتعدد: Pilot يقلل الضوضاء وNOx، وMain للقدرة، وPost لتقليل السخام والانبعاثات."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "tf",
+          "q": "In a Common Rail system, the high-pressure pump creates pressure separately from injection timing.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — ميزة Common Rail الأساسية إن الضغط بيتولد بشكل مستقل عن توقيت وكمية الحقن."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "tf",
+          "q": "In a Unit Injector System (UIS), long high-pressure pipes carry fuel from the pump to each injector.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — UIS مفيهوش مواسير ضغط عالي أصلاً؛ المضخة والفوهة مدمجين في وحدة واحدة فوق كل سلندر."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "tf",
+          "q": "Peak injection pressure in a Unit Injector System (UIS) is independent of engine (cam) speed.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — في UIS، أقصى ضغط حقن بيعتمد مباشرة على سرعة عمود الكامات (سرعة المحرك)."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "tf",
+          "q": "A Unit Pump System (UPS) places one separate high-pressure pump per cylinder linked to its injector by a short HP line.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الفرق بين UPS وUIS إن في UPS المضخة منفصلة عن الرشاش ومتوصلة بيه بماسورة قصيرة."
+        },
+        {
+          "sheet": "Pumps • Common Rail, UIS & UPS",
+          "type": "tf",
+          "q": "In a Common Rail system, high-pressure components require careful maintenance and trained technicians.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الضغوط اللي بتوصل لأكتر من 2,000 بار حساسة جداً للشوائب وبتحتاج فنيين مدربين."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "mcq",
+          "q": "Which nozzle type has 4–18 holes (35–200 µm), opens at ≈ 18 MPa, and distributes fuel well even with low air motion?",
+          "options": [
+            "Single-hole nozzle",
+            "Pintle nozzle",
+            "Multi-hole nozzle",
+            "Carburetor jet"
+          ],
+          "ans": 2,
+          "idea": "فوهة Multi-hole فيها 4–18 ثقب بضغط حوالي 18 MPa وبتوزع الوقود ممتاز حتى لو حركة الهواء قليلة."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "mcq",
+          "q": "Which nozzle type features a pintle plus an auxiliary hole giving a pilot injection for 20–25 °C better cold starting?",
+          "options": [
+            "Single-hole nozzle",
+            "Pintaux nozzle",
+            "Multi-hole nozzle",
+            "Throttle nozzle"
+          ],
+          "ans": 1,
+          "idea": "فوهة Pintaux فيها ثقب مساعد للحقن التمهيدي (Pilot) بيساعد في التشغيل على البارد."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "mcq",
+          "q": "What is the typical spray cone angle and opening pressure of a Pintle nozzle?",
+          "options": [
+            "15° and 18 MPa",
+            "60° and 8–10 MPa",
+            "90° and 1 bar",
+            "5° and 250 MPa"
+          ],
+          "ans": 1,
+          "idea": "فوهة Pintle ضغطها منخفض (8–10 MPa) وزاوية مخروط الرش حوالي 60° وبتمنع التقطير وتراكم الكربون."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "mcq",
+          "q": "What happens to the spray break-up distance and droplet size when the injection pressure difference increases?",
+          "options": [
+            "Both increase",
+            "Break-up distance and droplet size decrease (finer atomization)",
+            "Droplet size doubles",
+            "Spray angle becomes zero"
+          ],
+          "ans": 1,
+          "idea": "كل ما فرق الضغط يزيد: مسافة التفتيت وحجم القطرات بيقلوا، فالرذاذ بيبقى أنعم وأفضل للاحتراق."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "tf",
+          "q": "A Single-hole nozzle (hole ≈ 0.2 mm, cone ≈ 15°) tends to dribble and produces a narrow spray.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الفوهة ذات الثقب الواحد زاويتها ضيقة (~15°) وعرضة للتقطير (Dribbling)."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "tf",
+          "q": "Atomization means breaking liquid diesel fuel into very small droplets for faster mixing with hot air.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — التذرير (Atomization) هو تفتيت الوقود لقطرات دقيقة جداً عشان يختلط بسرعة بالهواء الساخن."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "tf",
+          "q": "Penetration length is the angle of the fuel spray cone measured in degrees.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — مسافة الاختراق (Penetration length) هي المسافة اللي الوقود بيقطعها جوه غرفة الاحتراق بالملليمتر (mm)."
+        },
+        {
+          "sheet": "Injectors, Nozzles & Spray",
+          "type": "tf",
+          "q": "A Pintle nozzle helps avoid weak injection and dribbling and prevents carbon build-up on the nozzle hole.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — وجود المسمار الممتد (Pintle) يمنع تراكم الكربون والتقطير عند بداية ونهاية الحقن."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "mcq",
+          "q": "Sheet 02 Problem 1 (contaminated secondary filter × 2.4 at 300 L/h): total ΔP = 0.69 bar, feed pump Pout = 1.20 bar. What is pump inlet pressure?",
+          "options": [
+            "0.375 bar",
+            "0.51 bar (below 0.65 bar min)",
+            "0.69 bar",
+            "1.89 bar"
+          ],
+          "ans": 1,
+          "idea": "Pin = Pout − ΔP = 1.20 − 0.69 = 0.51 bar، وده أقل من الحد الأدنى المطلوب (0.65 bar) بعجز 0.14 bar."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "mcq",
+          "q": "Sheet 02 Problem 2 (Qact = 505.44 L/h, engine = 150 L/h, ΔP = 2.8 bar, ηo = 68%): what is the hydraulic power Ph and shaft power Pshaft?",
+          "options": [
+            "Ph = 39.31 W, Pshaft = 57.81 W",
+            "Ph = 57.81 W, Pshaft = 39.31 W",
+            "Ph = 150 W, Pshaft = 220 W",
+            "Ph = 12.5 W, Pshaft = 18.4 W"
+          ],
+          "ans": 0,
+          "idea": "Ph = 280,000 × 1.404×10⁻⁴ = 39.31 W، وقدرة العمود Pshaft = 39.312 / 0.68 = 57.81 W."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "mcq",
+          "q": "Sheet 03 Problem 1 (d = 10 mm, stroke = 4 mm, η = 85%): what are theoretical displacement Vth and actual delivery Vact per stroke?",
+          "options": [
+            "Vth = 78.54 mm³, Vact = 66.76 mm³",
+            "Vth = 314.16 mm³, Vact = 267.04 mm³",
+            "Vth = 400.0 mm³, Vact = 340.0 mm³",
+            "Vth = 157.08 mm³, Vact = 133.52 mm³"
+          ],
+          "ans": 1,
+          "idea": "A = π×10²/4 = 78.54 mm²، وVth = 78.54×4 = 314.16 mm³، وVact = 314.16×0.85 = 267.04 mm³."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "mcq",
+          "q": "Sheet 03 Problem 1 (k = 40 N/mm, x₀ = 6 mm, A = 12 mm²): what is the initial injector opening pressure Popen?",
+          "options": [
+            "120 bar",
+            "200 bar",
+            "240 bar",
+            "500 bar"
+          ],
+          "ans": 1,
+          "idea": "F₀ = 40×6 = 240 N، والضغط = 240/12 = 20 N/mm² = 200 bar."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "mcq",
+          "q": "Sheet 03 Problem 1(d): adding a 0.75 mm shim raises spring compression to 6.75 mm. What is the new opening pressure?",
+          "options": [
+            "212.5 bar (+6.25%)",
+            "225 bar (+12.5%)",
+            "250 bar (+25%)",
+            "270 bar (+35%)"
+          ],
+          "ans": 1,
+          "idea": "F = 40×6.75 = 270 N، والضغط الجديد = 270/12 = 22.5 N/mm² = 225 bar (زيادة 12.5%)."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "tf",
+          "q": "In Sheet 03 Problem 1, a pump delivery pressure of 500 bar is sufficient to overcome the 225 bar new injector opening pressure (neglecting losses).",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — 500 bar أكبر بوضوح من 225 bar (قوة هيدروليكية 600 N مقابل قوة سبرنج 270 N)."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "tf",
+          "q": "For unit conversion in Sheet 03: 1 bar equals 0.1 N/mm² (so 500 bar = 50 N/mm²).",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — 1 bar = 10⁵ Pa = 0.1 MPa = 0.1 N/mm²."
+        },
+        {
+          "sheet": "Sheets 02–03 • Problems & Formulas",
+          "type": "tf",
+          "q": "In a 4-stroke engine running at N rpm, the number of injections per cylinder per minute is Ni = N.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — في المحرك رباعي الأشواط (4-stroke) الحقن مرة كل دورتين: Ni = N / 2. (Ni = N في الـ 2-stroke فقط)."
+        }
+      ]
     }
   ]
 };

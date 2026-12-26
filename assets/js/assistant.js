@@ -505,6 +505,13 @@
     return out;
   }
 
+    // Matching minimalist Gemini/Claude-style SVG icons
+  const ICON_CAMERA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+  const ICON_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5v3"/><path d="M8.5 21.5h7"/></svg>`;
+  const ICON_STOP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.6"/></svg>`;
+  const ICON_CLOSE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+  const ICON_SEND = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`;
+
   function injectStyles() {
     if (document.getElementById('rsl-ai-styles')) return;
     const style = document.createElement('style');
@@ -533,18 +540,18 @@
       .rsl-ai-fab:hover { transform: translateY(-2px); }
       .rsl-ai-drawer {
         position: fixed;
-        bottom: 72px;
-        left: 18px;
-        width: min(420px, calc(100vw - 24px));
-        max-height: min(620px, calc(100vh - 104px));
-        z-index: 95;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        z-index: 220;
         display: none;
         flex-direction: column;
-        border-radius: 20px;
+        border-radius: 0;
         background: #ffffff;
         color: #1a1a1c;
-        border: 1px solid rgba(15,23,42,0.14);
-        box-shadow: 0 20px 48px rgba(0,0,0,0.22);
+        border: none;
+        box-shadow: none;
         overflow: hidden;
       }
       .rsl-ai-drawer.open { display: flex; }
@@ -557,12 +564,28 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        padding: 12px 14px;
+        gap: 10px;
+        padding: 14px max(16px, calc((100vw - 860px) / 2));
         background: #111827;
         color: #fff;
         font-weight: 900;
-        font-size: 0.9rem;
+        font-size: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .rsl-ai-head #rsl-ai-close {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.12);
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+      .rsl-ai-head #rsl-ai-close:hover {
+        background: rgba(220,38,38,0.85);
+        transform: scale(1.04);
       }
       .rsl-ai-head-actions { display: flex; gap: 6px; align-items: center; }
       .rsl-ai-head button {
@@ -580,7 +603,7 @@
       .rsl-ai-status {
         font-size: 0.72rem;
         font-weight: 800;
-        padding: 5px 12px;
+        padding: 6px max(16px, calc((100vw - 860px) / 2));
         background: rgba(19,138,94,0.09);
         color: #0b5c3e;
         border-bottom: 1px solid rgba(15,23,42,0.08);
@@ -593,7 +616,7 @@
       .rsl-ai-chips {
         display: flex;
         gap: 6px;
-        padding: 8px 10px 4px;
+        padding: 10px max(16px, calc((100vw - 860px) / 2)) 6px;
         overflow-x: auto;
         scrollbar-width: none;
       }
@@ -618,11 +641,11 @@
       .rsl-ai-msgs {
         flex: 1;
         overflow-y: auto;
-        padding: 10px 12px;
+        padding: 16px max(16px, calc((100vw - 860px) / 2));
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        font-size: 0.84rem;
+        gap: 12px;
+        font-size: 0.94rem;
       }
       .rsl-ai-user {
         align-self: flex-start;
@@ -680,8 +703,9 @@
       .rsl-ai-form {
         display: flex;
         gap: 6px;
-        padding: 10px;
+        padding: 12px max(14px, calc((100vw - 860px) / 2)) max(14px, env(safe-area-inset-bottom));
         border-top: 1px solid rgba(15,23,42,0.1);
+        align-items: center;
       }
       html[data-theme="dark"] .rsl-ai-form { border-top-color: rgba(255,255,255,0.12); }
       .rsl-ai-form input {
@@ -713,36 +737,48 @@
 
       .rsl-ai-icon-btn {
         border: 1px solid rgba(15,23,42,0.14);
-        background: rgba(15,23,42,0.05);
-        color: inherit;
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        background: rgba(15,23,42,0.04);
+        color: #334155;
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1rem;
         cursor: pointer;
         flex-shrink: 0;
-        transition: all 0.16s ease;
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
       }
-      .rsl-ai-icon-btn:hover { background: rgba(19,138,94,0.12); border-color: #138a5e; }
+      .rsl-ai-icon-btn svg { display: block; pointer-events: none; }
+      .rsl-ai-icon-btn:hover {
+        background: rgba(19,138,94,0.11);
+        border-color: rgba(19,138,94,0.45);
+        color: #0b5c3e;
+        transform: translateY(-1px);
+      }
       .rsl-ai-icon-btn.recording {
         background: #dc2626 !important;
-        color: #fff !important;
+        color: #ffffff !important;
         border-color: #dc2626 !important;
-        animation: rslMicPulse 1s ease-in-out infinite;
+        box-shadow: 0 0 0 4px rgba(220,38,38,0.22);
+        animation: rslMicPulse 1.15s ease-in-out infinite;
       }
       @keyframes rslMicPulse { 50% { transform: scale(1.08); opacity: 0.85; } }
       html[data-theme="dark"] .rsl-ai-icon-btn {
-        background: rgba(255,255,255,0.08);
-        border-color: rgba(255,255,255,0.18);
+        background: rgba(255,255,255,0.07);
+        border-color: rgba(255,255,255,0.16);
+        color: #e2e8f0;
+      }
+      html[data-theme="dark"] .rsl-ai-icon-btn:hover {
+        background: rgba(52,211,153,0.16);
+        border-color: rgba(52,211,153,0.5);
+        color: #6ee7b7;
       }
       .rsl-ai-img-preview {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 12px;
+        padding: 8px max(16px, calc((100vw - 860px) / 2));
         background: rgba(15,139,117,0.08);
         border-top: 1px solid rgba(15,139,117,0.2);
         font-size: 0.78rem;
@@ -765,13 +801,12 @@
         cursor: pointer;
       }
       @media (max-width: 640px) {
-        .rsl-ai-panel {
-          left: 8px !important;
-          right: 8px !important;
-          bottom: 62px !important;
-          width: auto !important;
-          max-height: 76vh !important;
-          border-radius: 16px !important;
+        .rsl-ai-drawer {
+          inset: 0 !important;
+          width: 100vw !important;
+          height: 100dvh !important;
+          max-height: none !important;
+          border-radius: 0 !important;
         }
         .rsl-ai-fab {
           left: 12px !important;
@@ -836,7 +871,7 @@
         <span>🤖 مساعد السكك الحديدية</span>
         <div class="rsl-ai-head-actions">
           <button type="button" id="rsl-ai-clear" title="مسح المحادثة">مسح</button>
-          <button type="button" id="rsl-ai-close" aria-label="إغلاق">✕</button>
+          <button type="button" id="rsl-ai-close" aria-label="إغلاق" title="إغلاق">${ICON_CLOSE}</button>
         </div>
       </div>
       <div class="rsl-ai-status" id="rsl-ai-status">
@@ -849,8 +884,8 @@
       <div id="rsl-ai-img-preview" class="rsl-ai-img-preview" hidden></div>
       <form class="rsl-ai-form" id="rsl-ai-form">
         <input type="file" id="rsl-ai-file" accept="image/*" hidden />
-        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة من جهازك لشرحها">📷</button>
-        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-mic-btn" title="اسأل بصوتك (الميكروفون)">🎤</button>
+        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة من جهازك لشرحها" aria-label="إرفاق صورة">${ICON_CAMERA}</button>
+        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-mic-btn" title="اضغط للتحدث بصوتك" aria-label="تشغيل الميكروفون">${ICON_MIC}</button>
         <input type="text" id="rsl-ai-input" placeholder="اكتب أو اتكلم أو ارفع صورة..." autocomplete="off" />
         <button type="submit" class="rsl-ai-send" id="rsl-ai-send">اسأل</button>
       </form>
@@ -918,54 +953,100 @@
       }
     });
 
-    // Voice Input via Web Speech API (ar-EG)
+    // Voice Input via Web Speech API (ar-EG) — TRUE ONE-TAP TOGGLE
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null;
     let isRec = false;
+    let manualStop = false;
+    let micBaseText = '';
+    let micSessionFinal = '';
+
+    function stopMic() {
+      manualStop = true;
+      isRec = false;
+      if (rec) {
+        try { rec.onend = null; rec.stop(); } catch {}
+        rec = null;
+      }
+      if (micBtn) {
+        micBtn.classList.remove('recording');
+        micBtn.innerHTML = ICON_MIC;
+        micBtn.title = 'اضغط للتحدث بصوتك';
+        micBtn.setAttribute('aria-label', 'تشغيل الميكروفون');
+      }
+      inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+    }
+
+    function startMicSession() {
+      if (!SpeechRec || manualStop) return;
+      try {
+        rec = new SpeechRec();
+        rec.lang = 'ar-EG';
+        rec.interimResults = true;
+        rec.continuous = true;
+        rec.onresult = (ev) => {
+          let interim = '';
+          let finalChunk = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const txt = ev.results[i][0].transcript;
+            if (ev.results[i].isFinal) finalChunk += txt + ' ';
+            else interim += txt;
+          }
+          if (finalChunk) micSessionFinal += finalChunk;
+          inp.value = (micBaseText + micSessionFinal + interim).replace(/\s+/g, ' ');
+        };
+        rec.onerror = (ev) => {
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            manualStop = true;
+            stopMic();
+            inp.placeholder = 'اسمح بصلاحية الميكروفون من إعدادات المتصفح';
+          }
+        };
+        rec.onend = () => {
+          if (!manualStop && isRec) {
+            setTimeout(() => { if (!manualStop && isRec) startMicSession(); }, 180);
+          } else {
+            stopMic();
+          }
+        };
+        rec.start();
+      } catch {
+        stopMic();
+      }
+    }
+
     if (micBtn) {
       if (!SpeechRec) {
         micBtn.title = 'متصفحك لا يدعم الإدخال الصوتي';
         micBtn.style.opacity = '0.45';
       }
-      micBtn.addEventListener('click', () => {
+      micBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         if (!SpeechRec) {
-          inp.placeholder = 'جرب Chrome أو Edge لاستخدام الميكروفون';
+          inp.placeholder = 'جرّب Chrome أو Edge لاستخدام الميكروفون';
           inp.focus();
           return;
         }
-        if (isRec && rec) {
-          rec.stop();
+        if (isRec) {
+          stopMic();
+          inp.focus();
           return;
         }
-        rec = new SpeechRec();
-        rec.lang = 'ar-EG';
-        rec.interimResults = true;
-        rec.continuous = false;
-        const baseText = inp.value ? inp.value.trim() + ' ' : '';
+        manualStop = false;
         isRec = true;
+        micBaseText = inp.value ? inp.value.trim() + ' ' : '';
+        micSessionFinal = '';
         micBtn.classList.add('recording');
-        inp.placeholder = '🎙️ بتسمعك دلوقتي... اتكلم';
-        rec.onresult = (ev) => {
-          let transcript = '';
-          for (let i = 0; i < ev.results.length; i++) {
-            transcript += ev.results[i][0].transcript;
-          }
-          inp.value = baseText + transcript;
-        };
-        rec.onerror = () => {
-          isRec = false;
-          micBtn.classList.remove('recording');
-          inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
-        };
-        rec.onend = () => {
-          isRec = false;
-          micBtn.classList.remove('recording');
-          inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
-          inp.focus();
-        };
-        try { rec.start(); } catch { isRec = false; micBtn.classList.remove('recording'); }
+        micBtn.innerHTML = ICON_STOP;
+        micBtn.title = 'اضغط على المربع لإيقاف التسجيل';
+        micBtn.setAttribute('aria-label', 'إيقاف التسجيل');
+        inp.placeholder = 'بيسجّل الآن... اتكلم براحتك ودوس على المربع لإيقاف التسجيل';
+        startMicSession();
       });
     }
+    drawer.querySelector('#rsl-ai-form')?.addEventListener('submit', () => { if (isRec) stopMic(); }, true);
+
     const statusEl = drawer.querySelector('#rsl-ai-status');
 
     function wireOpenButtons(container, hits) {
@@ -973,7 +1054,7 @@
         b.addEventListener('click', () => {
           const h = hits[parseInt(b.dataset.aiOpen, 10)];
           if (h && h.item && typeof window.RSL_OPEN_READER === 'function') {
-            drawer.classList.remove('open');
+            setDrawerOpen(false);
             window.RSL_OPEN_READER({
               title: h.item.title,
               pdfUrl: h.item.externalUrl || h.item.pdfUrl,
@@ -1103,11 +1184,17 @@
       }
     }
 
-    fab.addEventListener('click', () => {
-      drawer.classList.toggle('open');
-      if (drawer.classList.contains('open')) setTimeout(() => inp.focus(), 60);
+    function setDrawerOpen(open) {
+      drawer.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (!open && isRec) stopMic();
+      if (open) setTimeout(() => inp.focus(), 80);
+    }
+    fab.addEventListener('click', () => setDrawerOpen(!drawer.classList.contains('open')));
+    drawer.querySelector('#rsl-ai-close').addEventListener('click', () => setDrawerOpen(false));
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && drawer.classList.contains('open')) setDrawerOpen(false);
     });
-    drawer.querySelector('#rsl-ai-close').addEventListener('click', () => drawer.classList.remove('open'));
     drawer.querySelector('#rsl-ai-clear').addEventListener('click', () => {
       chatHistory.length = 0;
       msgs.innerHTML = welcomeHTML();
