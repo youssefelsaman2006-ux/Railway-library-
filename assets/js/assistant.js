@@ -494,8 +494,79 @@
     )).join('\n\n');
   }
 
+  function cleanLatex(raw) {
+    let s = String(raw || '');
+    // Remove LaTeX block/inline delimiters ($$, $, \[, \], \(, \))
+    s = s.replace(/\\\[/g, '').replace(/\\\]/g, '')
+         .replace(/\\\(/g, '').replace(/\\\)/g, '');
+    s = s.replace(/\$\$/g, '').replace(/\$/g, '');
+
+    function readBraced(str, startIdx) {
+      while (startIdx < str.length && /\s/.test(str[startIdx])) startIdx++;
+      if (str[startIdx] !== '{') return null;
+      let depth = 0, i = startIdx;
+      for (; i < str.length; i++) {
+        if (str[i] === '{') depth++;
+        else if (str[i] === '}') {
+          depth--;
+          if (depth === 0) return { inner: str.slice(startIdx + 1, i), end: i + 1 };
+        }
+      }
+      return null;
+    }
+    // Replace \frac{A}{B} (even with nested subscripts/braces) -> [كسر: A | B]
+    for (let pass = 0; pass < 3; pass++) {
+      let m = /\\(?:d|t)?frac\s*\{/.exec(s);
+      if (!m) break;
+      const g1 = readBraced(s, m.index + m[0].length - 1);
+      if (!g1) break;
+      const g2 = readBraced(s, g1.end);
+      if (!g2) break;
+      s = s.slice(0, m.index) + '[كسر: ' + g1.inner.trim() + ' | ' + g2.inner.trim() + ']' + s.slice(g2.end);
+    }
+    // Replace \sqrt{A} (even when A contains [كسر: ...]) -> √(A)
+    for (let pass = 0; pass < 3; pass++) {
+      let m = /\\sqrt\s*\{/.exec(s);
+      if (!m) break;
+      const g1 = readBraced(s, m.index + m[0].length - 1);
+      if (!g1) break;
+      s = s.slice(0, m.index) + '√(' + g1.inner.trim() + ')' + s.slice(g1.end);
+    }
+    // Text/formatting wrappers
+    s = s.replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]+)\}/g, '$1');
+    s = s.replace(/\\(?:left|right|big|Big|quad|qquad|,|;|!)/g, ' ');
+    // Accents
+    s = s.replace(/\\bar\s*\{([^{}]+)\}/g, '$1̄');
+    s = s.replace(/\\bar\s*([A-Za-z])/g, '$1̄');
+    s = s.replace(/\\vec\s*\{([^{}]+)\}/g, '$1⃗');
+    s = s.replace(/\\hat\s*\{([^{}]+)\}/g, '$1̂');
+    s = s.replace(/\\sqrt\s*([0-9A-Za-z]+)/g, '√$1');
+    // Common symbols
+    const syms = [
+      [/\\times/g, '×'], [/\\div/g, '÷'], [/\\cdot/g, '·'], [/\\pm/g, '±'],
+      [/\\Sigma|\\sum/g, 'Σ'], [/\\Delta/g, 'Δ'], [/\\Omega/g, 'Ω'],
+      [/\\alpha/g, 'α'], [/\\beta/g, 'β'], [/\\gamma/g, 'γ'], [/\\delta/g, 'δ'],
+      [/\\theta/g, 'θ'], [/\\pi/g, 'π'], [/\\rho/g, 'ρ'], [/\\eta/g, 'η'],
+      [/\\mu/g, 'µ'], [/\\sigma/g, 'σ'], [/\\omega/g, 'ω'], [/\\lambda/g, 'λ'],
+      [/\\phi/g, 'φ'], [/\\varepsilon|\\epsilon/g, 'ε'],
+      [/\\approx/g, '≈'], [/\\neq|\\ne/g, '≠'], [/\\leq|\\le/g, '≤'], [/\\geq|\\ge/g, '≥'],
+      [/\\propto/g, '∝'], [/\\infty/g, '∞'], [/\\degree|\^\\circ/g, '°'],
+      [/\\Rightarrow|\\implies/g, '⇒'], [/\\rightarrow|\\to/g, '→'],
+      [/\\leftarrow/g, '←'], [/\\%/g, '%']
+    ];
+    for (const [rx, rep] of syms) s = s.replace(rx, rep);
+    // Clean any leftover unknown backslash command while keeping its text
+    s = s.replace(/\\([A-Za-z]+)/g, '$1');
+    return s;
+  }
+
   function renderSimpleMarkdown(text) {
-    let out = esc(text);
+    let out = esc(cleanLatex(text));
+    // Clean superscripts & subscripts (e.g. x^{2} -> <sup>2</sup>, A_{i} -> <sub>i</sub>)
+    out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+    out = out.replace(/\^(-?[0-9A-Za-z]+)/g, '<sup>$1</sup>');
+    out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+    out = out.replace(/\b([A-Za-zΑ-Ωα-ω])_([0-9A-Za-z]{1,3})\b/g, '$1<sub>$2</sub>');
     out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     out = out.replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.08);padding:1px 4px;border-radius:4px;">$1</code>');
     // Stacked fractions: [كسر: numerator | denominator]
