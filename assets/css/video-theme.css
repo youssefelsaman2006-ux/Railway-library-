@@ -1,4 +1,47 @@
-/* Railway Study Library — Clean Railway Track & Video Polish (No !important conflicts) */
+/* Railway Study Library — Clean Railway Track, Solid Black Topbar, Mobile Polish & Footer */
+
+/* ---- Solid BLACK Topbar in BOTH Light & Dark modes ---- */
+#home-topbar,
+.home-topbar {
+  background: #0a0a0c !important;
+  color: #f8f5ef !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(12px) !important;
+}
+#home-topbar .brand-mark,
+#home-topbar .brand-mark span {
+  color: #f8f5ef !important;
+}
+#home-topbar .brand-dot {
+  background: #e29d27 !important;
+  color: #12100e !important;
+}
+#home-topbar .tool-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f4f1ea !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  transition: background 0.16s ease, border-color 0.16s ease !important;
+}
+#home-topbar .tool-pill:hover {
+  background: rgba(226, 157, 39, 0.18) !important;
+  border-color: rgba(226, 157, 39, 0.5) !important;
+  color: #fff !important;
+}
+#home-topbar .tool-pill svg,
+#home-topbar .tb-ico {
+  flex-shrink: 0;
+  display: block;
+}
+#home-topbar .topbar-chip {
+  background: rgba(226, 157, 39, 0.16) !important;
+  color: #f6d58e !important;
+  border: 1px solid rgba(226, 157, 39, 0.35) !important;
+}
+
+/* ---- Subtle Railway Track & Gliding Express Train ---- */
 .vt-hero-track {
   position: absolute;
   left: 0; right: 0; bottom: 0;
@@ -23,4 +66,82 @@
 @keyframes vtTrainPass {
   0% { transform: translateX(-140px); }
   100% { transform: translateX(calc(100vw + 140px)); }
+}
+
+/* ---- Mobile-ONLY Overlap Fixes (ZERO changes to desktop!) ---- */
+@media (max-width: 768px) {
+  #home-topbar {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  #home-topbar .brand-mark {
+    justify-content: center !important;
+    font-size: 0.92rem !important;
+  }
+  #home-topbar .topbar-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+    scrollbar-width: none !important;
+    justify-content: flex-start !important;
+  }
+  #home-topbar .topbar-actions::-webkit-scrollbar { display: none !important; }
+  #home-topbar .tool-pill,
+  #home-topbar .topbar-chip {
+    flex-shrink: 0 !important;
+    font-size: 0.74rem !important;
+    padding: 6px 10px !important;
+    white-space: nowrap !important;
+  }
+  .hero {
+    padding-top: 126px !important;
+    padding-bottom: 58px !important;
+    min-height: auto !important;
+  }
+  .hero-eyebrow {
+    font-size: 0.74rem !important;
+    line-height: 1.45 !important;
+    max-width: 94vw !important;
+  }
+  .hero-countdown {
+    margin-bottom: 14px !important;
+  }
+  .scroll-cue {
+    display: none !important;
+  }
+  .shelf-section {
+    padding-bottom: 42px !important;
+  }
+}
+
+/* ---- Persistent Sleek Copyright Footer (All Pages, Light & Dark) ---- */
+.rsl-site-footer {
+  width: 100%;
+  text-align: center;
+  padding: 20px 16px 82px;
+  font-size: 0.74rem;
+  letter-spacing: 0.4px;
+  color: rgba(148, 163, 184, 0.85);
+  background: transparent;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.rsl-site-footer strong {
+  color: #e29d27;
+  font-weight: 800;
+}
+html:not([data-theme="dark"]) .rsl-site-footer {
+  color: rgba(71, 85, 105, 0.78);
+}
+html:not([data-theme="dark"]) .rsl-site-footer strong {
+  color: #a66c11;
+}
+@media (min-width: 769px) {
+  .rsl-site-footer {
+    padding-bottom: 26px;
+  }
 }
