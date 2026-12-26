@@ -1286,3 +1286,150 @@ html[data-theme="dark"] .fcs-eq {
   border: 1px dashed #141c13;
   background: rgba(20, 28, 19, 0.14);
 }
+
+/* --- v22: Clean Mobile Layout Polish (keeps 3D books untouched) --- */
+@media (max-width: 640px) {
+  .home-topbar {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  .brand-mark { font-size: 0.96rem !important; }
+  .topbar-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .topbar-actions::-webkit-scrollbar { display: none; }
+  .tool-pill, .topbar-chip {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 6px 10px !important;
+    font-size: 0.76rem !important;
+  }
+  .hero { padding: 24px 14px 18px !important; min-height: auto !important; }
+  .hero-title { font-size: 2.05rem !important; line-height: 1.2 !important; }
+  .hero-sub { font-size: 0.88rem !important; line-height: 1.55 !important; }
+  .branch-filter-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+    padding: 0 10px 4px !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .branch-filter-bar::-webkit-scrollbar { display: none; }
+  .branch-pill { flex-shrink: 0 !important; padding: 6px 12px !important; font-size: 0.76rem !important; }
+  .shelf-dots {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+    max-width: calc(100vw - 96px) !important;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .shelf-dots::-webkit-scrollbar { display: none; }
+  .shelf-pill-btn { flex-shrink: 0 !important; padding: 5px 10px !important; font-size: 0.72rem !important; }
+  .dashboard-panel, .eval-panel, .exam-schedule-panel {
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+    padding: 12px !important;
+  }
+  .es-table-wrap { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  .es-actions-row { flex-direction: column; align-items: stretch; }
+  .es-actions-row button { width: 100%; justify-content: center; }
+  /* Extra bottom padding so floating AI & Casio buttons never cover footer text */
+  body { padding-bottom: 66px; }
+}
+
+/* --- v23: Railway Study Pro House Style for Lecture Summaries --- */
+.rsp-card {
+  border: 2px solid var(--rsp-col, #183858) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="dark"] .rsp-card {
+  background: #121720;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.rsp-header {
+  background: var(--rsp-col, #183858) !important;
+  color: #ffffff !important;
+  padding: 12px 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap;
+}
+.rsp-h-ar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rsp-num {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.rsp-ar-title { font-size: 0.96rem; font-weight: 800; color: #fff; }
+.rsp-h-en {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.rsp-en-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.96);
+  letter-spacing: 0.15px;
+}
+.rsp-header .sum-caret { color: #fff; opacity: 0.9; font-size: 0.78rem; }
+.rsp-body {
+  padding: 12px 14px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rsp-bullet {
+  background: rgba(15, 23, 42, 0.025) !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  border-right: 4px solid var(--rsp-col, #183858) !important;
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
+}
+html[data-theme="dark"] .rsp-bullet {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  border-right-color: var(--rsp-col, #34d399) !important;
+}
+.rsp-en-line {
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  line-height: 1.55 !important;
+  color: #0f172a !important;
+  margin-bottom: 4px !important;
+}
+html[data-theme="dark"] .rsp-en-line { color: #f1f5f9 !important; }
+.rsp-ar-line {
+  font-size: 0.85rem !important;
+  line-height: 1.6 !important;
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+html[data-theme="dark"] .rsp-ar-line { color: #cbd5e1 !important; }
+.rsp-k { color: #c81e1e; font-weight: 800; }
+html[data-theme="dark"] .rsp-k { color: #fca5a5; }
+.rsp-frac { font-size: 0.88em; }
