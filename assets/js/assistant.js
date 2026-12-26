@@ -544,7 +544,7 @@
         width: 100vw;
         height: 100dvh;
         max-height: none;
-        z-index: 220;
+        z-index: 9999;
         display: none;
         flex-direction: column;
         border-radius: 0;
@@ -555,6 +555,16 @@
         overflow: hidden;
       }
       .rsl-ai-drawer.open { display: flex; }
+      /* Hide Casio 991 floating button & panel while full-screen AI is open (prevents mobile overlap) */
+      body.rsl-ai-open #cw-fab,
+      body.rsl-ai-open .cw-fab,
+      body.rsl-ai-open #cw-panel,
+      body.rsl-ai-open .cw-panel,
+      body.rsl-ai-open #rsl-ai-fab {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
       html[data-theme="dark"] .rsl-ai-drawer {
         background: #12151c;
         color: #f8fafc;
@@ -886,7 +896,7 @@
         <input type="file" id="rsl-ai-file" accept="image/*" hidden />
         <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة من جهازك لشرحها" aria-label="إرفاق صورة">${ICON_CAMERA}</button>
         <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-mic-btn" title="اضغط للتحدث بصوتك" aria-label="تشغيل الميكروفون">${ICON_MIC}</button>
-        <input type="text" id="rsl-ai-input" placeholder="اكتب أو اتكلم أو ارفع صورة..." autocomplete="off" />
+        <input type="text" id="rsl-ai-input" dir="auto" placeholder="اكتب أو اتكلم أو ارفع صورة..." autocomplete="off" />
         <button type="submit" class="rsl-ai-send" id="rsl-ai-send">اسأل</button>
       </form>
     `;
@@ -953,19 +963,38 @@
       }
     });
 
-    // Voice Input via Web Speech API (ar-EG) — TRUE ONE-TAP TOGGLE
+    const statusEl = drawer.querySelector('#rsl-ai-status');
+    const DEFAULT_STATUS = statusEl ? statusEl.textContent.trim() : '';
+
+    // Voice Input via Web Speech API — ONE-TAP TOGGLE with live status, full error handling & language fallback
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const MIC_LANGS = ['ar-EG', 'ar-SA', 'ar', ''];
+    let micLangIdx = 0;
     let rec = null;
     let isRec = false;
     let manualStop = false;
-    let micBaseText = '';
-    let micSessionFinal = '';
+    let micCommitted = '';
+    let micCurFinal = '';
+    let micStartedAt = 0;
+    let micFastEnds = 0;
+    let micHadResult = false;
+    let micFatalError = false;
 
-    function stopMic() {
+    function setMicStatus(msg) {
+      if (statusEl) statusEl.textContent = msg;
+    }
+
+    function stopMic(keepStatusMsg) {
       manualStop = true;
       isRec = false;
       if (rec) {
-        try { rec.onend = null; rec.stop(); } catch {}
+        try {
+          rec.onresult = null;
+          rec.onerror = null;
+          rec.onend = null;
+          rec.onstart = null;
+          rec.stop();
+        } catch {}
         rec = null;
       }
       if (micBtn) {
@@ -975,79 +1004,155 @@
         micBtn.setAttribute('aria-label', 'تشغيل الميكروفون');
       }
       inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+      if (keepStatusMsg) {
+        setMicStatus(keepStatusMsg);
+      } else {
+        setMicStatus(DEFAULT_STATUS);
+      }
     }
 
     function startMicSession() {
       if (!SpeechRec || manualStop) return;
       try {
         rec = new SpeechRec();
-        rec.lang = 'ar-EG';
+        const lang = MIC_LANGS[micLangIdx] || '';
+        if (lang) rec.lang = lang;
         rec.interimResults = true;
         rec.continuous = true;
+        rec.maxAlternatives = 1;
+        micCurFinal = '';
+        micStartedAt = Date.now();
+        micFatalError = false;
+
+        rec.onstart = () => {
+          if (!isRec || manualStop) return;
+          const label = lang ? `(${lang})` : '(تلقائي)';
+          setMicStatus(`🎙️ جاري الاستماع ${label}... اتكلم الآن ودوس على المربع لإيقاف التسجيل`);
+        };
+
         rec.onresult = (ev) => {
-          let interim = '';
-          let finalChunk = '';
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
-            const txt = ev.results[i][0].transcript;
-            if (ev.results[i].isFinal) finalChunk += txt + ' ';
-            else interim += txt;
+          micHadResult = true;
+          micFastEnds = 0;
+          let sessionFinal = '';
+          let sessionInterim = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            const piece = (res && res[0] && res[0].transcript) ? res[0].transcript : '';
+            if (res.isFinal) sessionFinal += piece + ' ';
+            else sessionInterim += piece;
           }
-          if (finalChunk) micSessionFinal += finalChunk;
-          inp.value = (micBaseText + micSessionFinal + interim).replace(/\s+/g, ' ');
+          micCurFinal = sessionFinal;
+          const combined = (micCommitted + sessionFinal + sessionInterim).replace(/\s+/g, ' ').trimStart();
+          inp.value = combined;
+          inp.scrollLeft = inp.scrollWidth;
+          try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch {}
+          setMicStatus('📝 بيكتب كلامك دلوقتي... دوس على المربع لما تخلّص');
         };
+
         rec.onerror = (ev) => {
-          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-            manualStop = true;
-            stopMic();
+          const err = ev && ev.error ? ev.error : '';
+          if (err === 'no-speech') {
+            setMicStatus('🎙️ لسه مستني صوتك... قرّب من المايك واتكلم بوضوح');
+            return;
+          }
+          if (err === 'aborted' && !manualStop) {
+            return;
+          }
+          if (err === 'language-not-supported' && micLangIdx < MIC_LANGS.length - 1) {
+            micLangIdx += 1;
+            setMicStatus('🔄 بنجرّب لغة عربية تانية...');
+            return;
+          }
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            micFatalError = true;
+            stopMic('⚠️ المتصفح مانع صلاحية الميكروفون — اسمح بها من علامة القفل جنب الرابط');
             inp.placeholder = 'اسمح بصلاحية الميكروفون من إعدادات المتصفح';
+            return;
           }
+          if (err === 'audio-capture') {
+            micFatalError = true;
+            stopMic('⚠️ مفيش ميكروفون متوصل أو المايك مستخدم في برنامج تاني');
+            inp.placeholder = 'تأكد إن الميكروفون متوصل وشغّال';
+            return;
+          }
+          if (err === 'network') {
+            micFatalError = true;
+            stopMic('⚠️ خدمة تحويل الصوت في المتصفح غير متاحة (جرّب Google Chrome أو تأكد من الإنترنت)');
+            inp.placeholder = 'تعذّر الاتصال بخدمة الصوت — اكتب سؤالك أو جرّب Chrome';
+            return;
+          }
+          micFatalError = true;
+          stopMic(`⚠️ تعذّر تشغيل الصوت (${err || 'خطأ غير معروف'}) — جرّب Google Chrome`);
         };
+
         rec.onend = () => {
-          if (!manualStop && isRec) {
-            setTimeout(() => { if (!manualStop && isRec) startMicSession(); }, 180);
-          } else {
-            stopMic();
+          if (micCurFinal) {
+            micCommitted = (micCommitted + micCurFinal).replace(/\s+/g, ' ').trim() + ' ';
+            micCurFinal = '';
           }
+          if (manualStop || !isRec || micFatalError) return;
+          const elapsed = Date.now() - micStartedAt;
+          if (elapsed < 1200) {
+            micFastEnds += 1;
+            if (micFastEnds >= 3 && micLangIdx < MIC_LANGS.length - 1) {
+              micLangIdx += 1;
+              micFastEnds = 0;
+            } else if (micFastEnds >= 4) {
+              stopMic(micHadResult
+                ? '✅ اتوقف التسجيل — راجع الكلام وابعته'
+                : '⚠️ المتصفح فتح المايك بس ما لقطش كلام (تأكد من مايك الجهاز أو جرّب Google Chrome)');
+              return;
+            }
+          } else {
+            micFastEnds = 0;
+          }
+          setTimeout(() => {
+            if (!manualStop && isRec && !micFatalError) startMicSession();
+          }, 300);
         };
+
         rec.start();
       } catch {
-        stopMic();
+        stopMic('⚠️ تعذّر بدء الميكروفون في المتصفح ده — جرّب Google Chrome أو Edge');
       }
     }
 
     if (micBtn) {
       if (!SpeechRec) {
-        micBtn.title = 'متصفحك لا يدعم الإدخال الصوتي';
+        micBtn.title = 'متصفحك لا يدعم الإدخال الصوتي — جرّب Chrome أو Edge';
         micBtn.style.opacity = '0.45';
       }
       micBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         if (!SpeechRec) {
+          setMicStatus('⚠️ متصفحك لا يدعم تحويل الصوت لنص — جرّب Google Chrome أو Edge');
           inp.placeholder = 'جرّب Chrome أو Edge لاستخدام الميكروفون';
           inp.focus();
           return;
         }
         if (isRec) {
-          stopMic();
+          stopMic(micHadResult ? '✅ تم إيقاف التسجيل — راجع الكلام ودوس إرسال' : '');
           inp.focus();
           return;
         }
         manualStop = false;
         isRec = true;
-        micBaseText = inp.value ? inp.value.trim() + ' ' : '';
-        micSessionFinal = '';
+        micHadResult = false;
+        micFastEnds = 0;
+        micLangIdx = 0;
+        micCommitted = inp.value ? inp.value.trim() + ' ' : '';
+        micCurFinal = '';
         micBtn.classList.add('recording');
         micBtn.innerHTML = ICON_STOP;
         micBtn.title = 'اضغط على المربع لإيقاف التسجيل';
         micBtn.setAttribute('aria-label', 'إيقاف التسجيل');
-        inp.placeholder = 'بيسجّل الآن... اتكلم براحتك ودوس على المربع لإيقاف التسجيل';
+        inp.placeholder = 'بيسجّل الآن... اتكلم براحتك ودوس على المربع للإيقاف';
+        setMicStatus('🎙️ جاري فتح الميكروفون...');
         startMicSession();
       });
     }
     drawer.querySelector('#rsl-ai-form')?.addEventListener('submit', () => { if (isRec) stopMic(); }, true);
-
-    const statusEl = drawer.querySelector('#rsl-ai-status');
 
     function wireOpenButtons(container, hits) {
       container.querySelectorAll('[data-ai-open]').forEach((b) => {
@@ -1186,6 +1291,7 @@
 
     function setDrawerOpen(open) {
       drawer.classList.toggle('open', open);
+      document.body.classList.toggle('rsl-ai-open', open);
       document.body.style.overflow = open ? 'hidden' : '';
       if (!open && isRec) stopMic();
       if (open) setTimeout(() => inp.focus(), 80);
