@@ -8,6 +8,26 @@
  * ===================================================================== */
 (function () {
   'use strict';
+  const EN_SUBJECT = {
+    'applied-mechanics': 'Applied Mechanics',
+    'modernization': 'Modernization of Railways',
+    'modern-welded': 'Modern Welded Rail',
+    'testing-track': 'Testing of Track',
+    'assembly-testing': 'Assembly & Testing',
+    'english-2': 'English 2',
+    'diesel-injection': 'Diesel Injection',
+    'custom': 'My Uploaded Diagrams'
+  };
+  function enSubjName(id, fallback) {
+    return EN_SUBJECT[id] || fallback || id || '';
+  }
+  function getFullGlossary() {
+    const base = window.RAILWAY_GLOSSARY || [];
+    const extra = (window.ACADEMY_DATA && window.ACADEMY_DATA.extraGlossary) || [];
+    const seen = new Set(base.map(t => String(t.en || '').toLowerCase().trim()));
+    return [...base, ...extra.filter(t => !seen.has(String(t.en || '').toLowerCase().trim()))];
+  }
+
 
   const U = window.RSL_UTILS || {
     KEYS: { ACADEMY: 'rsl_academy_v1' },
@@ -203,6 +223,7 @@
       ['sequence', 'الترتيب'],
       ['vocab', 'المصطلحات'],
       ['formulas', 'القوانين'],
+      ['essay', 'الأسئلة المقالي'],
       ['planner', 'الخطة']
     ];
     return `
@@ -234,6 +255,7 @@
     else if (currentTab === 'sequence') renderSequence(root);
     else if (currentTab === 'vocab') renderVocab(root);
     else if (currentTab === 'formulas') renderFormulas(root);
+    else if (currentTab === 'essay') renderEssay(root);
     else if (currentTab === 'planner') renderPlanner(root);
 
     // Nav & tab clicks are handled via permanent event delegation in mount()
@@ -255,8 +277,9 @@
       { id: 'occlusion', ico: ICO.occ, col: '#2060e8', soft: 'rgba(32,96,232,0.14)', title: 'Image Occlusion', desc: 'اختبر نفسك على مخططات تعليمية مع إمكانية رفع صورتك وإضافة مربعات إخفاء وحفظها محلياً.', meta: `${(ad.occlusionDecks || []).length} مخططات + رفع صور` },
       { id: 'faults', ico: ICO.fault, col: '#c62d26', soft: 'rgba(198,45,38,0.14)', title: 'Fault Diagnosis', desc: 'سيناريوهات تشخيص أعطال موثّقة بمصادرها وأرقام صفحاتها من المحاضرات والشيتات.', meta: `${(ad.faultScenarios || []).filter(x => !x.awaitingSource).length} سيناريوهات موثّقة` },
       { id: 'sequence', ico: ICO.seq, col: '#d9910e', soft: 'rgba(217,145,14,0.14)', title: 'Process Sequencing', desc: 'رتّب خطوات الدورات الهندسية بالسحب والإفلات أو بأزرار الأسهم للموبايل والكيبورد.', meta: `${(ad.sequences || []).length} إجراءات معتمدة` },
-      { id: 'vocab', ico: ICO.vocab, col: '#7a36d6', soft: 'rgba(122,54,214,0.14)', title: 'Terminology Trainer', desc: 'تدريب مصطلحات السكك الحديدية بالإنجليزي والعربي مع نطق المتصفح وبطاقات مراجعة.', meta: `${(window.RAILWAY_GLOSSARY || []).length} مصطلح موثّق` },
+      { id: 'vocab', ico: ICO.vocab, col: '#7a36d6', soft: 'rgba(122,54,214,0.14)', title: 'Terminology Trainer', desc: 'تدريب مصطلحات السكك الحديدية بالإنجليزي والعربي مع نطق المتصفح وبطاقات مراجعة.', meta: `${getFullGlossary().length} مصطلح موثّق` },
       { id: 'formulas', ico: ICO.formula, col: '#0b7a94', soft: 'rgba(11,122,148,0.14)', title: 'Formula Trainer', desc: 'أكمل الرمز الناقص في القوانين الفعلية للمنهج مع شرح كل رمز والوحدات.', meta: `${(ad.formulaDrills || []).length} تدريبات قوانين` },
+      { id: 'essay', ico: ICO.exam, col: '#b45309', soft: 'rgba(180,83,9,0.14)', title: 'Essay & Problems', desc: 'أسئلة مقالي ومسائل مرسومة (مع رفع صورة حلك بخط اليد وتصحيح ذكي بالـ AI).', meta: `${(ad.essayQuestions || []).length} سؤال/مسألة موثّقة` },
       { id: 'planner', ico: ICO.planner, col: '#334155', soft: 'rgba(51,65,85,0.14)', title: 'Smart Study Planner', desc: 'خطة مذاكرة وملاحظات شخصية واقتراحات مراجعة بقواعد جدولة واضحة بدون أي AI مدفوع.', meta: `${st.planner.length} موضوع في الخطة` }
     ];
 
@@ -282,7 +305,7 @@
         </div>
         <div class="aca-card aca-kpi" style="--k-col:#2060e8">
           <div class="aca-kpi-lbl">مصطلحات أتقنتها</div>
-          <div class="aca-kpi-val">${Object.values(st.vocabStatus).filter(v => v === 'know').length} / ${(window.RAILWAY_GLOSSARY || []).length}</div>
+          <div class="aca-kpi-val">${Object.values(st.vocabStatus).filter(v => v === 'know').length} / ${getFullGlossary().length}</div>
           <div class="aca-kpi-sub">حسب زر «أعرفه»</div>
         </div>
         <div class="aca-card aca-kpi" style="--k-col:#7a36d6">
@@ -674,7 +697,7 @@
     const counts = {};
     allDecks.forEach(d => { const k = d.subjectId || 'custom'; counts[k] = (counts[k] || 0) + 1; });
     const list = [{ id: 'all', title: 'كل المواد', count: allDecks.length }];
-    base.forEach(s => { list.push({ id: s.id, title: s.title, count: counts[s.id] || 0 }); });
+    base.forEach(s => { list.push({ id: s.id, title: enSubjName(s.id, s.title), count: counts[s.id] || 0 }); });
     if (counts.custom) list.push({ id: 'custom', title: 'رسوماتي المرفوعة', count: counts.custom });
     return list;
   }
@@ -696,7 +719,7 @@
             <input class="aca-input" id="occ-new-title" placeholder="اسم الرسمة (مثلاً: مخطط البوجي أو الفلنكة)" />
             <select class="aca-select" id="occ-new-subj">
               <option value="custom">رسوماتي المرفوعة</option>
-              ${((window.STUDY_DATA && window.STUDY_DATA.subjects) || []).map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}
+              ${((window.STUDY_DATA && window.STUDY_DATA.subjects) || []).map(s => `<option value="${esc(s.id)}">${esc(enSubjName(s.id, s.title))}</option>`).join('')}
             </select>
           </div>
           <input type="file" accept="image/*" id="occ-new-file" style="margin-bottom:12px;" />
@@ -890,73 +913,103 @@
     });
   }
 
-  // ==================== 4. FAULT DIAGNOSIS CHALLENGE ====================
-  let faultIdx = 0;
+  // ==================== 4. FAULT DIAGNOSIS CHALLENGE (By Subject, Source-Cited Only) ====================
+  let faultSubjFilter = 'all';
+  let faultId = null;
   function renderFaults(root) {
-    const list = (window.ACADEMY_DATA && window.ACADEMY_DATA.faultScenarios) || [];
-    const sc = list[faultIdx];
+    const all = ((window.ACADEMY_DATA && window.ACADEMY_DATA.faultScenarios) || []).filter(x => !x.awaitingSource);
+    const subjIds = [...new Set(all.map(x => x.subjectId))];
+    const counts = {};
+    all.forEach(x => { counts[x.subjectId] = (counts[x.subjectId] || 0) + 1; });
+    const filtered = faultSubjFilter === 'all' ? all : all.filter(x => x.subjectId === faultSubjFilter);
+    const sc = filtered.find(x => x.id === faultId) || filtered[0];
+    if (sc) faultId = sc.id;
     const st = loadState();
-    const done = st.faultsDone[sc.id];
+    const done = sc ? st.faultsDone[sc.id] : null;
 
     root.innerHTML = shellHTML(`
-      <div class="aca-card" style="max-width:820px;margin:0 auto;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <h2 style="font-weight:900;">🔧 Fault Diagnosis Challenge</h2>
-          <select class="aca-select" id="fd-pick" style="width:auto;">
-            ${list.map((x, i) => `<option value="${i}" ${i === faultIdx ? 'selected' : ''}>${i + 1}. ${esc(x.title)}${x.awaitingSource ? ' (بانتظار مصدر)' : ''}</option>`).join('')}
-          </select>
+      <div class="occ-studio">
+        <aside class="occ-sidebar aca-card" style="padding:12px;">
+          <div style="font-size:0.78rem;font-weight:900;opacity:0.72;margin-bottom:4px;padding:0 4px;">Subject</div>
+          <button type="button" class="occ-subj-btn ${faultSubjFilter === 'all' ? 'active' : ''}" data-fd-subj="all">
+            <span>All Subjects</span><span class="occ-subj-cnt">${all.length}</span>
+          </button>
+          ${subjIds.map(sid => `
+            <button type="button" class="occ-subj-btn ${faultSubjFilter === sid ? 'active' : ''}" data-fd-subj="${esc(sid)}">
+              <span>${esc(enSubjName(sid))}</span><span class="occ-subj-cnt">${counts[sid] || 0}</span>
+            </button>
+          `).join('')}
+        </aside>
+
+        <div class="aca-card">
+          ${!sc ? '<p>لا توجد سيناريوهات لهذه المادة.</p>' : `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <div>
+                <span class="aca-badge">${esc(enSubjName(sc.subjectId))}</span>
+                <h2 style="font-weight:900;margin-top:6px;">⚠️ ${esc(sc.title)}</h2>
+                <div style="font-size:0.8rem;opacity:0.75;direction:ltr;text-align:right;">${esc(sc.enTitle || '')}</div>
+              </div>
+              <select class="aca-select" id="fd-pick" style="max-width:270px;">
+                ${filtered.map(s => `<option value="${esc(s.id)}" ${s.id === sc.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
+              </select>
+            </div>
+            <p style="font-size:0.9rem;line-height:1.65;margin-bottom:12px;">${esc(sc.situation)}</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;">
+              <div style="padding:10px 12px;border-radius:12px;background:rgba(198,45,38,0.08);border:1px solid rgba(198,45,38,0.22);">
+                <strong style="font-size:0.8rem;">الأعراض الملاحَظة:</strong>
+                <ul style="margin:6px 16px 0 0;font-size:0.82rem;line-height:1.6;">${(sc.symptoms || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+              </div>
+              <div style="padding:10px 12px;border-radius:12px;background:rgba(217,145,14,0.08);border:1px solid rgba(217,145,14,0.22);">
+                <strong style="font-size:0.8rem;">الأسباب المحتملة (من المصدر):</strong>
+                <ul style="margin:6px 16px 0 0;font-size:0.82rem;line-height:1.6;">${(sc.causes || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+              </div>
+            </div>
+            <strong style="font-size:0.86rem;">اختر التشخيص / الإجراء الصحيح:</strong>
+            <div id="fd-opts" style="margin-top:8px;">
+              ${(sc.options || []).map((o, i) => `<button type="button" class="aca-opt" data-fd-i="${i}">${esc(o)}</button>`).join('')}
+            </div>
+            <div id="fd-res" style="margin-top:12px;">${done ? `<div class="aca-source-note">تم حل هذا السيناريو مسبقاً (${done.ok ? '✅ صحيح' : '🔄 للمراجعة'}) • المصدر: ${esc(sc.source)}</div>` : ''}</div>
+            <div class="aca-source-note" style="margin-top:10px;">📌 المصدر الموثّق: <strong>${esc(sc.source)}</strong></div>
+          `}
         </div>
-        <span class="aca-badge">${esc(sc.enTitle)}</span>
-        <p style="margin:10px 0;font-weight:700;">${esc(sc.situation)}</p>
-        <div style="background:rgba(220,38,38,0.07);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:0.84rem;">
-          <strong>الأعراض الملاحظة:</strong>
-          <ul style="margin:4px 18px 0;">${sc.symptoms.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-        </div>
-        ${sc.awaitingSource ? `
-          <div class="aca-src">⚠️ ${esc(sc.explanation)}</div>
-        ` : `
-          <strong style="display:block;font-size:0.86rem;margin-bottom:8px;">اختر القرار التشخيصي الصحيح:</strong>
-          ${sc.options.map((o, i) => `<button type="button" class="aca-opt" data-fd-opt="${i}">${esc(o)}</button>`).join('')}
-          <div id="fd-res" style="margin-top:10px;font-size:0.85rem;">
-            ${done ? `<div class="aca-src"><strong>${done.ok ? '✅ تم الحل بنجاح.' : 'تمت المراجعة.'}</strong> ${esc(sc.explanation)}<br/><strong>المصدر:</strong> ${esc(sc.source)}</div>` : ''}
-          </div>
-        `}
       </div>
     `);
-    root.querySelector('#fd-pick')?.addEventListener('change', (e) => { faultIdx = parseInt(e.target.value, 10); renderFaults(root); });
-    root.querySelectorAll('[data-fd-opt]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const pick = parseInt(b.dataset.fdOpt, 10);
-        const ok = pick === sc.correct;
-        root.querySelectorAll('[data-fd-opt]').forEach((x, i) => {
-          x.disabled = true;
-          if (i === sc.correct) x.classList.add('correct');
-          else if (i === pick && !ok) x.classList.add('wrong');
-        });
-        const cur = loadState();
-        cur.faultsDone[sc.id] = { ok, ts: Date.now() };
-        logActivity(cur, `تشخيص عطل: ${sc.title}`, 'faults');
-        saveState(cur);
-        root.querySelector('#fd-res').innerHTML = `
-          <div class="aca-src">
-            <strong>${ok ? '✅ تشخيص صحيح!' : '❌ ليس الأدق — انظر الإجابة المظللة بالأخضر.'}</strong><br/>
-            ${esc(sc.explanation)}<br/>
-            <strong>خطوات الفحص:</strong> ${sc.inspectionSteps.map(esc).join(' • ')}<br/>
-            <strong>المصدر:</strong> ${esc(sc.source)}
-          </div>`;
+
+    root.querySelectorAll('[data-fd-subj]').forEach(b => b.addEventListener('click', () => {
+      faultSubjFilter = b.dataset.fdSubj; faultId = null; renderFaults(root);
+    }));
+    if (!sc) return;
+    root.querySelector('#fd-pick')?.addEventListener('change', (e) => { faultId = e.target.value; renderFaults(root); });
+    root.querySelectorAll('[data-fd-i]').forEach(btn => btn.addEventListener('click', () => {
+      const pick = parseInt(btn.dataset.fdI, 10);
+      const ok = pick === sc.correct;
+      root.querySelectorAll('[data-fd-i]').forEach((b, i) => {
+        b.disabled = true;
+        if (i === sc.correct) b.classList.add('correct');
+        else if (i === pick && !ok) b.classList.add('wrong');
       });
-    });
+      const cur = loadState();
+      cur.faultsDone[sc.id] = { ok, at: Date.now() };
+      logActivity(cur, `${ok ? 'تشخيص صحيح' : 'مراجعة عطل'}: ${sc.title}`, 'faults');
+      saveState(cur);
+      root.querySelector('#fd-res').innerHTML = `
+        <div style="padding:12px;border-radius:12px;border:1px solid ${ok ? '#138a5e' : '#c62d26'};background:${ok ? 'rgba(19,138,94,0.1)' : 'rgba(198,45,38,0.1)'};font-size:0.84rem;line-height:1.6;">
+          <strong>${ok ? '✅ تشخيص دقيق!' : '❌ يحتاج مراجعة.'}</strong> ${esc(sc.explanation)}
+          <div style="margin-top:6px;"><strong>خطوات الفحص من المصدر:</strong> ${(sc.inspectionSteps || []).join(' ← ')}</div>
+        </div>`;
+    }));
   }
 
-  // ==================== 5. PROCESS SEQUENCING (Drag & Drop + Accessible Arrows) ====================
-  let seqIdx = 0;
+  // ==================== 5. PROCESS SEQUENCING (By Subject, Drag & Drop + Mobile Arrows) ====================
+  let seqSubjFilter = 'all';
+  let seqId = null;
   let seqOrder = [];
   let seqChecked = null;
+  let dragIdx = null;
 
-  function initSeqOrder() {
-    const list = (window.ACADEMY_DATA && window.ACADEMY_DATA.sequences) || [];
-    const sc = list[seqIdx];
-    seqOrder = (sc ? sc.steps : []).slice();
+  function initSeqOrderFor(seq) {
+    if (!seq) { seqOrder = []; return; }
+    seqOrder = (seq.steps || []).map((t, i) => ({ orig: i, text: t }));
     for (let i = seqOrder.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [seqOrder[i], seqOrder[j]] = [seqOrder[j], seqOrder[i]];
@@ -965,137 +1018,167 @@
   }
 
   function renderSequence(root) {
-    const list = (window.ACADEMY_DATA && window.ACADEMY_DATA.sequences) || [];
-    const sc = list[seqIdx];
-    if (!seqOrder.length) initSeqOrder();
+    const all = (window.ACADEMY_DATA && window.ACADEMY_DATA.sequences) || [];
+    const subjIds = [...new Set(all.map(x => x.subjectId))];
+    const counts = {};
+    all.forEach(x => { counts[x.subjectId] = (counts[x.subjectId] || 0) + 1; });
+    const filtered = seqSubjFilter === 'all' ? all : all.filter(x => x.subjectId === seqSubjFilter);
+    const seq = filtered.find(x => x.id === seqId) || filtered[0];
+    if (seq && (seq.id !== seqId || seqOrder.length !== (seq.steps || []).length)) {
+      seqId = seq.id;
+      initSeqOrderFor(seq);
+    }
 
     root.innerHTML = shellHTML(`
-      <div class="aca-card" style="max-width:800px;margin:0 auto;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-          <h2 style="font-weight:900;">↕️ Process Sequencing</h2>
-          <select class="aca-select" id="sq-pick" style="width:auto;">
-            ${list.map((x, i) => `<option value="${i}" ${i === seqIdx ? 'selected' : ''}>${i + 1}. ${esc(x.title)}</option>`).join('')}
-          </select>
-        </div>
-        <p style="font-size:0.84rem;opacity:0.78;margin-bottom:12px;">رتّب الخطوات من الأول للأخير بالسحب والإفلات أو بأزرار الأسهم (▲ / ▼) للموبايل والكيبورد.</p>
-        <div class="aca-seq-list" id="sq-list">
-          ${seqOrder.map((step, i) => {
-            const cls = seqChecked ? (step.id === sc.steps[i].id ? 'ok' : 'bad') : '';
-            return `
-              <div class="aca-seq-item ${cls}" draggable="true" data-sq-i="${i}">
-                <span class="aca-seq-num">${i + 1}</span>
-                <span style="flex:1;font-size:0.86rem;font-weight:700;">${esc(step.text)}</span>
-                <div class="aca-seq-arrows">
-                  <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" data-mv-up="${i}" aria-label="لأعلى" ${i === 0 ? 'disabled' : ''}>▲</button>
-                  <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" data-mv-dn="${i}" aria-label="لأسفل" ${i === seqOrder.length - 1 ? 'disabled' : ''}>▼</button>
-                </div>
+      <div class="occ-studio">
+        <aside class="occ-sidebar aca-card" style="padding:12px;">
+          <div style="font-size:0.78rem;font-weight:900;opacity:0.72;margin-bottom:4px;padding:0 4px;">Subject</div>
+          <button type="button" class="occ-subj-btn ${seqSubjFilter === 'all' ? 'active' : ''}" data-sq-subj="all">
+            <span>All Subjects</span><span class="occ-subj-cnt">${all.length}</span>
+          </button>
+          ${subjIds.map(sid => `
+            <button type="button" class="occ-subj-btn ${seqSubjFilter === sid ? 'active' : ''}" data-sq-subj="${esc(sid)}">
+              <span>${esc(enSubjName(sid))}</span><span class="occ-subj-cnt">${counts[sid] || 0}</span>
+            </button>
+          `).join('')}
+        </aside>
+
+        <div class="aca-card">
+          ${!seq ? '<p>لا توجد تمارين ترتيب لهذه المادة.</p>' : `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <div>
+                <span class="aca-badge">${esc(enSubjName(seq.subjectId))}</span>
+                <h2 style="font-weight:900;margin-top:6px;">🔢 ${esc(seq.title)}</h2>
               </div>
-            `;
-          }).join('')}
+              <select class="aca-select" id="sq-pick" style="max-width:270px;">
+                ${filtered.map(s => `<option value="${esc(s.id)}" ${s.id === seq.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
+              </select>
+            </div>
+            <p style="font-size:0.82rem;opacity:0.8;margin-bottom:12px;">اسحب الخطوات للترتيب الصحيح أو استخدم أسهم ↑ / ↓.</p>
+            <div id="sq-list">
+              ${seqOrder.map((item, idx) => {
+                const stCls = seqChecked ? (item.orig === idx ? 'ok' : 'bad') : '';
+                return `
+                  <div class="aca-seq-item ${stCls}" draggable="true" data-sq-idx="${idx}">
+                    <span class="aca-seq-num">${idx + 1}</span>
+                    <span class="aca-seq-txt">${esc(item.text)}</span>
+                    <div class="aca-seq-arrows">
+                      <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" data-sq-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                      <button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" data-sq-dn="${idx}" ${idx === seqOrder.length - 1 ? 'disabled' : ''}>↓</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+              <button type="button" class="aca-btn aca-btn-primary" id="sq-check">تحقق من الترتيب</button>
+              <button type="button" class="aca-btn aca-btn-accent" id="sq-show-ans">إظهار الترتيب الصحيح</button>
+              <button type="button" class="aca-btn aca-btn-ghost" id="sq-shuffle">بعثرة من جديد</button>
+            </div>
+            ${seqChecked ? `<div style="margin-top:12px;font-weight:800;color:${seqChecked.ok === seqChecked.total ? '#138a5e' : '#c62d26'};">${seqChecked.ok === seqChecked.total ? '✅ ترتيب مثالي! كل الخطوات صح.' : `نتيجتك: ${seqChecked.ok} / ${seqChecked.total} في مكانها الصحيح — الخطوات الحمراء محتاجة تعديل.`}</div>` : ''}
+            <div class="aca-source-note" style="margin-top:10px;">📌 المصدر: <strong>${esc(seq.source)}</strong></div>
+          `}
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="aca-btn aca-btn-primary" id="sq-check">Check Answer (تحقق)</button>
-          <button type="button" class="aca-btn aca-btn-ghost" id="sq-show">Show Correct Order</button>
-          <button type="button" class="aca-btn aca-btn-ghost" id="sq-shuffle">إعادة خلط</button>
-        </div>
-        ${seqChecked ? `<div class="aca-src"><strong>النتيجة: ${seqChecked.okCount} / ${sc.steps.length}</strong> — ${esc(sc.explanation)}<br/><strong>المصدر:</strong> ${esc(sc.source)}</div>` : ''}
       </div>
     `);
 
-    root.querySelector('#sq-pick')?.addEventListener('change', (e) => { seqIdx = parseInt(e.target.value, 10); initSeqOrder(); renderSequence(root); });
-    root.querySelectorAll('[data-mv-up]').forEach(b => b.addEventListener('click', () => {
-      const i = parseInt(b.dataset.mvUp, 10);
+    root.querySelectorAll('[data-sq-subj]').forEach(b => b.addEventListener('click', () => {
+      seqSubjFilter = b.dataset.sqSubj; seqId = null; renderSequence(root);
+    }));
+    if (!seq) return;
+    root.querySelector('#sq-pick')?.addEventListener('change', (e) => { seqId = e.target.value; renderSequence(root); });
+    root.querySelectorAll('[data-sq-up]').forEach(b => b.addEventListener('click', () => {
+      const i = parseInt(b.dataset.sqUp, 10);
       if (i > 0) { [seqOrder[i - 1], seqOrder[i]] = [seqOrder[i], seqOrder[i - 1]]; seqChecked = null; renderSequence(root); }
     }));
-    root.querySelectorAll('[data-mv-dn]').forEach(b => b.addEventListener('click', () => {
-      const i = parseInt(b.dataset.mvDn, 10);
+    root.querySelectorAll('[data-sq-dn]').forEach(b => b.addEventListener('click', () => {
+      const i = parseInt(b.dataset.sqDn, 10);
       if (i < seqOrder.length - 1) { [seqOrder[i], seqOrder[i + 1]] = [seqOrder[i + 1], seqOrder[i]]; seqChecked = null; renderSequence(root); }
     }));
-
-    // HTML5 Drag & Drop
-    let dragFrom = null;
-    root.querySelectorAll('.aca-seq-item').forEach((el) => {
-      el.addEventListener('dragstart', () => { dragFrom = parseInt(el.dataset.sqI, 10); el.classList.add('dragging'); });
-      el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    root.querySelectorAll('.aca-seq-item').forEach(el => {
+      el.addEventListener('dragstart', () => { dragIdx = parseInt(el.dataset.sqIdx, 10); });
       el.addEventListener('dragover', (e) => e.preventDefault());
       el.addEventListener('drop', (e) => {
         e.preventDefault();
-        const to = parseInt(el.dataset.sqI, 10);
-        if (dragFrom == null || dragFrom === to) return;
-        const [moved] = seqOrder.splice(dragFrom, 1);
+        const to = parseInt(el.dataset.sqIdx, 10);
+        if (dragIdx === null || dragIdx === to) return;
+        const [moved] = seqOrder.splice(dragIdx, 1);
         seqOrder.splice(to, 0, moved);
-        seqChecked = null;
+        dragIdx = null; seqChecked = null;
         renderSequence(root);
       });
     });
-
     root.querySelector('#sq-check')?.addEventListener('click', () => {
-      let okCount = 0;
-      seqOrder.forEach((s, i) => { if (s.id === sc.steps[i].id) okCount++; });
-      seqChecked = { okCount };
+      const ok = seqOrder.filter((it, i) => it.orig === i).length;
+      seqChecked = { ok, total: seqOrder.length };
       const cur = loadState();
-      cur.seqDone[sc.id] = { ok: okCount === sc.steps.length, score: `${okCount}/${sc.steps.length}`, ts: Date.now() };
-      logActivity(cur, `ترتيب خطوات (${sc.title}): ${okCount}/${sc.steps.length}`, 'sequence');
+      cur.seqDone[seq.id] = { ok, total: seqOrder.length, at: Date.now() };
+      logActivity(cur, `تمرين ترتيب (${seq.title}): ${ok}/${seqOrder.length}`, 'sequence');
       saveState(cur);
       renderSequence(root);
     });
-    root.querySelector('#sq-show')?.addEventListener('click', () => {
-      seqOrder = sc.steps.slice();
-      seqChecked = { okCount: sc.steps.length };
+    root.querySelector('#sq-show-ans')?.addEventListener('click', () => {
+      seqOrder = (seq.steps || []).map((t, i) => ({ orig: i, text: t }));
+      seqChecked = { ok: seqOrder.length, total: seqOrder.length };
       renderSequence(root);
     });
-    root.querySelector('#sq-shuffle')?.addEventListener('click', () => { initSeqOrder(); renderSequence(root); });
+    root.querySelector('#sq-shuffle')?.addEventListener('click', () => { initSeqOrderFor(seq); renderSequence(root); });
   }
 
-  // ==================== 6. TERMINOLOGY TRAINER (Reuses RAILWAY_GLOSSARY + Speech) ====================
+  // ==================== 6. TERMINOLOGY TRAINER (Expanded 62+ Verified Terms) ====================
+  let vocabCat = 'all';
+  let vocabQuery = '';
   let vocabIdx = 0;
   let vocabFlipped = false;
-  let vocabQuery = '';
-  let vocabCat = 'all';
 
   function renderVocab(root) {
-    const all = window.RAILWAY_GLOSSARY || [];
-    const cats = ['all', ...new Set(all.map(t => t.category).filter(Boolean))];
-    const filtered = all.filter((t) => {
-      const okCat = vocabCat === 'all' || t.category === vocabCat;
-      const q = vocabQuery.trim().toLowerCase();
-      const okQ = !q || t.en.toLowerCase().includes(q) || t.ar.toLowerCase().includes(q) || (t.def || '').toLowerCase().includes(q);
-      return okCat && okQ;
+    const terms = getFullGlossary();
+    const cats = ['all', ...new Set(terms.map(t => t.category).filter(Boolean))];
+    const filtered = terms.filter(t => {
+      if (vocabCat !== 'all' && t.category !== vocabCat) return false;
+      if (vocabQuery) {
+        const q = vocabQuery.toLowerCase();
+        return (`${t.en} ${t.ar} ${t.def}`).toLowerCase().includes(q);
+      }
+      return true;
     });
     if (vocabIdx >= filtered.length) vocabIdx = 0;
     const item = filtered[vocabIdx];
     const st = loadState();
-    const status = item ? st.vocabStatus[item.en] : '';
 
     root.innerHTML = shellHTML(`
       <div class="aca-card" style="max-width:780px;margin:0 auto;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <h2 style="font-weight:900;">📘 Railway Terminology Trainer</h2>
-          <span class="aca-badge">${Object.values(st.vocabStatus).filter(v => v === 'know').length} / ${all.length} متقن</span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h2 style="font-weight:900;">📖 Terminology Trainer (${terms.length} Terms)</h2>
+          <span class="aca-badge">${filtered.length} matching term</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:14px;">
-          <input class="aca-input" id="vc-search" placeholder="ابحث بمصطلح إنجليزي أو عربي..." value="${esc(vocabQuery)}" />
-          <select class="aca-select" id="vc-cat" style="width:auto;">
-            ${cats.map(c => `<option value="${esc(c)}" ${c === vocabCat ? 'selected' : ''}>${c === 'all' ? 'كل التصنيفات' : esc(c)}</option>`).join('')}
+        <div style="display:grid;grid-template-columns:1fr 220px;gap:8px;margin-bottom:14px;">
+          <input class="aca-input" id="vc-search" placeholder="Search English or Arabic term..." value="${esc(vocabQuery)}" />
+          <select class="aca-select" id="vc-cat">
+            ${cats.map(c => `<option value="${esc(c)}" ${c === vocabCat ? 'selected' : ''}>${c === 'all' ? 'All Categories / Subjects' : esc(c)}</option>`).join('')}
           </select>
         </div>
         ${item ? `
-          <div class="aca-fc-box" id="vc-card">
-            <span class="aca-badge" style="margin-bottom:8px;">${esc(item.category || 'Railway')} • ${vocabIdx + 1}/${filtered.length}</span>
-            <div style="font-size:1.55rem;font-weight:900;direction:ltr;">${esc(item.en)}</div>
+          <div id="vc-card" style="padding:26px 20px;border-radius:16px;border:1px solid rgba(226,157,39,0.4);background:rgba(226,157,39,0.06);text-align:center;cursor:pointer;">
+            <span class="aca-badge" style="margin-bottom:10px;">${esc(item.category || 'Railway')}</span>
+            <h3 style="font-size:1.45rem;font-weight:900;direction:ltr;">${esc(item.en)}</h3>
             ${vocabFlipped ? `
-              <div style="font-size:1.15rem;font-weight:800;color:#f6d58e;margin-top:8px;">${esc(item.ar)}</div>
-              <p style="font-size:0.86rem;opacity:0.88;margin-top:8px;direction:ltr;max-width:520px;">${esc(item.def || '')}</p>
-            ` : '<p style="font-size:0.82rem;opacity:0.7;margin-top:10px;">اضغط على البطاقة لإظهار المعنى والتعريف</p>'}
+              <div style="margin-top:14px;font-size:1.15rem;font-weight:800;color:#b45309;">${esc(item.ar)}</div>
+              <p style="margin-top:8px;font-size:0.88rem;line-height:1.65;max-width:560px;margin-inline:auto;">${esc(item.def)}</p>
+              ${item.related ? `<div style="margin-top:6px;font-size:0.75rem;opacity:0.7;">Source/Related: ${esc(item.related)}</div>` : ''}
+            ` : `<p style="margin-top:12px;font-size:0.82rem;opacity:0.7;">اضغط على البطاقة لإظهار المعنى العربي والتعريف</p>`}
           </div>
-          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
-            <button type="button" class="aca-btn aca-btn-ghost" id="vc-speak">🔊 نطق</button>
-            <button type="button" class="aca-btn aca-btn-primary" id="vc-know">✓ أعرفه ${status === 'know' ? '(معلّم)' : ''}</button>
-            <button type="button" class="aca-btn aca-btn-danger" id="vc-dont">✗ لا أعرفه</button>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;">
+            <button type="button" class="aca-btn aca-btn-ghost" id="vc-speak">🔊 Pronounce</button>
+            <button type="button" class="aca-btn aca-btn-primary" id="vc-know">أعرفه ✅</button>
+            <button type="button" class="aca-btn aca-btn-accent" id="vc-rev">مراجعة 🔄</button>
             <button type="button" class="aca-btn aca-btn-ghost" id="vc-next">التالي ←</button>
-            <button type="button" class="aca-btn aca-btn-amber" id="vc-rand">عشوائي</button>
+            <button type="button" class="aca-btn aca-btn-ghost" id="vc-rand">عشوائي</button>
           </div>
-        ` : '<p style="text-align:center;opacity:0.7;">لا توجد مصطلحات مطابقة للبحث.</p>'}
+          <div style="text-align:center;margin-top:10px;font-size:0.78rem;opacity:0.75;">
+            الحالة: <strong>${st.vocabStatus[item.en] === 'know' ? 'أتقنته ✅' : st.vocabStatus[item.en] === 'review' ? 'للمراجعة 🔄' : 'جديد'}</strong> • ${vocabIdx + 1} / ${filtered.length}
+          </div>
+        ` : '<p>لا توجد مصطلحات مطابقة للبحث.</p>'}
       </div>
     `);
 
@@ -1103,67 +1186,261 @@
     root.querySelector('#vc-cat')?.addEventListener('change', (e) => { vocabCat = e.target.value; vocabIdx = 0; renderVocab(root); });
     root.querySelector('#vc-card')?.addEventListener('click', () => { vocabFlipped = !vocabFlipped; renderVocab(root); });
     root.querySelector('#vc-speak')?.addEventListener('click', () => {
-      if (item && 'speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(item.en);
-        u.lang = 'en-US';
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }
+      if (!item || !('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(item.en);
+      u.lang = 'en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
     });
-    const setStatus = (val) => {
+    const setV = (status) => {
+      if (!item) return;
       const cur = loadState();
-      cur.vocabStatus[item.en] = val;
+      cur.vocabStatus[item.en] = status;
       logActivity(cur, `مراجعة مصطلح: ${item.en}`, 'vocab');
       saveState(cur);
       vocabFlipped = false;
       vocabIdx = (vocabIdx + 1) % Math.max(1, filtered.length);
       renderVocab(root);
     };
-    root.querySelector('#vc-know')?.addEventListener('click', () => setStatus('know'));
-    root.querySelector('#vc-dont')?.addEventListener('click', () => setStatus('dont'));
+    root.querySelector('#vc-know')?.addEventListener('click', () => setV('know'));
+    root.querySelector('#vc-rev')?.addEventListener('click', () => setV('review'));
     root.querySelector('#vc-next')?.addEventListener('click', () => { vocabFlipped = false; vocabIdx = (vocabIdx + 1) % Math.max(1, filtered.length); renderVocab(root); });
     root.querySelector('#vc-rand')?.addEventListener('click', () => { vocabFlipped = false; vocabIdx = Math.floor(Math.random() * filtered.length); renderVocab(root); });
   }
 
-  // ==================== 7. FORMULA TRAINER ====================
+  // ==================== 7. FORMULA TRAINER (All Syllabus Formulas by Subject + Quiz) ====================
+  let fmSubjFilter = 'all';
   let fmIdx = 0;
   function renderFormulas(root) {
+    const subs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
     const drills = (window.ACADEMY_DATA && window.ACADEMY_DATA.formulaDrills) || [];
-    const f = drills[fmIdx];
-    const st = loadState();
-    root.innerHTML = shellHTML(`
-      <div class="aca-card" style="max-width:780px;margin:0 auto;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <h2 style="font-weight:900;">📐 Formula Trainer</h2>
-          <select class="aca-select" id="fm-pick" style="width:auto;">
-            ${drills.map((x, i) => `<option value="${i}" ${i === fmIdx ? 'selected' : ''}>${i + 1}. ${esc(x.title)} ${st.formulasDone[x.id]?.ok ? '✓' : ''}</option>`).join('')}
-          </select>
-        </div>
-        <div style="text-align:center;font-size:1.5rem;font-weight:900;direction:ltr;padding:22px;border-radius:14px;background:rgba(15,23,42,0.05);margin-bottom:14px;">
-          ${esc(f.prompt)}
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;">
-          ${f.choices.map((c) => `<button type="button" class="aca-opt" style="text-align:center;direction:ltr;" data-fm-ch="${esc(c)}">${esc(c)}</button>`).join('')}
-        </div>
-        <div id="fm-res" style="margin-top:10px;"></div>
-      </div>
-    `);
-    root.querySelector('#fm-pick')?.addEventListener('change', (e) => { fmIdx = parseInt(e.target.value, 10); renderFormulas(root); });
-    root.querySelectorAll('[data-fm-ch]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const ok = b.dataset.fmCh === f.answer;
-        root.querySelectorAll('[data-fm-ch]').forEach((x) => {
-          x.disabled = true;
-          if (x.dataset.fmCh === f.answer) x.classList.add('correct');
-          else if (x === b && !ok) x.classList.add('wrong');
-        });
-        const cur = loadState();
-        cur.formulasDone[f.id] = { ok, ts: Date.now() };
-        logActivity(cur, `تدريب قانون: ${f.title}`, 'formulas');
-        saveState(cur);
-        root.querySelector('#fm-res').innerHTML = `<div class="aca-src"><strong>${ok ? '✅ صحيح!' : '❌ الرمز الصحيح هو: ' + esc(f.answer)}</strong><br/>${esc(f.symbols)}<br/><strong>الوحدة:</strong> ${esc(f.unit)} • <strong>المصدر:</strong> ${esc(f.source)}</div>`;
+
+    const allCards = [];
+    subs.forEach(s => {
+      (s.formulas || []).forEach(c => {
+        allCards.push({ subjectId: s.id, tag: c.tag || '', title: c.title || '', items: c.items || [] });
       });
     });
+    allCards.push({
+      subjectId: 'assembly-testing',
+      tag: 'Question bank2 p.12',
+      title: 'Fastening Clip Forces & Grade Compensation',
+      items: ['Fh = Ft × (B / A)', 'Fc = Ft × (1 + B / A)', 'Allowable Gradient = Ruling Gradient − (0.04% × D°) [B.G.]']
+    });
+
+    const subjList = ['all', ...new Set([...allCards.map(c => c.subjectId), ...drills.map(d => d.subjectId)])];
+    const cardsShown = fmSubjFilter === 'all' ? allCards : allCards.filter(c => c.subjectId === fmSubjFilter);
+    const drillsShown = fmSubjFilter === 'all' ? drills : drills.filter(d => d.subjectId === fmSubjFilter);
+    if (fmIdx >= drillsShown.length) fmIdx = 0;
+    const f = drillsShown[fmIdx];
+
+    root.innerHTML = shellHTML(`
+      <div class="occ-studio">
+        <aside class="occ-sidebar aca-card" style="padding:12px;">
+          <div style="font-size:0.78rem;font-weight:900;opacity:0.72;margin-bottom:4px;padding:0 4px;">Subject</div>
+          ${subjList.map(sid => `
+            <button type="button" class="occ-subj-btn ${fmSubjFilter === sid ? 'active' : ''}" data-fm-subj="${esc(sid)}">
+              <span>${sid === 'all' ? 'All Subjects' : esc(enSubjName(sid))}</span>
+              <span class="occ-subj-cnt">${sid === 'all' ? allCards.length : allCards.filter(c => c.subjectId === sid).length}</span>
+            </button>
+          `).join('')}
+        </aside>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          ${f ? `
+            <div class="aca-card">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+                <h2 style="font-weight:900;font-size:1.08rem;">∫ Formula Quiz (${esc(enSubjName(f.subjectId))})</h2>
+                <select class="aca-select" id="fm-pick" style="max-width:260px;">
+                  ${drillsShown.map((x, i) => `<option value="${i}" ${i === fmIdx ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
+                </select>
+              </div>
+              <div style="text-align:center;padding:18px;border-radius:14px;background:#171412;color:#f6c453;font-size:1.25rem;font-weight:900;direction:ltr;margin-bottom:10px;">${esc(f.formula)}</div>
+              <p style="font-size:0.84rem;opacity:0.84;margin-bottom:10px;">تلميح: ${esc(f.missingHint)}</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+                ${(f.choices || []).map(ch => `<button type="button" class="aca-opt" data-fm-ch="${esc(ch)}" style="direction:ltr;text-align:center;font-weight:800;">${esc(ch)}</button>`).join('')}
+              </div>
+              <div id="fm-res" style="margin-top:10px;font-size:0.84rem;"></div>
+              <div class="aca-source-note" style="margin-top:10px;">📌 ${esc(f.units)} • المصدر: <strong>${esc(f.source)}</strong></div>
+            </div>
+          ` : ''}
+
+          <div class="aca-card">
+            <h3 style="font-weight:900;margin-bottom:4px;">📋 All Syllabus Formulas (${cardsShown.length} Cards)</h3>
+            <p style="font-size:0.8rem;opacity:0.76;">مراجعة شاملة لكل قوانين المنهج مرتبة حسب المادة.</p>
+            <div class="fm-ref-grid">
+              ${cardsShown.map(c => `
+                <div class="fm-ref-card">
+                  <span class="aca-badge" style="margin-bottom:6px;">${esc(enSubjName(c.subjectId))}</span>
+                  <div style="font-weight:900;font-size:0.88rem;margin-bottom:6px;">${esc(c.title)}</div>
+                  ${(c.items || []).map(it => `<div class="fm-ref-item">${esc(typeof it === 'string' ? it : (it.eq || it.formula || JSON.stringify(it)))}</div>`).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+
+    root.querySelectorAll('[data-fm-subj]').forEach(b => b.addEventListener('click', () => {
+      fmSubjFilter = b.dataset.fmSubj; fmIdx = 0; renderFormulas(root);
+    }));
+    root.querySelector('#fm-pick')?.addEventListener('change', (e) => { fmIdx = parseInt(e.target.value, 10); renderFormulas(root); });
+    root.querySelectorAll('[data-fm-ch]').forEach(btn => btn.addEventListener('click', () => {
+      if (!f) return;
+      const pick = btn.dataset.fmCh;
+      const ok = pick === f.answer;
+      root.querySelectorAll('[data-fm-ch]').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.fmCh === f.answer) b.classList.add('correct');
+        else if (b.dataset.fmCh === pick && !ok) b.classList.add('wrong');
+      });
+      const cur = loadState();
+      cur.formulaDone[f.id] = { ok, at: Date.now() };
+      logActivity(cur, `${ok ? 'إتقان قانون' : 'مراجعة قانون'}: ${f.title}`, 'formulas');
+      saveState(cur);
+      root.querySelector('#fm-res').innerHTML = ok ? '<strong>✅ ممتاز! الإجابة صحيحة.</strong>' : `<strong>❌ الإجابة الصحيحة:</strong> <span dir="ltr">${esc(f.answer)}</span>`;
+    }));
+  }
+
+  // ==================== 7B. ESSAY QUESTIONS & WORKED PROBLEMS (With Photo Upload + AI Grading) ====================
+  let esSubjFilter = 'all';
+  let esId = null;
+  let esTyped = {};
+  let esPhoto = {};
+  let esShowModel = {};
+  let esAiResult = {};
+  let esAiBusy = false;
+
+  async function gradeEssayWithAI(q, root) {
+    const text = (esTyped[q.id] || '').trim();
+    const photo = esPhoto[q.id] || null;
+    if (!text && !photo) {
+      window.alert('اكتب إجابتك الأول أو ارفع صورة حلك في الورقة قبل التقييم.');
+      return;
+    }
+    esAiBusy = true;
+    renderEssay(root);
+    try {
+      const prompt = [
+        'أنت أستاذ هندسة سكك حديدية تصحح سؤال مقالي / مسألة هندسية.',
+        'قيّم إجابة الطالب حسب المعنى والفكرة الصحيحة (وليس الحفظ الحرفي!) — ولو رفع صورة حل مكتوب بخط اليد اقرأها وقيّم خطواته والناتج النهائي.',
+        `السؤال: ${q.title}\n${q.prompt}`,
+        `معيار التصحيح / الإجابة النموذجية: ${q.modelAnswer}\nRubric: ${q.rubric || ''}`,
+        text ? `إجابة الطالب المكتوبة:\n${text}` : 'الطالب رفع صورة لحله المكتوب بخط اليد.',
+        'أعطِ التقييم بهذا التنسيق البسيط:\n- التقدير من 10\n- اللي صح في إجابتك\n- اللي ناقص أو محتاج تعديل (إن وجد)\n- نصيحة سريعة'
+      ].join('\n\n');
+
+      const res = await fetch(AI_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: prompt,
+          context: `Subject: ${enSubjName(q.subjectId)} | Source: ${q.source || ''}`,
+          history: [],
+          image: photo ? { mimeType: photo.mimeType, data: photo.data } : undefined
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const reply = String(data.answer || data.text || data.reply || '').trim();
+      if (!reply) throw new Error('Empty AI reply');
+      esAiResult[q.id] = reply;
+      const cur = loadState();
+      logActivity(cur, `تقييم سؤال مقالي بالـ AI: ${q.title}`, 'essay');
+      saveState(cur);
+    } catch (err) {
+      esAiResult[q.id] = 'تعذّر الاتصال بخدمة التقييم بالـ AI حالياً (أو أوفلاين). يمكنك مقارنة حلك فوراً بالإجابة النموذجية بالأسفل.';
+      esShowModel[q.id] = true;
+    } finally {
+      esAiBusy = false;
+      renderEssay(root);
+    }
+  }
+
+  function renderEssay(root) {
+    const all = (window.ACADEMY_DATA && window.ACADEMY_DATA.essayQuestions) || [];
+    const subjIds = [...new Set(all.map(x => x.subjectId))];
+    const counts = {};
+    all.forEach(x => { counts[x.subjectId] = (counts[x.subjectId] || 0) + 1; });
+    const filtered = esSubjFilter === 'all' ? all : all.filter(x => x.subjectId === esSubjFilter);
+    const q = filtered.find(x => x.id === esId) || filtered[0];
+    if (q) esId = q.id;
+    const photo = q ? esPhoto[q.id] : null;
+
+    root.innerHTML = shellHTML(`
+      <div class="occ-studio">
+        <aside class="occ-sidebar aca-card" style="padding:12px;">
+          <div style="font-size:0.78rem;font-weight:900;opacity:0.72;margin-bottom:4px;padding:0 4px;">Subject</div>
+          <button type="button" class="occ-subj-btn ${esSubjFilter === 'all' ? 'active' : ''}" data-es-subj="all">
+            <span>All Subjects</span><span class="occ-subj-cnt">${all.length}</span>
+          </button>
+          ${subjIds.map(sid => `
+            <button type="button" class="occ-subj-btn ${esSubjFilter === sid ? 'active' : ''}" data-es-subj="${esc(sid)}">
+              <span>${esc(enSubjName(sid))}</span><span class="occ-subj-cnt">${counts[sid] || 0}</span>
+            </button>
+          `).join('')}
+        </aside>
+
+        <div class="aca-card">
+          ${!q ? '<p>لا توجد أسئلة مقالي لهذه المادة بعد.</p>' : `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <div>
+                <span class="aca-badge">${esc(enSubjName(q.subjectId))}</span>
+                <h2 style="font-weight:900;font-size:1.08rem;margin-top:6px;">✍️ ${esc(q.title)}</h2>
+              </div>
+              <select class="aca-select" id="es-pick" style="max-width:290px;">
+                ${filtered.map(x => `<option value="${esc(x.id)}" ${x.id === q.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
+              </select>
+            </div>
+
+            <p style="font-size:0.94rem;font-weight:700;line-height:1.65;margin-bottom:10px;">${esc(q.prompt)}</p>
+            ${q.imgSrc ? `<div class="es-img-box"><img src="${esc(q.imgSrc)}" alt="${esc(q.title)}" /></div>` : ''}
+            <div class="aca-source-note" style="margin-bottom:12px;">📌 المصدر: <strong>${esc(q.source || '')}</strong></div>
+
+            <label style="font-size:0.82rem;font-weight:800;display:block;margin-bottom:6px;">اكتب إجابتك / خطوات الحل:</label>
+            <textarea class="es-textarea" id="es-ans-txt" dir="auto" placeholder="اكتب فكرة الإجابة أو خطوات الحل (عربي أو إنجليزي)...">${esc(esTyped[q.id] || '')}</textarea>
+
+            <div class="es-upload-bar">
+              <strong style="font-size:0.8rem;">أو ارفع صورة حلك بخط اليد (من ورقة):</strong>
+              <input type="file" accept="image/*" id="es-photo-inp" />
+              ${photo ? `<button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" id="es-photo-clear">إزالة الصورة</button>` : ''}
+            </div>
+            ${photo ? `<img class="es-photo-prev" src="${photo.dataUrl}" alt="handwritten solution" />` : ''}
+
+            <div class="occ-actions">
+              <button type="button" class="aca-btn aca-btn-primary" id="es-ai-grade" ${esAiBusy ? 'disabled' : ''}>${esAiBusy ? 'جاري تصحيح إجابتك بالـ AI...' : 'تقييم ذكي بالـ AI ✨'}</button>
+              <button type="button" class="aca-btn aca-btn-ghost" id="es-toggle-model">${esShowModel[q.id] ? 'إخفاء الإجابة النموذجية' : 'إظهار الإجابة النموذجية'}</button>
+            </div>
+
+            ${esAiResult[q.id] ? `<div class="es-ai-box"><strong>🤖 تقييم الـ AI:</strong>\n${esc(esAiResult[q.id])}</div>` : ''}
+            ${esShowModel[q.id] ? `<div class="es-model-box"><strong>✅ الإجابة النموذجية:</strong>\n${esc(q.modelAnswer)}</div>` : ''}
+          `}
+        </div>
+      </div>
+    `);
+
+    root.querySelectorAll('[data-es-subj]').forEach(b => b.addEventListener('click', () => {
+      esSubjFilter = b.dataset.esSubj; esId = null; renderEssay(root);
+    }));
+    if (!q) return;
+    root.querySelector('#es-pick')?.addEventListener('change', (e) => { esId = e.target.value; renderEssay(root); });
+    root.querySelector('#es-ans-txt')?.addEventListener('input', (e) => { esTyped[q.id] = e.target.value; });
+    root.querySelector('#es-photo-inp')?.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const dataUrl = String(r.result || '');
+        const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+        esPhoto[q.id] = { dataUrl, mimeType: file.type || 'image/jpeg', data: b64 };
+        renderEssay(root);
+      };
+      r.readAsDataURL(file);
+    });
+    root.querySelector('#es-photo-clear')?.addEventListener('click', () => { delete esPhoto[q.id]; renderEssay(root); });
+    root.querySelector('#es-ai-grade')?.addEventListener('click', () => gradeEssayWithAI(q, root));
+    root.querySelector('#es-toggle-model')?.addEventListener('click', () => { esShowModel[q.id] = !esShowModel[q.id]; renderEssay(root); });
   }
 
   // ==================== 8. SMART STUDY PLANNER (Transparent Rules, No Fake AI) ====================

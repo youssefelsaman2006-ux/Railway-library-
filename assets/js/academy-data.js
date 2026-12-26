@@ -157,21 +157,6 @@ window.ACADEMY_DATA = {
       ],
       explanation: 'الزحف (Rail creep) حركة طولية للقضيب (وليس هبوطاً رأسياً)، وتوضح محاضرات التجميع أن هبوط الزلط يؤدي لارتخاء Bearing plates ودخول الرطوبة مما يضعف التثبيت.',
       source: 'assembly-testing/at_rev.pdf (p.5) • assembly-testing/at_l23.pdf (p.11)'
-    },
-    {
-      id: 'fd-awaiting-switches',
-      subjectId: 'testing-track',
-      title: 'سيناريوهات أعطال المفاتيح والمحامل والاتصالات',
-      enTitle: 'Switches, Axle Bearings & Signalling Comms (Awaiting Source)',
-      awaitingSource: true,
-      situation: 'لم نجد إجراءات صيانة رسمية مفصّلة لأعطال المحامل (Double taper roller bearing) أو أعطال أنظمة الاتصالات داخل الملفات المرفوعة حالياً.',
-      symptoms: ['موضوع خارج الملفات المتاحة حالياً'],
-      causes: ['بانتظار رفع المحاضرة أو المذكرة الرسمية'],
-      options: ['وضع علامة: بانتظار مصدر معتمد (Awaiting Verified Course Source)'],
-      correct: 0,
-      inspectionSteps: ['ارفع المحاضرة/PDF للموقع وسيتم توثيق السيناريو بمصدره ورقم صفحته.'],
-      explanation: 'التزاماً بالدقة الأكاديمية، لا يتم اختراع خطوات صيانة أو تشخيص رسمي غير مدعوم بملفات المنهج المرفوعة.',
-      source: 'بانتظار مصدر معتمد داخل المكتبة (Awaiting Verified Source)'
     }
   ],
 
@@ -259,6 +244,28 @@ window.ACADEMY_DATA = {
         { id: 'w6', num: 6, pinX: 72.3, pinY: 46.0, label: 'Spike', ar: 'مسمار التثبيت', aliases: ['spike', 'rail spike', 'dog spike', 'fastener', 'مسمار', 'مسمار تثبيت', 'مسمار التثبيت', 'سبايك'] },
         { id: 'w7', num: 7, pinX: 87.5, pinY: 46.0, label: 'Ballast', ar: 'الزلط / الحصى', aliases: ['ballast', 'crushed stone', 'زلط', 'الزلط', 'حصى', 'بالاست'] },
         { id: 'w8', num: 8, pinX: 89.2, pinY: 63.0, label: 'Subgrade', ar: 'طبقة التأسيس / القاعدة الترابية', aliases: ['subgrade', 'formation', 'sub grade', 'تأسيس', 'طبقة التأسيس', 'قاعدة ترابية', 'ساب جريد'] }
+      ]
+    },
+    {
+      id: 'occ-mod-dc-circuit',
+      subjectId: 'modernization',
+      subjectLabel: 'Modernization of Railways',
+      title: 'دائرة الجر الكهربائي DC (DC Traction Circuit)',
+      badge: 'رسم محاضرة أصلي • Modernization of Railways',
+      source: 'modernization/mod_l4.pdf (p.8)',
+      imgSrc: 'assets/academy-diagrams/mod_dc_circuit_quiz.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'مخطط دائرة جر DC بالثايرستور من المحاضرة — اكتب اسم كل عنصر يشير إليه الرقم.',
+      masks: [
+        { id: 'dc1', num: 1, pinX: 13.0, pinY: 16.5, label: 'Pantograph', ar: 'البانتوجراف', aliases: ['pantograph', 'panto', 'بانتوجراف'] },
+        { id: 'dc2', num: 2, pinX: 18.0, pinY: 28.0, label: 'Circuit breaker', ar: 'قاطع الدائرة', aliases: ['circuit breaker', 'cb', 'c.b.', 'قاطع دائرة', 'قاطع الدائرة'] },
+        { id: 'dc3', num: 3, pinX: 34.0, pinY: 27.5, label: 'Armature thyristor', ar: 'ثايرستور المنتج', aliases: ['armature thyristor', 'thyristor', 'chopper', 'ثايرستور', 'ثايرستور المنتج'] },
+        { id: 'dc4', num: 4, pinX: 57.5, pinY: 27.5, label: 'Thyristor commutator circuit', ar: 'دائرة إطفاء/تبديل الثايرستور', aliases: ['thyristor commutator circuit', 'commutator circuit', 'commutation circuit', 'دائرة التبديل', 'كوميوتاتور'] },
+        { id: 'dc5', num: 5, pinX: 74.5, pinY: 30.0, label: 'Freewheel diode', ar: 'دايود المسار الحر', aliases: ['freewheel diode', 'freewheeling diode', 'flyback diode', 'diode', 'دايود حر', 'فري ويل دايود'] },
+        { id: 'dc6', num: 6, pinX: 89.0, pinY: 26.0, label: 'Separately excited DC motors', ar: 'محركات DC منفصلة التغذية', aliases: ['separately excited dc motors', 'dc motors', 'traction motors', 'dc motor', 'محركات جر', 'محركات dc'] },
+        { id: 'dc7', num: 7, pinX: 12.0, pinY: 49.0, label: 'Line filter elements', ar: 'عناصر مرشح الخط', aliases: ['line filter elements', 'line filter', 'filter', 'مرشح الخط', 'فلتر'] },
+        { id: 'dc8', num: 8, pinX: 9.0,  pinY: 78.0, label: 'Axle brush', ar: 'فرشاة المحور', aliases: ['axle brush', 'brush', 'earthing brush', 'فرشاة المحور', 'فرشاة'] }
       ]
     },
     {
@@ -468,4 +475,185 @@ window.ACADEMY_DATA = {
       source: 'modernization (STUDY_DATA.formulas)'
     }
   ]
+,
+  // -------- 5. EXTRA HIGH-LEVEL TERMS (Modernization & Railway Core) --------
+  extraGlossary: [
+    { en: 'Regenerative Braking', ar: 'الكبح الاسترجاعي (توليد الكهرباء)', category: 'Modernization of Railways', def: 'تحويل محركات الجر الكهربائية لمولدات أثناء الفرملة لإرجاع الطاقة الكهربائية للشبكة (يوفر حتى 40% من الطاقة).', related: 'mod_l4.pdf' },
+    { en: 'Motive Power', ar: 'القدرة الدافعة / قوة الجر', category: 'Modernization of Railways', def: 'مصدر الطاقة المسؤول عن تحريك القطار (ذاتي التوليد Group 1 أو متغذّى من الشبكة Group 2).', related: 'Modernization Bank' },
+    { en: 'Self-Contained Traction', ar: 'جر ذاتي التوليد (مستقل)', category: 'Modernization of Railways', def: 'نظام جر يحمل مصدر طاقته داخله مثل قاطرة الديزل أو الديزل-كهرباء (Group 1).', related: 'mod_l4.pdf' },
+    { en: 'Adhesion Coefficient', ar: 'معامل الالتصاق بين العجلة والقضيب', category: 'Modernization of Railways', def: 'النسبة بين أقصى قوة جر قبل الانزلاق والوزن المحوري على العجلات الدافعة.', related: 'mod_l5.pdf' },
+    { en: 'Tractive Effort', ar: 'قوة الجر عند العجلة', category: 'Modernization of Railways', def: 'القوة الأفقية التي تبذلها القاطرة للتغلب على مقاومة القطار والانحدار والتسارع.', related: 'mod_l5.pdf' },
+    { en: 'Coasting', ar: 'السير بالقصور الذاتي (فصل القدرة)', category: 'Modernization of Railways', def: 'فصل الطاقة عن المحركات مع استمرار القطار بالحركة بفضل طاقة الحركة لتقليل استهلاك الكهرباء.', related: 'mod_l5.pdf' },
+    { en: 'Crest Speed', ar: 'أقصى سرعة للقطار', category: 'Modernization of Railways', def: 'أعلى سرعة يصل إليها القطار فعلياً خلال رحلته بين محطتين.', related: 'mod_l5.pdf' },
+    { en: 'Schedule Speed', ar: 'السرعة الجدولية (شاملة التوقف)', category: 'Modernization of Railways', def: 'المسافة بين المحطات مقسومة على الزمن الكلي شاملاً زمن التوقف بالمحطة.', related: 'mod_l5.pdf' },
+    { en: 'Catenary / Overhead Contact Wire', ar: 'سلك التلامس العلوي / الكاتينري', category: 'Modernization of Railways', def: 'منظومة الأسلاك العلوية التي تمد القطارات الكهربائية بالقدرة عبر البانتوجراف.', related: 'mod_l4.pdf' },
+    { en: 'On-Load Tap Changer (OLTC)', ar: 'مغير الخطوات تحت الحمل', category: 'Modernization of Railways', def: 'آلية لتغيير نسبة التحويل بالمحول الرئيسي للتحكم بجهد وسرعة القطار دون فصل التيار.', related: 'mod_l4.pdf' },
+    { en: 'Smoothing Choke', ar: 'ملف التنعيم (Choke)', category: 'Modernization of Railways', def: 'محث كهربائي يوضع بعد المقوّم لتنعيم التموجات (Ripples) في التيار المستمر الداخل لمحركات الجر.', related: 'mod_l4.pdf' },
+    { en: 'Freewheel Diode', ar: 'دايود المسار الحر', category: 'Modernization of Railways', def: 'دايود يوفر مساراً مستمراً لتيار المحرك الحثي عند فصل الثايرستور لحمايته من جهد الارتداد.', related: 'mod_l4.pdf' },
+    { en: 'Thyristor Chopper', ar: 'مقطّع الجهد بالثايرستور', category: 'Modernization of Railways', def: 'دائرة إلكترونات قدرة تتحكم بمتوسط الجهد المستمر المغذي لمحركات الجر DC.', related: 'mod_l4.pdf' },
+    { en: 'Inductive Reactance', ar: 'المفاعلة الحثية', category: 'Modernization of Railways', def: 'ممانعة الخط الناتجة عن الحث (X = 2πfL) وتنخفض باستخدام تردد منخفض في أنظمة AC.', related: 'mod_l4.pdf' },
+    { en: 'Electrolysis / Stray Current Corrosion', ar: 'التآكل بالتيار الشارد', category: 'Modernization of Railways', def: 'تآكل المواسير المعدنية المدفونة تحت الأرض بسبب تسرب تيار الرجوع في أنظمة الجر DC.', related: 'mod_l4.pdf' },
+    { en: 'Ruling Gradient', ar: 'الانحدار الحاكم', category: 'Assembly & Testing', def: 'أقصى انحدار مسموح به على خط السكة الحديدية ويحدد أقصى حمل يمكن للقاطرة سحبه.', related: 'Question bank2 p.10' },
+    { en: 'Grade Compensation', ar: 'تعويض الانحدار في المنحنيات', category: 'Assembly & Testing', def: 'تقليل الانحدار المسموح على المنحنيات لمواجهة مقاومة المنحنى الإضافية (0.04% لكل درجة في BG).', related: 'Question bank2 p.10' },
+    { en: 'Canted Bearing Plate', ar: 'لوح تحميل مائل (1 في 20)', category: 'Assembly & Testing', def: 'لوح تحميل يُميل القضيب للداخل بنسبة 1 في 20 لمواءمة مخروطية العجلة.', related: 'Question bank2 p.3' },
+    { en: 'Rail Cutting', ar: 'تآكل الفلنكة بفعل القضيب', category: 'Assembly & Testing', def: 'احتكاك وانغراز قاعدة القضيب داخل سطح الفلنكة عند عدم استخدام ألواح التحميل.', related: 'Question bank2 p.8' },
+    { en: 'Clamping Force (Toe Load)', ar: 'قوة التثبيت عند مقدمة المشبك', category: 'Assembly & Testing', def: 'القوة الرأسية التي يضغط بها المشبك المرن على قاعدة القضيب (Ft) لتثبيته بالفلنكة.', related: 'Question bank2 p.12' },
+    { en: 'Neutral Temperature (LWR)', ar: 'درجة الحرارة المتعادلة للقضيب الملحوم', category: 'Modern Welded Rail', def: 'درجة حرارة تثبيت القضيب التي تكون عندها الإجهادات الحرارية صفراً.', related: 'mw_l1.pdf' },
+    { en: 'Thermal Buckling', ar: 'الانبعاج الحراري للقضبان', category: 'Modern Welded Rail', def: 'التواء السكة جانبياً عند ارتفاع الحرارة بسبب الإجهاد الانضغاطي الزائد داخل LWR.', related: 'mw_l1.pdf' },
+    { en: 'Aluminothermic Welding', ar: 'اللحام بالثرميت (الألومينوثيرميك)', category: 'Modern Welded Rail', def: 'طريقة لحام ميدانية تعتمد على تفاعل أكسيد الحديد مع الألومنيوم لإنتاج حديد منصهر يلحم القضيبين.', related: 'mw_bank.pdf' },
+    { en: 'Standard Deviation (SD)', ar: 'الانحراف المعياري لهندسة السكة', category: 'Testing of Track', def: 'مقياس إحصائي لجودة وتجانس استقامة ومنسوب السكة خلال كل مقطع 200 متر.', related: 'tt_l1.pdf' },
+    { en: 'Atomization', ar: 'تذرية الوقود (تحويله لرذاذ دقيق)', category: 'Diesel Injection', def: 'تكسير تيار الوقود لقطرات ميكرونية داخل الأسطوانة لضمان احتراق كامل وسريع.', related: 'diesel_pumps_deck.pdf' },
+    { en: 'Helix Metering', ar: 'معايرة الكمية بالمجرى الحلزوني', category: 'Diesel Injection', def: 'التحكم الدقيق في كمية الوقود المحقون عبر لف المكبس ذي المجرى الحلزوني داخل مضخة In-Line.', related: 'diesel_pumps_deck.pdf' },
+    { en: 'Pilot Injection', ar: 'الحقن التمهيدي (الأولي)', category: 'Diesel Injection', def: 'حقن كمية صغيرة جداً من الوقود قبل الحقن الرئيسي لتقليل ضوضاء وطرْق الاحتراق في Common Rail.', related: 'diesel_pumps_deck.pdf' },
+    { en: 'Lami\'s Theorem', ar: 'نظرية لامي للاتزان', category: 'Applied Mechanics', def: 'عند اتزان 3 قوى متلاقية في نقطة، تتناسب كل قوة مع جيب الزاوية المحصورة بين القوتين الأخريين.', related: 'Assignment 3' },
+    { en: 'Varignon\'s Theorem', ar: 'نظرية فارينيون للعزوم', category: 'Applied Mechanics', def: 'مجموع عزوم عدة قوى حول نقطة يساوي عزم محصلتها حول نفس النقطة.', related: 'Assignment 4' },
+    { en: 'Centroid / Center of Gravity', ar: 'مركز الثقل / المركز الهندسي', category: 'Applied Mechanics', def: 'النقطة التي يمر بها محصلة وزن الجسم أو المساحة بالكامل.', related: 'Assignment 5' }
+  ],
+
+  // -------- 6. ESSAY QUESTIONS & WORKED PROBLEMS (With Real Diagrams + AI Grading) --------
+  essayQuestions: [
+    // Applied Mechanics (with real problem + diagram images!)
+    {
+      id: 'es-am-chains',
+      subjectId: 'applied-mechanics',
+      title: 'Assignment 3 — Problem 2: Suspended Machine (Lami\'s Theorem)',
+      prompt: 'احسب قوتي الشد في السلسلتين (T1 و T2) باستخدام نظرية لامي من الرسم الموضح (وزن الماكينة 1500 N).',
+      imgSrc: 'assets/essay-diagrams/am_p_chains.jpg',
+      modelAnswer: 'بتطبيق نظرية لامي: الزاوية بين T1 و W = 120°، بين T2 و W = 135°، بين T1 و T2 = 105°.\nT1 / sin(135°) = T2 / sin(120°) = 1500 / sin(105°)\nT1 ≈ 1098 N، T2 ≈ 1345 N.',
+      rubric: 'Must identify angles between forces (120°, 135°, 105°), state Lami\'s theorem equation, and solve T1 ≈ 1098 N and T2 ≈ 1345 N.',
+      source: 'Applied_Mechanics_Sheets_Solved.pdf (p.7)'
+    },
+    {
+      id: 'es-am-4forces',
+      subjectId: 'applied-mechanics',
+      title: 'Assignment 3 — Problem 3: Analytical Resultant of 4 Forces',
+      prompt: 'أوجد مقدار واتجاه المحصلة R تحليلياً للقوى الأربع المؤثرة على الجسيم الموضحة في الرسم.',
+      imgSrc: 'assets/essay-diagrams/am_p_4forces.jpg',
+      modelAnswer: 'بتحليل القوى أفقياً ورأسياً:\nΣFx = 20 cos30° - 30 cos60° - 20√3 cos60° - 15 cos60° ≈ -22.5 N (أو حسب زوايا الرسم الأصلية).\nΣFy = 20 sin30° + 30 sin60° - 20√3 sin60° + 15 sin60°.\nثم R = √(ΣFx² + ΣFy²) و tan(θ) = ΣFy / ΣFx.',
+      rubric: 'Must resolve each force into Fx and Fy components, sum ΣFx and ΣFy with correct signs, calculate R = sqrt(ΣFx² + ΣFy²), and direction θ = atan(|ΣFy|/|ΣFx|).',
+      source: 'Applied_Mechanics_Sheets_Solved.pdf (p.8)'
+    },
+    {
+      id: 'es-am-lever',
+      subjectId: 'applied-mechanics',
+      title: 'Assignment 4 — Problem 1: Bell-Crank Lever Moments',
+      prompt: 'احسب الحمل W المؤثر عمودياً على ذراع الرافعة PB = 5 cm عند تطبيق قوة 100 N عمودياً على الذراع PA = 20 cm.',
+      imgSrc: 'assets/essay-diagrams/am_p_lever.jpg',
+      modelAnswer: 'بتطبيق شرط اتزان العزوم حول المفصل P (ΣMp = 0):\nW × 5 = 100 × 20\nW = 2000 / 5 = 400 N.',
+      rubric: 'Equate clockwise and anticlockwise moments about pivot P: W × 5 = 100 × 20 => W = 400 N.',
+      source: 'Applied_Mechanics_Sheets_Solved.pdf (p.11)'
+    },
+    {
+      id: 'es-am-zshape',
+      subjectId: 'applied-mechanics',
+      title: 'Assignment 5 — Problem 1: Centroid of Composite Z-Shape',
+      prompt: 'قسّم الشكل (Z) الموضح إلى 3 مستطيلات وأوجد إحداثيات المركز الهندسي (x̄, ȳ).',
+      imgSrc: 'assets/essay-diagrams/am_p_zshape.jpg',
+      modelAnswer: 'يتم تقسيم الشكل إلى 3 مستطيلات وحساب مساحة (Ai) ومركز (xi, yi) كل جزء ثم تطبيق:\nx̄ = Σ(Ai·xi) / ΣAi\nȳ = Σ(Ai·yi) / ΣAi.',
+      rubric: 'Divide Z-section into 3 rectangles, tabulate A, x, y, Ax, Ay, and compute x̄ = ΣAx/ΣA and ȳ = ΣAy/ΣA cleanly.',
+      source: 'Applied_Mechanics_Sheets_Solved.pdf (p.13)'
+    },
+    {
+      id: 'es-am-hemi-cyl',
+      subjectId: 'applied-mechanics',
+      title: 'Assignment 5 — Problem 2: Composite Hemisphere + Cylinder C.G.',
+      prompt: 'أوجد ارتفاع مركز الثقل (ȳ) للجسم المركب من نصف كرة (Ø 60 mm) أعلى أسطوانة (Ø 60 mm، h = 70 mm).',
+      imgSrc: 'assets/essay-diagrams/am_p_hemi_cyl.jpg',
+      modelAnswer: 'نحسب حجم كل جسم (أسطوانة V1 = πr²h، نصف كرة V2 = (2/3)πr³)، وموقع مركزي ثقلهما (y1 = h/2 = 35 mm، y2 = 70 + 3r/8 = 81.25 mm)، ثم ȳ = (V1·y1 + V2·y2)/(V1 + V2) ≈ 47.96 mm من قاعدة الأسطوانة.',
+      rubric: 'Compute cylinder volume & centroid (35 mm), hemisphere volume & centroid (70 + 3r/8 = 81.25 mm), and composite ȳ ≈ 47.96 mm.',
+      source: 'Applied_Mechanics_Sheets_Solved.pdf (p.14)'
+    },
+    {
+      id: 'es-am-frustum',
+      subjectId: 'applied-mechanics',
+      title: 'Assignment 5 — Problem 4: Frustum of Solid Cone C.G.',
+      prompt: 'أوجد مركز الثقل لمخروط ناقص قاعدة Ø = 10 cm، قمة Ø = 5 cm، وارتفاع h = 7.5 cm.',
+      imgSrc: 'assets/essay-diagrams/am_p_frustum.jpg',
+      modelAnswer: 'بتشابه المثلثات: ارتفاع المخروط الكلي H = 15 cm، والمقصوص h_s = 7.5 cm.\nنطرح حجم وعزم المخروط الصغير من الكبير:\nȳ = (V_big·y_big - V_small·y_small) / (V_big - V_small) ≈ 2.95 cm من القاعدة.',
+      rubric: 'Use similar triangles to find full height H = 15 cm, subtract removed top cone volume/moment, and find ȳ ≈ 2.95 cm from base.',
+      source: 'Applied_Mechanics_Sheets_Solved.pdf (p.15)'
+    },
+
+    // Assembly & Testing (From doctor's Question bank2 PDF p.10-12!)
+    {
+      id: 'es-at-grad',
+      subjectId: 'assembly-testing',
+      title: 'Grade Compensation Problem (Ruling Gradient 1 in 150, Curve 4°)',
+      prompt: 'If the ruling gradient is 1 in 150 on a B.G. section with a 4° curve, find the allowable ruling gradient.',
+      modelAnswer: 'Grade compensation for B.G. = 0.04% per degree of curve.\nCompensation for 4° = 0.04 × 4 = 0.16%.\nRuling gradient = (1/150) × 100 = 0.67%.\nAllowable gradient = 0.67% - 0.16% = 0.51% (i.e. 1 in 196).',
+      rubric: 'State B.G. compensation = 0.04%/degree, compute 0.16%, convert 1 in 150 = 0.67%, subtract to get 0.51% (1 in 196).',
+      source: 'Question bank2 (20/7/2026) — p.10'
+    },
+    {
+      id: 'es-at-fastenings',
+      subjectId: 'assembly-testing',
+      title: 'Main Common Fastenings & Bearing Plate Functions',
+      prompt: 'What are the main common fastenings used in railway tracks? And state the main functions of bearing plates.',
+      modelAnswer: 'Main fastenings: Fish plates, Bolts, Chairs, Keys, Bearing plates.\nFunctions of bearing plates: (1) Increase the bearing area on sleepers, (2) Decrease the intensity of loading, (3) Prevent rail cutting of sleepers, (4) Maintain gauge better and reduce spike wear.',
+      rubric: 'List key fastenings (fish plates, bolts, chairs, keys, bearing plates) and mention increasing bearing area / reducing loading intensity / preventing rail cutting.',
+      source: 'Question bank2 (20/7/2026) — p.11–12'
+    },
+    {
+      id: 'es-at-clip-forces',
+      subjectId: 'assembly-testing',
+      title: 'How Fastening Systems Work & Clip Forces Derivation',
+      prompt: 'Explain how an elastic rail fastening clip works and write the equations for Heel force (Fh) and Center reaction (Fc) in terms of toe load (Ft) and arms A, B.',
+      modelAnswer: 'The fastening system (Clips + Railpad + Insulators + Shoulders) holds the rail firmly on the sleeper while absorbing vibration and providing electrical insulation.\nTaking moments about pivot: Fh = Ft × (B / A).\nVertical equilibrium: Fc = Ft + Fh = Ft × (1 + B / A).',
+      rubric: 'Name fastening components, explain clamping action, and give Fh = Ft × (B/A) and Fc = Ft × (1 + B/A).',
+      source: 'Question bank2 (20/7/2026) — p.12 (Section 2.2 & 2.4)'
+    },
+
+    // Modernization of Railways
+    {
+      id: 'es-mod-ac-dc',
+      subjectId: 'modernization',
+      title: 'Why Low Frequency is Used in AC Electric Traction',
+      prompt: 'Explain why low frequency (e.g., 16 2/3 Hz or 25 Hz) is preferred over high frequency in AC railway traction systems.',
+      modelAnswer: 'Low frequency reduces inductive reactance (X = 2πfL), which lowers voltage drop and line losses, reduces interference with nearby communication lines, and improves power factor and overall efficiency.',
+      rubric: 'Mention lower reactance (X = 2πfL), lower voltage drop, reduced communication interference, and better power factor / efficiency.',
+      source: 'modernization/mod_l4.pdf (p.7)'
+    },
+    {
+      id: 'es-mod-regen',
+      subjectId: 'modernization',
+      title: 'Compare Group 1 (Diesel-Electric) vs Group 2 (Electric Traction)',
+      prompt: 'Compare Diesel-Electric traction and Network-Fed Electric traction in terms of regenerative braking, maintenance cost, and readiness time.',
+      modelAnswer: 'Electric traction supports regenerative braking (saving up to 40% energy), has ~50% lower maintenance cost than steam, faster starting time, and higher starting torque. Diesel-electric is self-contained (no overhead line needed) but cannot use standard network regenerative braking and is heavier/costlier.',
+      rubric: 'Address regenerative braking, maintenance cost advantage, self-contained vs network-fed trade-off.',
+      source: 'modernization/mod_l4.pdf (p.3–4)'
+    },
+
+    // Modern Welded Rail
+    {
+      id: 'es-mw-buckling',
+      subjectId: 'modern-welded',
+      title: 'Cause & Prevention of Thermal Buckling in LWR',
+      prompt: 'Explain why Long Welded Rails (LWR) can buckle in hot weather and list two key engineering factors that prevent buckling.',
+      modelAnswer: 'In LWR, thermal expansion is restrained by fastenings and ballast, building up compressive axial force as temperature rises above the neutral temperature. If this exceeds lateral ballast resistance, the track buckles. Prevention: maintaining proper neutral temperature during installation, strong ballast shoulder/compaction, and sound fastenings.',
+      rubric: 'Link restrained thermal expansion to compressive force above neutral temperature and lateral ballast resistance.',
+      source: 'modern-welded/mw_l1.pdf'
+    },
+
+    // Testing of Track
+    {
+      id: 'es-tt-tests',
+      subjectId: 'testing-track',
+      title: 'Three Major Structural Tests for Railway Rails',
+      prompt: 'Name the three major mechanical/structural quality tests performed on railway rails and explain the goal of testing.',
+      modelAnswer: 'The three main tests are: (1) Falling Weight (Tup) Test, (2) Tensile Test, and (3) Hammer Test. Goal: ensure rails withstand sudden dynamic impacts, thermal stresses, vibration, and prevent defective rails from entering service.',
+      rubric: 'Name Falling weight/tup test, Tensile test, Hammer test, and explain preventing defective rail material from service.',
+      source: 'testing-track/tt_l1.pdf (p.7, p.10)'
+    },
+
+    // Diesel Injection
+    {
+      id: 'es-di-inline-cr',
+      subjectId: 'diesel-injection',
+      title: 'Compare In-Line Pump vs Common Rail Injection System',
+      prompt: 'Compare the In-Line fuel injection pump and Common Rail system in terms of pressure generation, injection timing control, and pilot/post injections.',
+      modelAnswer: 'In-Line pump has one pumping element per cylinder, cam-driven timing, and mechanically fixed single injection per cycle. Common Rail separates pressure generation (high-pressure pump fills shared rail continuously) from injection (ECU-controlled solenoid/piezo injectors), enabling up to 2,500+ bar and multiple injections (pilot, main, post).',
+      rubric: 'Contrast one-element-per-cylinder vs shared high-pressure rail, mechanical vs ECU electronic control, and pilot/post capability.',
+      source: 'diesel-injection/diesel_pumps_deck.pdf (p.10)'
+    }
+  ],
 };
