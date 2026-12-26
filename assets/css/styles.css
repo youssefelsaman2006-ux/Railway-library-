@@ -676,12 +676,54 @@ img { display: block; max-width: 100%; }
   backdrop-filter: blur(10px);
 }
 .book-transition.active { display: flex; animation: fadeIn 0.25s var(--ease-out) both; }
-.book-transition .book-3d { --bw: min(290px, 68vw); animation: heroBookZoom 0.68s var(--ease-out) both; cursor: default; }
-@keyframes heroBookZoom {
-  0% { transform: scale(0.75) rotateY(-42deg) translateY(30px); opacity: 0; }
-  45% { transform: scale(1.12) rotateY(-18deg) translateY(0); opacity: 1; }
-  100% { transform: scale(1.36) rotateY(4deg) translateY(-10px); opacity: 0.98; }
+.book-transition .book-3d {
+  --bw: min(290px, 70vw);
+  cursor: default;
+  transform-style: preserve-3d;
+  transform: scale(0.84) rotateY(-14deg);
+  transition: transform 0.62s var(--ease-out);
+  pointer-events: none;
 }
+.book-transition.opening .book-3d {
+  transform: scale(1.06) rotateY(0deg);
+}
+.book-transition .book-front {
+  transform-origin: left center;
+  transition: transform 0.68s cubic-bezier(0.25, 0.85, 0.25, 1);
+  backface-visibility: hidden;
+  z-index: 4;
+}
+.book-transition.opening .book-front {
+  transform: rotateY(-158deg);
+}
+.book-inside-page {
+  position: absolute;
+  inset: 4px 4px 4px 0;
+  border-radius: 4px 10px 10px 4px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.16) 0%, rgba(0,0,0,0.03) 10%, transparent 20%),
+    repeating-linear-gradient(to bottom, #faf6ee 0 26px, #ebe4d6 26px 27px);
+  color: #1b1917;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  z-index: 2;
+  box-shadow: 5px 0 0 #e6decb, 10px 0 0 #d6cbb3, inset 0 0 0 1px rgba(0,0,0,0.06);
+}
+.bip-code { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: #8c6620; direction: ltr; }
+.bip-title { font-size: 1.25rem; font-weight: 900; color: var(--b-color, #1b1917); line-height: 1.25; }
+.bip-en { font-size: 0.82rem; font-weight: 700; color: #575047; direction: ltr; }
+.bip-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.bip-stats span {
+  font-size: 0.72rem; font-weight: 800;
+  padding: 4px 9px; border-radius: 999px;
+  background: rgba(20,32,51,0.08); color: #1b1917;
+}
+.bip-hint { font-size: 0.74rem; color: #7a7164; margin-top: 10px; font-weight: 700; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* =====================================================================

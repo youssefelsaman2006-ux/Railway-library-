@@ -1,249 +1,26 @@
-/* =====================================================================
- * Railway Study Library — v29 Video-Style Theme + 3D Book-Opening Layer
- * Standalone & 100% reversible: remove this <link> from index.html to revert.
- * ===================================================================== */
-
-:root {
-  --vt-dark-bg: #151311;
-  --vt-dark-elev: #1d1a17;
-  --vt-amber: #e29d27;
-  --vt-amber-hover: #f0ae38;
-  --vt-cream: #f7f4ee;
-  --vt-ink: #1b1917;
-  --vt-muted: #655e55;
-}
-
-/* ---- 1. Dark Matte Cinematic Hero (Video 00:51) ---- */
-.hero {
-  background:
-    radial-gradient(circle at 50% 42%, rgba(226, 157, 39, 0.14), transparent 54%),
-    linear-gradient(180deg, #1b1815 0%, #12100e 100%) !important;
-  position: relative;
-  overflow: hidden;
-}
-.hero .btn-hero-primary {
-  background: var(--vt-amber) !important;
-  color: #161310 !important;
-  border: none !important;
-  font-weight: 900 !important;
-  box-shadow: 0 10px 26px rgba(226, 157, 39, 0.36) !important;
-}
-.hero .btn-hero-primary:hover {
-  background: var(--vt-amber-hover) !important;
-  transform: translateY(-2px);
-}
-.hero .hero-eyebrow {
-  color: var(--vt-amber) !important;
-  border-color: rgba(226, 157, 39, 0.34) !important;
-  background: rgba(226, 157, 39, 0.1) !important;
-}
-
-/* Floating ruled notebook papers drifting around hero */
-.vt-papers-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 1;
-}
-.vt-paper {
-  position: absolute;
-  width: 86px;
-  height: 112px;
-  border-radius: 4px;
-  background: repeating-linear-gradient(to bottom, #fdfcf9 0 11px, #e3dfd7 11px 12px);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
-  opacity: 0.42;
-  animation: vtDrift var(--dur, 11s) ease-in-out infinite alternate;
-}
-.vt-paper::before {
-  content: "";
-  position: absolute;
-  top: 0; bottom: 0; right: 12px;
-  width: 1px;
-  background: rgba(198, 45, 38, 0.32);
-}
-@keyframes vtDrift {
-  0% { transform: translate(0, 0) rotate(var(--rot, -10deg)); }
-  100% { transform: translate(var(--dx, 10px), var(--dy, -14px)) rotate(calc(var(--rot, -10deg) + 6deg)); }
-}
-@media (max-width: 640px) {
-  .vt-paper { width: 54px; height: 70px; opacity: 0.24; }
-}
-
-/* Subtle Railway Track & Express Train gliding along hero bottom */
+/* Railway Study Library — Clean Railway Track & Video Polish (No !important conflicts) */
 .vt-hero-track {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 34px;
+  height: 32px;
   pointer-events: none;
   z-index: 2;
   overflow: hidden;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.35), transparent);
 }
 .vt-hero-ties {
-  position: absolute; left: 0; right: 0; bottom: 5px; height: 6px;
+  position: absolute; left: 0; right: 0; bottom: 5px; height: 5px;
   background: repeating-linear-gradient(90deg, rgba(226, 157, 39, 0.28) 0 10px, transparent 10px 26px);
 }
 .vt-hero-rail {
-  position: absolute; left: 0; right: 0; bottom: 10px; height: 2px;
-  background: rgba(226, 157, 39, 0.4);
+  position: absolute; left: 0; right: 0; bottom: 9px; height: 2px;
+  background: rgba(226, 157, 39, 0.42);
 }
 .vt-hero-train {
-  position: absolute; bottom: 12px; width: 108px; height: 17px;
+  position: absolute; bottom: 11px; width: 108px; height: 17px;
   animation: vtTrainPass 14s linear infinite;
 }
 @keyframes vtTrainPass {
   0% { transform: translateX(-140px); }
   100% { transform: translateX(calc(100vw + 140px)); }
-}
-
-/* ---- 2. Matte Dark Bookshelf Section ("تبدأ بإيه النهارده؟") ---- */
-.shelf-section {
-  background:
-    radial-gradient(circle at 50% 0%, rgba(226, 157, 39, 0.08), transparent 46%),
-    #12100e !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.shelf-section .shelf-title {
-  color: #f8f5ef !important;
-}
-.shelf-section .shelf-sub {
-  color: rgba(248, 245, 239, 0.72) !important;
-}
-
-/* ---- 3. Warm Cream Editorial Subject View (Video 00:48 & 01:03–01:25) ---- */
-html:not([data-theme="dark"]) #view-subject {
-  background: var(--vt-cream) !important;
-}
-html:not([data-theme="dark"]) #view-subject .subject-card,
-html:not([data-theme="dark"]) #view-subject .doc-card,
-html:not([data-theme="dark"]) #view-subject .exam-banner {
-  border-radius: 16px !important;
-  box-shadow: 0 10px 28px rgba(27, 25, 23, 0.07) !important;
-}
-
-/* ---- 4. Real 3D Hardcover Book-Opening Swing Stage ---- */
-.rsl-book-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 9500;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(12, 10, 8, 0.86);
-  backdrop-filter: blur(8px);
-  perspective: 1800px;
-}
-.rsl-book-stage.show {
-  display: flex;
-  animation: vtStageFade 0.18s ease forwards;
-}
-@keyframes vtStageFade { from { opacity: 0; } to { opacity: 1; } }
-
-.rsl-b3d {
-  position: relative;
-  width: min(340px, 78vw);
-  height: min(440px, 64vh);
-  transform-style: preserve-3d;
-  transform: translateX(0) scale(0.92);
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.rsl-book-stage.opening .rsl-b3d {
-  transform: translateX(-22%) scale(1.03);
-}
-@media (max-width: 640px) {
-  .rsl-book-stage.opening .rsl-b3d {
-    transform: translateX(0) scale(0.95);
-  }
-}
-.rsl-b3d-spine {
-  position: absolute;
-  top: 0; bottom: 0; left: -12px;
-  width: 14px;
-  border-radius: 4px 0 0 4px;
-  background: linear-gradient(90deg, rgba(0,0,0,0.45), rgba(255,255,255,0.18), rgba(0,0,0,0.35)), var(--vt-bcol, #c62d26);
-  transform: rotateY(-12deg);
-}
-.rsl-b3d-page {
-  position: absolute;
-  inset: 4px 4px 4px 0;
-  border-radius: 4px 12px 12px 4px;
-  background:
-    linear-gradient(90deg, rgba(0,0,0,0.16) 0%, rgba(0,0,0,0.03) 10%, transparent 20%),
-    repeating-linear-gradient(to bottom, #faf6ee 0 27px, #ebe4d6 27px 28px);
-  color: #1b1917;
-  padding: 28px 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  box-shadow:
-    6px 0 0 #e6decb,
-    11px 0 0 #d6cbb3,
-    0 26px 60px rgba(0, 0, 0, 0.55);
-}
-.rsl-b3d-page h4 {
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: var(--vt-bcol, #c62d26);
-  margin-bottom: 8px;
-}
-.rsl-b3d-page p {
-  font-size: 0.9rem;
-  color: #575047;
-  font-weight: 700;
-}
-.rsl-b3d-cover {
-  position: absolute;
-  inset: 0;
-  border-radius: 4px 14px 14px 4px;
-  background: linear-gradient(155deg, var(--vt-bcol, #c62d26), var(--vt-bdark, #7f1d1d));
-  color: #fff;
-  padding: 28px 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  transition: transform 0.72s cubic-bezier(0.25, 0.85, 0.25, 1);
-  box-shadow:
-    inset 10px 0 20px rgba(0,0,0,0.28),
-    inset -2px 0 0 rgba(255,255,255,0.22),
-    0 22px 50px rgba(0,0,0,0.48);
-  border: 1px solid rgba(255,255,255,0.16);
-  backface-visibility: hidden;
-}
-.rsl-book-stage.opening .rsl-b3d-cover {
-  transform: rotateY(-158deg);
-}
-.rsl-b3d-cover-back {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px 4px 4px 14px;
-  background: linear-gradient(90deg, #f2eadb, #e7dcc7);
-  transform: rotateY(180deg);
-  backface-visibility: hidden;
-  box-shadow: inset -12px 0 24px rgba(0,0,0,0.14);
-}
-.rsl-b3d-code {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  opacity: 0.86;
-  direction: ltr;
-  text-align: right;
-}
-.rsl-b3d-title {
-  font-size: 1.55rem;
-  font-weight: 900;
-  line-height: 1.25;
-  margin-top: 8px;
-}
-.rsl-b3d-en {
-  font-size: 0.86rem;
-  opacity: 0.9;
-  direction: ltr;
-  text-align: right;
-  margin-top: 6px;
 }
