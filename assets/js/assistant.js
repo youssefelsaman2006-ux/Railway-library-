@@ -1002,7 +1002,7 @@
     fab.type = 'button';
     fab.id = 'rsl-ai-fab';
     fab.className = 'rsl-ai-fab';
-    fab.innerHTML = '🤖 اسأل في المنهج';
+    fab.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14"/><path d="M9 17l-2.5 4M15 17l2.5 4"/><path d="M8.5 14h.01M15.5 14h.01"/><path d="M9 3V1.8M15 3V1.8"/></svg><span>اسأل في المنهج</span>';
     document.body.appendChild(fab);
 
     const drawer = document.createElement('div');
@@ -1011,7 +1011,7 @@
     drawer.setAttribute('aria-label', 'مساعد السكك الحديدية');
     drawer.innerHTML = `
       <div class="rsl-ai-head">
-        <span>🤖 مساعد السكك الحديدية</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14"/><path d="M9 17l-2.5 4M15 17l2.5 4"/><path d="M8.5 14h.01M15.5 14h.01"/><path d="M9 3V1.8M15 3V1.8"/></svg><span>مساعد السكك الحديدية</span></span>
         <div class="rsl-ai-head-actions">
           <button type="button" id="rsl-ai-clear" title="مسح المحادثة">مسح</button>
           <button type="button" id="rsl-ai-close" aria-label="إغلاق" title="إغلاق">${ICON_CLOSE}</button>
