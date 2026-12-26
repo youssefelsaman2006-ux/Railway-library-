@@ -667,3 +667,104 @@ html[data-theme="dark"] .occ-q-input {
     white-space: nowrap;
   }
 }
+
+
+/* === V36 ESSAY STUDIO & FORMULA REVIEW === */
+.es-img-box {
+  background: #fff;
+  border: 1px solid rgba(27,25,23,0.14);
+  border-radius: 12px;
+  padding: 8px;
+  margin: 10px 0 12px;
+  text-align: center;
+}
+.es-img-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  margin: 0 auto;
+}
+.es-textarea {
+  width: 100%;
+  min-height: 110px;
+  border: 1px solid rgba(27,25,23,0.22);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  line-height: 1.55;
+  background: #fff;
+  color: #1b1917;
+  resize: vertical;
+}
+html[data-theme="dark"] .es-textarea {
+  background: #0f131b;
+  color: #f3f0e8;
+  border-color: rgba(255,255,255,0.2);
+}
+.es-upload-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(226,157,39,0.55);
+  background: rgba(226,157,39,0.06);
+}
+.es-photo-prev {
+  max-width: 280px;
+  max-height: 220px;
+  border-radius: 10px;
+  border: 1px solid rgba(27,25,23,0.18);
+  margin-top: 8px;
+  display: block;
+}
+.es-model-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border-inline-start: 4px solid #138a5e;
+  background: rgba(19,138,94,0.08);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.es-ai-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(32,96,232,0.35);
+  background: rgba(32,96,232,0.07);
+  font-size: 0.87rem;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.fm-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.fm-ref-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(27,25,23,0.12);
+  background: rgba(15,23,42,0.025);
+}
+html[data-theme="dark"] .fm-ref-card {
+  border-color: rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.03);
+}
+.fm-ref-item {
+  font-family: 'Courier New', monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 4px 0;
+  direction: ltr;
+  text-align: left;
+  border-bottom: 1px dashed rgba(128,128,128,0.2);
+}
+.fm-ref-item:last-child { border-bottom: 0; }
