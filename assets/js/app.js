@@ -1367,35 +1367,53 @@
     `;
 
     const lecSums = (window.LECTURE_SUMMARIES && window.LECTURE_SUMMARIES[subj.id]) || [];
+    const RSP_COLORS = ['#D82070', '#2060E8', '#009068', '#D87000', '#7838E8', '#0890B0'];
+    const fmtRspText = (raw) => {
+      // Escape HTML, silently render inline fractions & highlight key units/terms cleanly
+      let s = esc(raw || '');
+      // Silent stacked fractions (skip common unit pairs like km/h, m/s)
+      s = s.replace(/(^|[\s=+,·×(])([A-Za-zΑ-Ωα-ωΣΔθμνηαβπ0-9_.²³̄]+)\s*\/\s*([A-Za-zΑ-Ωα-ωΣΔθμνηαβπ0-9_.²³̄]+)(?=$|[\s=+,·×);,])/g,
+        (full, pre, num, den) => {
+          if (/^(km\/h|m\/s|N\/m|kg\/m|kcal\/kg|kgf\/s|kcal\/h|cm³\/min|L\/h|m³\/s|km\/h\/s|mm\/s|C\/G|A\/C|D\/C)$/i.test(`${num}/${den}`)) return full;
+          if (/^[A-Za-z]{2,}$/.test(num) && /^[A-Za-z]{2,}$/.test(den)) return full;
+          return `${pre}<span class="fcs-frac rsp-frac" dir="ltr"><span class="fcs-num">${num}</span><span class="fcs-den">${den}</span></span>`;
+        });
+      // Highlight key symbols/equations or bold **...** if present
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="rsp-k">$1</strong>');
+      return s;
+    };
+
     const summariesHtml = lecSums.length ? `
-      <section class="summaries-section" aria-label="ملخص المحاضرات">
+      <section class="summaries-section rsp-section" aria-label="ملخص المحاضرات">
         <div class="section-head">
           <h2>ملخص المحاضرات (محاضرة محاضرة)</h2>
           <span class="count-badge tabular">${lecSums.length} محاضرات</span>
         </div>
         <div class="summaries-list">
-          ${lecSums.map((lec, idx) => `
-            <details class="sum-card"${idx === 0 ? ' open' : ''}>
-              <summary>
-                <div class="sum-head-left">
-                  <span class="sum-badge">${esc(lec.num)}</span>
-                  <div class="sum-titles">
-                    <span class="sum-en-title">${esc(lec.title)}</span>
-                    <span class="sum-ar-title">${esc(lec.arTitle)}</span>
-                  </div>
+          ${lecSums.map((lec, idx) => {
+            const col = RSP_COLORS[idx % RSP_COLORS.length];
+            return `
+            <details class="sum-card rsp-card" style="--rsp-col:${col};"${idx === 0 ? ' open' : ''}>
+              <summary class="rsp-header">
+                <div class="rsp-h-ar" dir="rtl">
+                  <span class="rsp-num">${esc(lec.num)}</span>
+                  <span class="rsp-ar-title">${esc(lec.arTitle)}</span>
                 </div>
-                <span class="sum-caret" aria-hidden="true">▼</span>
+                <div class="rsp-h-en" dir="ltr">
+                  <span class="rsp-en-title">${esc(lec.title)}</span>
+                  <span class="sum-caret" aria-hidden="true">▼</span>
+                </div>
               </summary>
-              <div class="sum-body">
+              <div class="sum-body rsp-body">
                 ${(lec.points || []).map(pt => `
-                  <div class="sum-point">
-                    <div class="sum-en">${esc(pt.en)}</div>
-                    <div class="sum-ar">${esc(pt.ar)}</div>
+                  <div class="sum-point rsp-bullet">
+                    <div class="sum-en rsp-en-line" dir="ltr">${fmtRspText(pt.en)}</div>
+                    <div class="sum-ar rsp-ar-line" dir="rtl">${fmtRspText(pt.ar)}</div>
                   </div>
                 `).join('')}
               </div>
-            </details>
-          `).join('')}
+            </details>`;
+          }).join('')}
         </div>
       </section>
     ` : '';

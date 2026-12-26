@@ -339,6 +339,155 @@
     return { hits: finalHits, expanded: exp.expandedPhrases.slice(0, 4) };
   }
 
+
+  /* -------- Full-Text RAG Engine across ALL 80 Indexed Files (962 pages/slides) -------- */
+  let docsIndexLoading = null;
+  function ensureDocsIndexLoaded() {
+    if (Array.isArray(window.RSL_DOCS_INDEX)) return Promise.resolve(window.RSL_DOCS_INDEX);
+    if (docsIndexLoading) return docsIndexLoading;
+    docsIndexLoading = new Promise((resolve) => {
+      const sc = document.createElement('script');
+      sc.src = 'assets/js/docs-index.js';
+      sc.async = true;
+      sc.onload = () => resolve(window.RSL_DOCS_INDEX || []);
+      sc.onerror = () => resolve([]);
+      document.head.appendChild(sc);
+    });
+    return docsIndexLoading;
+  }
+
+  const SUBJ_ALIASES = {
+    'applied-mechanics': ['ابلايد', 'أبلايد', 'applied', 'mechanics', 'ميكانيكا تطبيقية', 'مركز الثقل', 'عزوم', 'قوى', 'سي جي', 'cg', 'moment', 'couple', 'si unit'],
+    'modernization': ['مودرنزيشن', 'modernization', 'تحديث', 'hsr', 'كهرباء', 'جر كهرب', 'قطار سريع', 'بانتوغراف', 'catenary', 'traction'],
+    'diesel-injection': ['ديزل', 'diesel', 'حقن', 'مضخه', 'مضخة', 'حاقن', 'فلاتر', 'كومن ريل', 'common rail', 'injector', 'pump'],
+    'modern-welded': ['ملحوم', 'ملحومة', 'welded', 'lwr', 'حديثة', 'فلنكات', 'sleeper', 'قضيب', 'سبايك', 'temperature', 'stabilizer'],
+    'testing-track': ['اختبارات السكة', 'اختبارات السكك', 'testing', 'شد', 'tensile', 'tup', 'hammer', 'falling weight', 'ndt'],
+    'assembly-testing': ['تجميع', 'تجميعات', 'assembly', 'ربط', 'fastening', 'bearing plate', 'insulated joint', 'fishplate'],
+    'english-2': ['انجليزي', 'إنجليزي', 'english', 'prep', 'luggage', 'chart', 'graph', 'ielts']
+  };
+
+  function normArEn(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/[\u064B-\u065F]/g, '');
+  }
+
+  function convertArabicDigits(s) {
+    return String(s || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  }
+
+  function parseWordNumber(q) {
+    const t = convertArabicDigits(normArEn(q));
+    const map = [
+      [/\b(خمسه|خامس|الخامس|5)\b/, '5'],
+      [/\b(اربعه|رابع|الرابع|4)\b/, '4'],
+      [/\b(تلاته|ثلاثه|ثالث|الثالث|3)\b/, '3'],
+      [/\b(اتنين|اثنين|تاني|ثاني|الثاني|2)\b/, '2'],
+      [/\b(واحد|اول|الأول|الاول|1)\b/, '1'],
+      [/\b(سته|سادس|السادس|6)\b/, '6'],
+      [/\b(سبعه|سابع|السابع|7)\b/, '7'],
+      [/\b(تمانيه|ثمانيه|ثامن|الثامن|8)\b/, '8'],
+      [/\b(تسعه|تاسع|التاسع|9)\b/, '9'],
+    ];
+    for (const [rx, num] of map) {
+      if (rx.test(t)) return num;
+    }
+    return null;
+  }
+
+  function searchFullDocs(rawQuery) {
+    const idx = window.RSL_DOCS_INDEX || [];
+    if (!idx.length) return [];
+    const qNorm = convertArabicDigits(normArEn(rawQuery));
+
+    // 1. Detect requested subject(s)
+    const matchedSubjs = new Set();
+    for (const [sid, aliases] of Object.entries(SUBJ_ALIASES)) {
+      if (aliases.some((a) => qNorm.includes(normArEn(a)))) matchedSubjs.add(sid);
+    }
+
+    // 2. Detect file type & number (e.g., "اسايمنت رقم 5" / "شيت 2" / "محاضره 3")
+    const wantsAssign = /(اسايمنت|أسايمنت|شيت|sheet|assignment|tutorial|solved|حل)/.test(qNorm);
+    const wantsLec = /(محاضر|لكتشر|lecture|lec\b|درس)/.test(qNorm);
+    const wantsSum = /(ملخص|مراجعه|مراجعة|summary|revision|final rev|cheat)/.test(qNorm);
+    const targetNum = parseWordNumber(rawQuery);
+
+    // Build tokens for keyword scoring across all pages
+    const stop = new Set(['في', 'من', 'على', 'عن', 'هو', 'هي', 'دي', 'ده', 'رقم', 'ماده', 'مادة', 'عايز', 'عايزك', 'تشرح', 'تشرحلي', 'اشرح', 'اشرحلي', 'موجود', 'موجوده', 'موجودة', 'ايه', 'إيه', 'the', 'and', 'for', 'with', 'what', 'how', 'that', 'this']);
+    const tokens = qNorm.split(/[^a-z0-9\u0621-\u064A]+/).filter((w) => w.length >= 2 && !stop.has(w));
+
+    const fileScores = [];
+    for (const doc of idx) {
+      let score = 0;
+      const fnLow = normArEn(doc.n);
+      const pathLow = normArEn(doc.p);
+
+      // Subject bonus
+      if (matchedSubjs.size && matchedSubjs.has(doc.s)) score += 35;
+
+      // Exact assignment / sheet / lecture / summary targeting!
+      if (wantsAssign && /(assignment|sheet|sh\d|_asg|solved|ex\d)/.test(pathLow)) score += 40;
+      if (wantsLec && /(lecture|_l\d|^\d_|lec\d|_sec\d)/.test(fnLow)) score += 35;
+      if (wantsSum && /(summary|sum|rev|cheat|comparisons)/.test(fnLow)) score += 30;
+
+      // Number match inside filename (e.g. Assignment_5.pdf when user says 5)
+      if (targetNum) {
+        const numRx = new RegExp(`(^|[^0-9])${targetNum}([^0-9]|$)`);
+        if (numRx.test(fnLow)) {
+          score += 55;
+          if (wantsAssign && /(assignment|sheet|sh|asg)/.test(pathLow)) score += 60;
+          if (wantsLec && /(lecture|_l\d|^\d_)/.test(fnLow)) score += 50;
+        }
+      }
+
+      // If exact file strongly matched, grab its FIRST 4 pages (so ALL problems in Assignment 5 are sent verbatim!)
+      if (score >= 90) {
+        fileScores.push({
+          score,
+          doc,
+          pages: doc.g.slice(0, 4)
+        });
+        continue;
+      }
+
+      // Otherwise score individual pages by keyword overlap
+      const scoredPages = [];
+      for (const [pgNum, pgText] of doc.g) {
+        const tLow = normArEn(pgText);
+        let pScore = 0;
+        for (const tk of tokens) {
+          if (tLow.includes(tk)) pScore += tk.length >= 4 ? 5 : 2;
+        }
+        if (pScore > 0) scoredPages.push([pScore, pgNum, pgText]);
+      }
+      scoredPages.sort((a, b) => b[0] - a[0]);
+      if (scoredPages.length) {
+        const topScore = scoredPages[0][0] + score;
+        fileScores.push({
+          score: topScore,
+          doc,
+          pages: scoredPages.slice(0, 2).map((p) => [p[1], p[2]])
+        });
+      } else if (score >= 55) {
+        fileScores.push({ score, doc, pages: doc.g.slice(0, 2) });
+      }
+    }
+
+    fileScores.sort((a, b) => b.score - a.score);
+    return fileScores.slice(0, 3);
+  }
+
+  function formatFullDocContext(docMatches) {
+    if (!docMatches.length) return '';
+    return docMatches.map((m) => {
+      const head = `=== ملف: ${m.doc.n} (المسار: ${m.doc.p} | المادة: ${m.doc.s}) ===`;
+      const body = m.pages.map(([pg, txt]) => `[صفحة ${pg}]\n${txt}`).join('\n\n');
+      return `${head}\n${body}`;
+    }).join('\n\n').slice(0, 14000);
+  }
+
   function formatContext(hits) {
     return (hits || []).slice(0, 5).map((h, idx) => (
       `[${idx + 1}] (${h.kind}) ${h.title}\n${h.body}\nالمصدر: ${h.source}`
@@ -561,6 +710,76 @@
         font-family: inherit;
       }
       .rsl-ai-send:disabled { opacity: 0.6; cursor: not-allowed; }
+
+      .rsl-ai-icon-btn {
+        border: 1px solid rgba(15,23,42,0.14);
+        background: rgba(15,23,42,0.05);
+        color: inherit;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.16s ease;
+      }
+      .rsl-ai-icon-btn:hover { background: rgba(19,138,94,0.12); border-color: #138a5e; }
+      .rsl-ai-icon-btn.recording {
+        background: #dc2626 !important;
+        color: #fff !important;
+        border-color: #dc2626 !important;
+        animation: rslMicPulse 1s ease-in-out infinite;
+      }
+      @keyframes rslMicPulse { 50% { transform: scale(1.08); opacity: 0.85; } }
+      html[data-theme="dark"] .rsl-ai-icon-btn {
+        background: rgba(255,255,255,0.08);
+        border-color: rgba(255,255,255,0.18);
+      }
+      .rsl-ai-img-preview {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: rgba(15,139,117,0.08);
+        border-top: 1px solid rgba(15,139,117,0.2);
+        font-size: 0.78rem;
+      }
+      .rsl-ai-img-preview img {
+        width: 42px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: 7px;
+        border: 1px solid rgba(0,0,0,0.15);
+      }
+      .rsl-ai-img-preview button {
+        margin-inline-start: auto;
+        border: none;
+        background: rgba(220,38,38,0.15);
+        color: #b91c1c;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      @media (max-width: 640px) {
+        .rsl-ai-panel {
+          left: 8px !important;
+          right: 8px !important;
+          bottom: 62px !important;
+          width: auto !important;
+          max-height: 76vh !important;
+          border-radius: 16px !important;
+        }
+        .rsl-ai-fab {
+          left: 12px !important;
+          bottom: 12px !important;
+          padding: 9px 12px !important;
+          font-size: 0.8rem !important;
+        }
+      }
       .rsl-frac {
         display: inline-flex;
         flex-direction: column;
@@ -627,8 +846,12 @@
         ${QUICK_CHIPS.map((c) => `<button type="button" class="rsl-ai-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
       </div>
       <div class="rsl-ai-msgs" id="rsl-ai-msgs">${welcomeHTML()}</div>
+      <div id="rsl-ai-img-preview" class="rsl-ai-img-preview" hidden></div>
       <form class="rsl-ai-form" id="rsl-ai-form">
-        <input type="text" id="rsl-ai-input" placeholder="اسأل أي سؤال بالعربي أو الإنجليزي..." autocomplete="off" />
+        <input type="file" id="rsl-ai-file" accept="image/*" hidden />
+        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة من جهازك لشرحها">📷</button>
+        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-mic-btn" title="اسأل بصوتك (الميكروفون)">🎤</button>
+        <input type="text" id="rsl-ai-input" placeholder="اكتب أو اتكلم أو ارفع صورة..." autocomplete="off" />
         <button type="submit" class="rsl-ai-send" id="rsl-ai-send">اسأل</button>
       </form>
     `;
@@ -637,6 +860,112 @@
     const msgs = drawer.querySelector('#rsl-ai-msgs');
     const inp = drawer.querySelector('#rsl-ai-input');
     const sendBtn = drawer.querySelector('#rsl-ai-send');
+    const fileInp = drawer.querySelector('#rsl-ai-file');
+    const imgBtn = drawer.querySelector('#rsl-ai-img-btn');
+    const micBtn = drawer.querySelector('#rsl-ai-mic-btn');
+    const previewEl = drawer.querySelector('#rsl-ai-img-preview');
+    let pendingImage = null; // { mimeType, data, dataUrl, name }
+
+    function clearPendingImage() {
+      pendingImage = null;
+      previewEl.hidden = true;
+      previewEl.innerHTML = '';
+      fileInp.value = '';
+    }
+
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const s = maxDim / Math.max(w, h);
+              w = Math.round(w * s); h = Math.round(h * s);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            const base64 = dataUrl.split(',')[1];
+            resolve({ mimeType: 'image/jpeg', data: base64, dataUrl, name: file.name || 'صورة' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    imgBtn?.addEventListener('click', () => fileInp?.click());
+    fileInp?.addEventListener('change', async () => {
+      const f = fileInp.files && fileInp.files[0];
+      if (!f) return;
+      try {
+        pendingImage = await compressImageToBase64(f);
+        previewEl.hidden = false;
+        previewEl.innerHTML = `
+          <img src="${pendingImage.dataUrl}" alt="preview" />
+          <span>${esc(pendingImage.name)}</span>
+          <button type="button" id="rsl-ai-img-rm">✕</button>
+        `;
+        previewEl.querySelector('#rsl-ai-img-rm')?.addEventListener('click', clearPendingImage);
+      } catch {
+        clearPendingImage();
+      }
+    });
+
+    // Voice Input via Web Speech API (ar-EG)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let isRec = false;
+    if (micBtn) {
+      if (!SpeechRec) {
+        micBtn.title = 'متصفحك لا يدعم الإدخال الصوتي';
+        micBtn.style.opacity = '0.45';
+      }
+      micBtn.addEventListener('click', () => {
+        if (!SpeechRec) {
+          inp.placeholder = 'جرب Chrome أو Edge لاستخدام الميكروفون';
+          inp.focus();
+          return;
+        }
+        if (isRec && rec) {
+          rec.stop();
+          return;
+        }
+        rec = new SpeechRec();
+        rec.lang = 'ar-EG';
+        rec.interimResults = true;
+        rec.continuous = false;
+        const baseText = inp.value ? inp.value.trim() + ' ' : '';
+        isRec = true;
+        micBtn.classList.add('recording');
+        inp.placeholder = '🎙️ بتسمعك دلوقتي... اتكلم';
+        rec.onresult = (ev) => {
+          let transcript = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            transcript += ev.results[i][0].transcript;
+          }
+          inp.value = baseText + transcript;
+        };
+        rec.onerror = () => {
+          isRec = false;
+          micBtn.classList.remove('recording');
+          inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+        };
+        rec.onend = () => {
+          isRec = false;
+          micBtn.classList.remove('recording');
+          inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+          inp.focus();
+        };
+        try { rec.start(); } catch { isRec = false; micBtn.classList.remove('recording'); }
+      });
+    }
     const statusEl = drawer.querySelector('#rsl-ai-status');
 
     function wireOpenButtons(container, hits) {
@@ -706,6 +1035,11 @@
       msgs.appendChild(botGroup);
 
       const offlineRes = buildAnswer(q);
+      await ensureDocsIndexLoaded();
+      const docMatches = searchFullDocs(q);
+      const docCtx = formatFullDocContext(docMatches);
+      const baseCtx = formatContext(offlineRes.hits);
+      const fullCtx = docCtx ? `${docCtx}\n\n--- ملخصات وبنك الأسئلة ---\n${baseCtx}` : baseCtx;
 
       if (!WORKER_URL || !navigator.onLine) {
         const note = WORKER_URL && !navigator.onLine ? 'أنت أوفلاين دلوقتي — ده رد سريع من ملفاتك:' : '';
@@ -725,7 +1059,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             question: q,
-            context: formatContext(offlineRes.hits),
+            context: fullCtx,
             history: chatHistory.slice(-6)
           })
         });
@@ -741,14 +1075,18 @@
           chatHistory.push({ role: 'user', text: q });
           chatHistory.push({ role: 'model', text: data.answer });
 
-          const fileRefs = offlineRes.hits.filter((h) => h.item).slice(0, 2);
+          const docFileRefs = docMatches.map((m) => ({
+            title: m.doc.n,
+            item: { title: m.doc.n, pdfUrl: m.doc.p, page: (m.pages[0] && m.pages[0][0]) || 1 }
+          }));
+          const fileRefs = [...docFileRefs, ...offlineRes.hits.filter((h) => h.item)].slice(0, 3);
           const filesHTML = fileRefs.length
             ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${fileRefs.map((f, i) => `<button type="button" class="dash-chip" data-ai-open="${i}">📄 ${esc(f.title.slice(0, 32))}</button>`).join('')}</div>`
             : '';
 
           botGroup.innerHTML = `
             <div class="rsl-ai-hit is-ai">
-              <span class="rsl-ai-kind">✨ Gemini AI${offlineRes.hits.length ? ' • مدعوم بملفات المنهج' : ''}</span>
+              <span class="rsl-ai-kind">✨ Gemini AI${docMatches.length ? ' • قرأ نص ' + docMatches[0].doc.n : (offlineRes.hits.length ? ' • مدعوم بملفات المنهج' : '')}</span>
               <div style="white-space:pre-line;direction:auto;">${renderSimpleMarkdown(data.answer)}</div>
               ${filesHTML}
             </div>

@@ -217,9 +217,9 @@
       return;
     }
     try {
-      const cache = await caches.open('rsl-files-v20');
+      const cache = await caches.open('rsl-files-v23');
       const keys = await cache.keys();
-      const shell = await caches.open('rsl-shell-v20');
+      const shell = await caches.open('rsl-shell-v23');
       const skeys = await shell.keys();
       out.textContent = `${keys.length} ملف + ${skeys.length} عنصر واجهة`;
     } catch {
@@ -934,7 +934,7 @@
       el.innerHTML = '<p>المتصفح ده لا يدعم Service Worker / Cache API.</p>';
       return;
     }
-    const cache = await caches.open('rsl-files-v20');
+    const cache = await caches.open('rsl-files-v23');
     const cachedKeys = (await cache.keys()).map((r) => r.url);
     const data = window.STUDY_DATA || { subjects: [] };
     const sampleFiles = [];
