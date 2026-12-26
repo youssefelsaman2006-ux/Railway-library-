@@ -1051,14 +1051,37 @@
     if (animate && !reduced) {
       const ov = $('#book-transition');
       ov.innerHTML = buildBookMarkup(subj);
+      const bookEl = ov.querySelector('.book-3d');
+      if (bookEl) {
+        const inside = document.createElement('div');
+        inside.className = 'book-inside-page';
+        const lecN = (subj.lectures || []).length;
+        const asgN = (subj.assignments || []).length;
+        const qN = (subj.questions || []).length;
+        inside.innerHTML = `
+          <div class="bip-code">${esc((subj.code || '').split('•')[0].trim())}</div>
+          <div class="bip-title">${esc(subj.title)}</div>
+          <div class="bip-en">${esc(subj.enTitle)}</div>
+          <div class="bip-stats">
+            ${lecN ? `<span>📑 ${lecN} محاضرة</span>` : ''}
+            ${asgN ? `<span>📝 ${asgN} شيت/ملف</span>` : ''}
+            ${qN ? `<span>🎯 ${qN} سؤال</span>` : ''}
+          </div>
+          <div class="bip-hint">جاري فتح محتوى المادة…</div>
+        `;
+        bookEl.insertBefore(inside, bookEl.querySelector('.book-front'));
+      }
+      ov.classList.remove('opening');
       ov.classList.add('active');
+      if (bookEl) void bookEl.offsetWidth;
+      requestAnimationFrame(() => ov.classList.add('opening'));
       setTimeout(() => {
         go();
         setTimeout(() => {
-          ov.classList.remove('active');
+          ov.classList.remove('active', 'opening');
           ov.innerHTML = '';
-        }, 120);
-      }, 540);
+        }, 180);
+      }, 760);
     } else {
       go();
     }
