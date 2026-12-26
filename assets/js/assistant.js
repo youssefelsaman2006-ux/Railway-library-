@@ -784,6 +784,68 @@
         border-color: rgba(52,211,153,0.5);
         color: #6ee7b7;
       }
+      .rsl-ai-wave {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px max(16px, calc((100vw - 860px) / 2));
+        background: rgba(220,38,38,0.06);
+        border-top: 1px solid rgba(220,38,38,0.18);
+        direction: rtl;
+      }
+      .rsl-ai-wave[hidden] { display: none !important; }
+      html[data-theme="dark"] .rsl-ai-wave {
+        background: rgba(220,38,38,0.14);
+        border-top-color: rgba(248,113,113,0.28);
+      }
+      .rsl-ai-wave-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #dc2626;
+        flex-shrink: 0;
+        animation: rslWaveDot 1s ease-in-out infinite;
+      }
+      @keyframes rslWaveDot { 50% { opacity: 0.35; transform: scale(0.8); } }
+      .rsl-ai-wave-time {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #b91c1c;
+        font-variant-numeric: tabular-nums;
+        min-width: 36px;
+        direction: ltr;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      html[data-theme="dark"] .rsl-ai-wave-time { color: #fca5a5; }
+      .rsl-ai-wave-bars {
+        flex: 1;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        overflow: hidden;
+      }
+      .rsl-ai-wave-bars i {
+        display: block;
+        width: 3.5px;
+        height: 5px;
+        min-height: 4px;
+        max-height: 26px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #ef4444, #dc2626);
+        transition: height 60ms linear;
+      }
+      .rsl-ai-wave-hint {
+        font-size: 0.74rem;
+        font-weight: 700;
+        opacity: 0.78;
+        white-space: nowrap;
+      }
+      @media (max-width: 640px) {
+        .rsl-ai-wave-hint { display: none; }
+      }
       .rsl-ai-img-preview {
         display: flex;
         align-items: center;
@@ -891,6 +953,12 @@
         ${QUICK_CHIPS.map((c) => `<button type="button" class="rsl-ai-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
       </div>
       <div class="rsl-ai-msgs" id="rsl-ai-msgs">${welcomeHTML()}</div>
+      <div id="rsl-ai-wave" class="rsl-ai-wave" hidden aria-live="polite">
+        <span class="rsl-ai-wave-dot"></span>
+        <span class="rsl-ai-wave-time" id="rsl-ai-wave-time">0:00</span>
+        <div class="rsl-ai-wave-bars" id="rsl-ai-wave-bars">${'<i></i>'.repeat(24)}</div>
+        <span class="rsl-ai-wave-hint">دوس على المربع الأحمر لما تخلّص</span>
+      </div>
       <div id="rsl-ai-img-preview" class="rsl-ai-img-preview" hidden></div>
       <form class="rsl-ai-form" id="rsl-ai-form">
         <input type="file" id="rsl-ai-file" accept="image/*" hidden />
@@ -990,6 +1058,56 @@
     let mediaChunks = [];
     let recTimerId = null;
     let recSeconds = 0;
+    let audioCtx = null;
+    let waveRafId = null;
+    const waveEl = drawer.querySelector('#rsl-ai-wave');
+    const waveTimeEl = drawer.querySelector('#rsl-ai-wave-time');
+    const waveBars = Array.from(drawer.querySelectorAll('#rsl-ai-wave-bars i'));
+
+    function stopWaveVisualizer() {
+      if (waveRafId) {
+        cancelAnimationFrame(waveRafId);
+        waveRafId = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch {}
+        audioCtx = null;
+      }
+      waveBars.forEach((b) => { b.style.height = '5px'; });
+      if (waveEl) waveEl.hidden = true;
+      if (waveTimeEl) waveTimeEl.textContent = '0:00';
+    }
+
+    function startWaveVisualizer(stream) {
+      stopWaveVisualizer();
+      if (waveEl) waveEl.hidden = false;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx || !waveBars.length) return;
+      try {
+        audioCtx = new AudioCtx();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.72;
+        src.connect(analyser);
+        const bins = new Uint8Array(analyser.frequencyBinCount);
+        const n = waveBars.length;
+        const tick = () => {
+          if (!isRec) return;
+          analyser.getByteFrequencyData(bins);
+          for (let i = 0; i < n; i++) {
+            // Mirror center-out for a clean Gemini/WhatsApp symmetrical wave look
+            const distFromCenter = Math.abs(i - (n - 1) / 2) / (n / 2);
+            const binIdx = Math.min(bins.length - 1, Math.floor(distFromCenter * (bins.length * 0.65)));
+            const v = bins[binIdx] / 255;
+            const h = Math.round(4 + v * 22 * (1 - distFromCenter * 0.35));
+            waveBars[i].style.height = `${Math.max(4, Math.min(26, h))}px`;
+          }
+          waveRafId = requestAnimationFrame(tick);
+        };
+        waveRafId = requestAnimationFrame(tick);
+      } catch {}
+    }
 
     function setMicStatus(msg) {
       if (statusEl) statusEl.textContent = msg;
@@ -1038,6 +1156,7 @@
     }
 
     function stopMediaStream() {
+      stopWaveVisualizer();
       if (mediaStream) {
         try { mediaStream.getTracks().forEach((t) => t.stop()); } catch {}
         mediaStream = null;
@@ -1161,10 +1280,13 @@
         };
 
         mediaRec.start(250);
+        startWaveVisualizer(mediaStream);
         recSeconds = 0;
+        if (waveTimeEl) waveTimeEl.textContent = fmtSec(recSeconds);
         setMicStatus(`🎙️ بيسجّل صوتك ${fmtSec(recSeconds)} — دوس على المربع لإيقاف التسجيل`);
         recTimerId = setInterval(() => {
           recSeconds += 1;
+          if (waveTimeEl) waveTimeEl.textContent = fmtSec(recSeconds);
           setMicStatus(`🎙️ بيسجّل صوتك ${fmtSec(recSeconds)} — دوس على المربع لإيقاف التسجيل`);
           if (recSeconds >= 60) stopMic('⏳ أقصى مدة دقيقة واحدة — جاري التحويل لنص...');
         }, 1000);
