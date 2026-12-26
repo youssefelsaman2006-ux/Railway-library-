@@ -14,7 +14,8 @@
     HISTORY: 'rsl_exam_history_v1',
     PROGRESS: 'rsl_progress_v1',
     EXAM_SCORES: 'rsl_exam_scores_v1',
-    QUIZ_SCORES: 'rsl_quiz_scores_v1'
+    QUIZ_SCORES: 'rsl_quiz_scores_v1',
+    ACADEMY: 'rsl_academy_v1'
   });
 
   function esc(str) {

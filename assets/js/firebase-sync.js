@@ -41,7 +41,8 @@ const SYNC_KEYS = [
   'rsl_notes_v1',
   'rsl_positions_v1',
   'rsl_flashcards_v1',
-  'rsl_recent_v1'
+  'rsl_recent_v1',
+  'rsl_academy_v1'
 ];
 
 const URGENT_KEYS = new Set([
