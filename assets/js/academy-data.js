@@ -344,6 +344,61 @@ window.ACADEMY_DATA = {
   // -------- 2. PROCESS SEQUENCING (Strictly source-cited) --------
   sequences: [
     {
+      id: 'seq-mod-ac-power-flow',
+      subjectId: 'modernization',
+      title: 'مسار القدرة الكهربائية في قاطرة AC | AC Locomotive Power Flow',
+      steps: [
+        'OH contact wire (سلك التلامس العلوي)',
+        'Pantograph (البانتوجراف لاقط التيار)',
+        'C.B. — Circuit Breaker (قاطع الدائرة الرئيسي)',
+        'On-load tap changer (مغير الخطوات تحت الحمل)',
+        'Main Transformer (المحول الكهربائي لخفض الجهد)',
+        'Rectifier (المقوم لتحويل AC إلى DC)',
+        'Smoothing choke (ملف التنعيم لتقليل التموجات)',
+        'DC Traction Motors (محركات الجر DC)'
+      ],
+      source: 'modernization/mod_l4.pdf (p.9)'
+    },
+    {
+      id: 'seq-tt-track-layers',
+      subjectId: 'testing-track',
+      title: 'ترتيب طبقات السكة الحديدية من أعلى لأسفل | Track Layers (Top to Bottom)',
+      steps: [
+        'Wheel / Flange (العجلة وشفة العجلة)',
+        'Rail (القضيب الفولاذي)',
+        'Sleeper (الفلنكة لتوزيع الحمل)',
+        'Ballast (طبقة الزلط والحصى)',
+        'Subgrade / Formation (طبقة التأسيس الترابية)'
+      ],
+      source: 'testing-track/tt_l1.pdf (p.8)'
+    },
+    {
+      id: 'seq-am-centroid-steps',
+      subjectId: 'applied-mechanics',
+      title: 'خطوات إيجاد مركز الثقل لشكل مركب | Steps to Find Composite Centroid (C.G.)',
+      steps: [
+        'Divide the composite figure into simple shapes (تقسيم الشكل لأجزاء بسيطة)',
+        'Choose consistent reference axes X and Y (اختيار محاور مرجعية ثابتة)',
+        'Calculate area Aᵢ and centroid (xᵢ, yᵢ) of each part (حساب المساحة والمركز لكل جزء)',
+        'Compute products Aᵢ·xᵢ and Aᵢ·yᵢ in a table (تجميع حاصل الضرب في جدول)',
+        'Apply x̄ = Σ(Aᵢ·xᵢ)/ΣAᵢ and ȳ = Σ(Aᵢ·yᵢ)/ΣAᵢ (التعويض في القانون النهائي)'
+      ],
+      source: 'Applied Mechanics — Assignment 5'
+    },
+    {
+      id: 'seq-at-fastening-order',
+      subjectId: 'assembly-testing',
+      title: 'ترتيب مكونات نظام التثبيت على الفلنكة | Rail Fastening Stack (Bottom to Top)',
+      steps: [
+        'Sleeper / Concrete slab (الفلنكة أو البلاطة الخرسانية)',
+        'Railpad (وسادة القضيب لامتصاص الصدمات)',
+        'Flat-footed steel rail (القضيب الفولاذي)',
+        'Insulators (العوازل الكهربائية الجانبية)',
+        'Elastic rail clips engaged on shoulders (المشابك المرنة داخل الأكتاف)'
+      ],
+      source: 'Question bank2 (20/7/2026) — p.12 (Section 2.2)'
+    },
+    {
       id: 'seq-inline-cycle',
       subjectId: 'diesel-injection',
       title: 'دورة عمل مضخة الحقن الخطية (In-Line / Jerk Pump)',
@@ -744,6 +799,8 @@ window.ACADEMY_DATA = {
     // ===== Applied Mechanics — Assignment 3 (All 5 Essay Problems) =====
     {
       id: 'es-am-a3-p1',
+      sheet: 'Assignment 3',
+      qLabel: 'Problem 1',
       subjectId: 'applied-mechanics',
       title: 'A3 · P1 — Resultant of Two Concurrent Forces (40 N & 60 N, 40°)',
       prompt: 'Find the magnitude and direction of the resultant of two forces 40 N and 60 N acting at a point with an included angle of 40° between them. The force of 60 N being horizontal.',
@@ -753,6 +810,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a3-p2',
+      sheet: 'Assignment 3',
+      qLabel: 'Problem 2',
       subjectId: 'applied-mechanics',
       title: 'A3 · P2 — Suspended Machine 1500 N (Lami\'s Theorem)',
       prompt: 'A machine weighing 1500 N is supported by two chains attached to some point on the machine. One chain goes to an eye bolt in the wall and is inclined 30° to the horizontal, and the other goes to a hook in the ceiling and is inclined at 45° to the horizontal. Find the tensions in the two chains.',
@@ -763,6 +822,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a3-p3',
+      sheet: 'Assignment 3',
+      qLabel: 'Problem 3',
       subjectId: 'applied-mechanics',
       title: 'A3 · P3 — Analytical Resultant of Four Forces (N/S/E/W Bearings)',
       prompt: 'A particle is acted upon by four forces: (i) 10 N pull N 30° E, (ii) 12.5 N push S 45° W, (iii) 5 N push N 60° W, (iv) 15 N push S 60° E. Determine analytically the magnitude and direction of the resultant.',
@@ -772,6 +833,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a3-p4',
+      sheet: 'Assignment 3',
+      qLabel: 'Problem 4',
       subjectId: 'applied-mechanics',
       title: 'A3 · P4 — Three Coplanar Forces in Equilibrium (5 N East, Q NW, P South)',
       prompt: 'Three forces keep a particle in equilibrium. One acts towards east, another towards north-west and the third towards south. If the first be 5 N, find the other two.',
@@ -782,6 +845,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a3-p5',
+      sheet: 'Assignment 3',
+      qLabel: 'Problem 5',
       subjectId: 'applied-mechanics',
       title: 'A3 · P5 — Hanging String ABCD Carrying 12 N at B and W at C',
       prompt: 'A string ABCD hangs from fixed points A and D carrying a weight of 12 N at B and W at C. AB is inclined at 60° to the horizontal, CD is inclined at 30° to the horizontal and BC is horizontal. Find W.',
@@ -794,6 +859,8 @@ window.ACADEMY_DATA = {
     // ===== Applied Mechanics — Assignment 4 (All 2 Essay Problems) =====
     {
       id: 'es-am-a4-p1',
+      sheet: 'Assignment 4',
+      qLabel: 'Problem 1',
       subjectId: 'applied-mechanics',
       title: 'A4 · P1 — Bell-Crank Lever Moments (100 N, 20 cm & 5 cm)',
       prompt: 'The Fig. shows a bell crank lever. Determine the magnitude of the load lifted perpendicular to the weight arm FB, 5 cm long, when a force of 100 N is applied at A perpendicular to the power arm FA, 20 cm long.',
@@ -804,6 +871,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a4-p2',
+      sheet: 'Assignment 4',
+      qLabel: 'Problem 2',
       subjectId: 'applied-mechanics',
       title: 'A4 · P2 — Hinged Uniform Rod (250 N at 60° with Vertical String)',
       prompt: 'A uniform rod of weight 250 N is hinged at its bottom end B to a fixed point. The rod rests in a position inclined at 60° to the horizontal, with a string at A in a vertical position. Find the reaction at the hinge and the tension in the string.',
@@ -816,6 +885,8 @@ window.ACADEMY_DATA = {
     // ===== Applied Mechanics — Assignment 5 (All 4 Essay Problems) =====
     {
       id: 'es-am-a5-p1',
+      sheet: 'Assignment 5',
+      qLabel: 'Problem 1',
       subjectId: 'applied-mechanics',
       title: 'A5 · P1 — Centroid of Composite Z-Shape Plane Figure',
       prompt: 'Determine the location of the centroid of the plane figure shown in Figure (Z-shape).',
@@ -826,6 +897,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a5-p2',
+      sheet: 'Assignment 5',
+      qLabel: 'Problem 2',
       subjectId: 'applied-mechanics',
       title: 'A5 · P2 — Composite Hemisphere + Cylinder C.G. (Ø 60 mm, h = 75 mm)',
       prompt: 'A hemisphere of diameter 60 mm is placed on the top of a cylinder, whose diameter is also 60 mm. The height of the cylinder is 75 mm. Find the common C.G. of the composite body.',
@@ -836,6 +909,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a5-p3',
+      sheet: 'Assignment 5',
+      qLabel: 'Problem 3',
       subjectId: 'applied-mechanics',
       title: 'A5 · P3 — Solid Cone on Solid Hemisphere C.G. (h = 18 cm, r = 15 cm)',
       prompt: 'A body consists of a right circular solid cone of height 18 cm and radius 15 cm placed on a solid hemisphere of radius 15 cm of the same material. Find the position of c.g.',
@@ -846,6 +921,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-am-a5-p4',
+      sheet: 'Assignment 5',
+      qLabel: 'Problem 4',
       subjectId: 'applied-mechanics',
       title: 'A5 · P4 — Frustum of a Solid Cone C.G. (Ø10 cm, Ø5 cm, h = 7.5 cm)',
       prompt: 'The frustrum of a solid cone has base diameter 10 cm, the top diameter 5 cm and height 7.5 cm. Determine the c.g. of the solid.',
@@ -858,6 +935,8 @@ window.ACADEMY_DATA = {
     // ===== Assembly & Testing (Doctor's Question bank2 PDF p.10–12) =====
     {
       id: 'es-at-grad',
+      sheet: 'Question Bank 2',
+      qLabel: 'Problem 1 (p.10)',
       subjectId: 'assembly-testing',
       title: 'Grade Compensation Problem (B.G., Ruling Gradient 1 in 150, Curve 4°)',
       prompt: 'If the ruling gradient is 1 in 150 on a B.G. section with a 4° curve, find the allowable ruling gradient.',
@@ -867,6 +946,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-at-fastenings',
+      sheet: 'Question Bank 2',
+      qLabel: 'Question 2 & 5',
       subjectId: 'assembly-testing',
       title: 'Main Common Fastenings & Bearing Plate Functions',
       prompt: 'What are the main common fastenings used in railway tracks? And state the main functions of bearing plates.',
@@ -876,6 +957,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-at-geom',
+      sheet: 'Question Bank 2',
+      qLabel: 'Question 3 (p.11)',
       subjectId: 'assembly-testing',
       title: 'Main Parameters in Track Geometric Design',
       prompt: 'Mention the main parameters considered when designing railway tracks.',
@@ -885,6 +968,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-at-clip-forces',
+      sheet: 'Question Bank 2',
+      qLabel: 'Question 5a (p.12)',
       subjectId: 'assembly-testing',
       title: 'How Fastening Systems Work & Clip Force Equations',
       prompt: 'Explain with neat sketch idea how a rail fastening system works, and determine the forces applied by the clip (Fh and Fc in terms of Ft, A, B).',
@@ -896,6 +981,8 @@ window.ACADEMY_DATA = {
     // ===== Modernization of Railways =====
     {
       id: 'es-mod-ac-dc',
+      sheet: 'Lecture 4',
+      qLabel: 'Question 1',
       subjectId: 'modernization',
       title: 'Why Low Frequency is Used in AC Electric Traction',
       prompt: 'Explain why low frequency (e.g., 16 2/3 Hz or 25 Hz) is preferred over high frequency in AC railway traction systems.',
@@ -905,6 +992,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-mod-regen',
+      sheet: 'Lecture 4',
+      qLabel: 'Question 2',
       subjectId: 'modernization',
       title: 'Compare Group 1 (Diesel-Electric) vs Group 2 (Electric Traction)',
       prompt: 'Compare Diesel-Electric traction and Network-Fed Electric traction in terms of regenerative braking, maintenance cost, and starting torque/time.',
@@ -916,6 +1005,8 @@ window.ACADEMY_DATA = {
     // ===== Modern Welded Rail =====
     {
       id: 'es-mw-buckling',
+      sheet: 'Lecture 1',
+      qLabel: 'Question 1',
       subjectId: 'modern-welded',
       title: 'Cause & Prevention of Thermal Buckling in LWR',
       prompt: 'Explain why Long Welded Rails (LWR) can buckle in hot weather and list two key engineering factors that prevent buckling.',
@@ -925,6 +1016,8 @@ window.ACADEMY_DATA = {
     },
     {
       id: 'es-mw-fishplate',
+      sheet: 'Question Bank',
+      qLabel: 'Question 1',
       subjectId: 'modern-welded',
       title: 'Why Welded Rails Replace Conventional Fish-Plated Joints',
       prompt: 'State the engineering advantages of Long Welded Rails (LWR) over traditional jointed tracks with fish plates.',
@@ -936,6 +1029,8 @@ window.ACADEMY_DATA = {
     // ===== Testing of Track =====
     {
       id: 'es-tt-tests',
+      sheet: 'Lecture 1',
+      qLabel: 'Question 1',
       subjectId: 'testing-track',
       title: 'Three Major Structural Quality Tests for Railway Rails',
       prompt: 'Name the three major mechanical/structural quality tests performed on railway rails and explain the goal of testing.',
@@ -947,6 +1042,8 @@ window.ACADEMY_DATA = {
     // ===== Diesel Injection =====
     {
       id: 'es-di-inline-cr',
+      sheet: 'Pumps Deck',
+      qLabel: 'Question 1',
       subjectId: 'diesel-injection',
       title: 'Compare In-Line Pump vs Common Rail Injection System',
       prompt: 'Compare the In-Line fuel injection pump and Common Rail system in terms of pressure generation, timing control, and pilot/post injections.',
@@ -958,6 +1055,8 @@ window.ACADEMY_DATA = {
     // ===== English 2 =====
     {
       id: 'es-en-essay',
+      sheet: 'Writing Practice',
+      qLabel: 'Paragraph 1',
       subjectId: 'english-2',
       title: 'Short Technical Paragraph: Importance of Preventive Railway Maintenance',
       prompt: 'Write a clear 4–6 sentence paragraph explaining why preventive maintenance is critical for railway safety and reliability.',

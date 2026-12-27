@@ -417,7 +417,13 @@
                 <input type="number" min="2" max="120" value="15" class="aca-input" id="aca-ex-mins" style="margin-top:4px;" />
               </label>
             </div>
-            <button type="button" class="aca-btn aca-btn-primary" id="aca-ex-start">ابدأ الامتحان الآن</button>
+            <div style="font-weight:800;font-size:0.84rem;">وضع الحل:
+              <div class="ex-mode-row">
+                <label class="ex-mode-lbl"><input type="radio" name="aca-ex-mode" value="instant" checked /> تدريب (يُظهر صح/غلط فوراً)</label>
+                <label class="ex-mode-lbl"><input type="radio" name="aca-ex-mode" value="exam" /> امتحان (النتيجة في الآخر)</label>
+              </div>
+            </div>
+            <button type="button" class="aca-btn aca-btn-primary" id="aca-ex-start">ابدأ الآن</button>
           </div>
         </div>
       `);
@@ -475,10 +481,25 @@
         </div>
         <p style="font-size:1rem;font-weight:800;margin-bottom:14px;direction:auto;line-height:1.55;">${esc(q.q)}</p>
         <div>
-          ${(q.options || []).map((o, i) => `
-            <button type="button" class="aca-opt ${picked === i ? 'selected' : ''}" data-ex-opt="${i}" style="direction:auto;text-align:start;">${esc(o)}</button>
-          `).join('')}
+          ${(q.options || []).map((o, i) => {
+            let cls = '';
+            if (picked != null) {
+              if (activeExam.mode === 'instant') {
+                if (i === q.ans) cls = 'correct';
+                else if (i === picked) cls = 'wrong';
+              } else if (i === picked) {
+                cls = 'selected';
+              }
+            }
+            return `<button type="button" class="aca-opt ${cls}" data-ex-opt="${i}" style="direction:auto;text-align:start;">${esc(o)}</button>`;
+          }).join('')}
         </div>
+        ${(picked != null && activeExam.mode === 'instant') ? `
+          <div style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid ${picked === q.ans ? '#138a5e' : '#c62d26'};background:${picked === q.ans ? 'rgba(19,138,94,0.1)' : 'rgba(198,45,38,0.09)'};font-size:0.84rem;font-weight:700;">
+            ${picked === q.ans ? '✅ إجابة صحيحة!' : `❌ إجابة غير صحيحة — الصحيح: ${esc(q.options[q.ans])}`}
+            ${q.idea ? `<div style="margin-top:4px;font-weight:500;opacity:0.9;">${esc(q.idea)}</div>` : ''}
+          </div>
+        ` : (picked != null ? `<div style="margin-top:8px;font-size:0.8rem;font-weight:700;color:#b45309;">✓ تم تسجيل اختيارك لهذا السؤال — النتيجة النهائية عند الضغط على «إنهاء وتصحيح».</div>` : '')}
         <div style="display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap;">
           <button type="button" class="aca-btn aca-btn-ghost" id="aca-ex-prev" ${activeExam.idx === 0 ? 'disabled' : ''}>السابق</button>
           <div style="display:flex;gap:8px;">
@@ -1345,12 +1366,21 @@
     }
   }
 
+  let esSheetFilter = 'all';
+
   function renderEssay(root) {
     const all = (window.ACADEMY_DATA && window.ACADEMY_DATA.essayQuestions) || [];
     const subjIds = [...new Set(all.map(x => x.subjectId))];
     const counts = {};
     all.forEach(x => { counts[x.subjectId] = (counts[x.subjectId] || 0) + 1; });
-    const filtered = esSubjFilter === 'all' ? all : all.filter(x => x.subjectId === esSubjFilter);
+
+    // Default to first subject if 'all' clicked first time so sheet tree is immediately clear
+    if (!subjIds.includes(esSubjFilter)) esSubjFilter = subjIds[0] || 'all';
+    const subjQs = all.filter(x => x.subjectId === esSubjFilter);
+    const sheets = [...new Set(subjQs.map(x => x.sheet || 'General'))];
+    if (esSheetFilter !== 'all' && !sheets.includes(esSheetFilter)) esSheetFilter = sheets[0] || 'all';
+
+    const filtered = esSheetFilter === 'all' ? subjQs : subjQs.filter(x => (x.sheet || 'General') === esSheetFilter);
     const q = filtered.find(x => x.id === esId) || filtered[0];
     if (q) esId = q.id;
     const photo = q ? esPhoto[q.id] : null;
@@ -1358,34 +1388,40 @@
     root.innerHTML = shellHTML(`
       <div class="occ-studio">
         <aside class="occ-sidebar aca-card" style="padding:12px;">
-          <div style="font-size:0.78rem;font-weight:900;opacity:0.72;margin-bottom:4px;padding:0 4px;">Subject</div>
-          <button type="button" class="occ-subj-btn ${esSubjFilter === 'all' ? 'active' : ''}" data-es-subj="all">
-            <span>All Subjects</span><span class="occ-subj-cnt">${all.length}</span>
-          </button>
-          ${subjIds.map(sid => `
-            <button type="button" class="occ-subj-btn ${esSubjFilter === sid ? 'active' : ''}" data-es-subj="${esc(sid)}">
-              <span>${esc(enSubjName(sid))}</span><span class="occ-subj-cnt">${counts[sid] || 0}</span>
-            </button>
-          `).join('')}
+          <div style="font-size:0.78rem;font-weight:900;opacity:0.72;margin-bottom:6px;padding:0 4px;">Subject → Sheet</div>
+          ${subjIds.map(sid => {
+            const isOpen = esSubjFilter === sid;
+            const sSheets = isOpen ? [...new Set(all.filter(x => x.subjectId === sid).map(x => x.sheet || 'General'))] : [];
+            return `
+              <button type="button" class="occ-subj-btn ${isOpen ? 'active' : ''}" data-es-subj="${esc(sid)}">
+                <span>${esc(enSubjName(sid))}</span><span class="occ-subj-cnt">${counts[sid] || 0}</span>
+              </button>
+              ${isOpen ? `
+                <div class="es-sheet-group">
+                  ${sSheets.map(sh => {
+                    const shCnt = all.filter(x => x.subjectId === sid && (x.sheet || 'General') === sh).length;
+                    return `<button type="button" class="es-sheet-btn ${esSheetFilter === sh ? 'active' : ''}" data-es-sheet="${esc(sh)}"><span>${esc(sh)}</span><span>${shCnt}</span></button>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+            `;
+          }).join('')}
         </aside>
 
         <div class="aca-card">
           ${!q ? '<p>لا توجد أسئلة مقالي لهذه المادة بعد.</p>' : `
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-              <div>
-                <span class="aca-badge">${esc(enSubjName(q.subjectId))}</span>
-                <h2 style="font-weight:900;font-size:1.08rem;margin-top:6px;">✍️ ${esc(q.title)}</h2>
-              </div>
-              <select class="aca-select" id="es-pick" style="max-width:290px;">
-                ${filtered.map(x => `<option value="${esc(x.id)}" ${x.id === q.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
-              </select>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <span class="aca-badge">${esc(enSubjName(q.subjectId))} • ${esc(q.sheet || 'General')} • ${esc(q.qLabel || '')}</span>
             </div>
 
-            <p style="font-size:0.94rem;font-weight:700;line-height:1.65;margin-bottom:10px;">${esc(q.prompt)}</p>
-            ${q.imgSrc ? `<div class="es-img-box"><img src="${esc(q.imgSrc)}" alt="${esc(q.title)}" /></div>` : ''}
-            <div class="aca-source-note" style="margin-bottom:12px;">📌 المصدر: <strong>${esc(q.source || '')}</strong></div>
+            <div class="es-q-pills">
+              ${filtered.map((x, i) => `<button type="button" class="es-q-pill ${x.id === q.id ? 'active' : ''}" data-es-qid="${esc(x.id)}">${esc(x.qLabel || ('Question ' + (i + 1)))}</button>`).join('')}
+            </div>
 
-            <label style="font-size:0.82rem;font-weight:800;display:block;margin-bottom:6px;">اكتب إجابتك / خطوات الحل:</label>
+            <p style="font-size:0.98rem;font-weight:700;line-height:1.7;margin-bottom:12px;direction:auto;">${esc(q.prompt)}</p>
+            ${q.imgSrc ? `<div class="es-img-box"><img src="${esc(q.imgSrc)}" alt="problem figure" /></div>` : ''}
+
+            <label style="font-size:0.82rem;font-weight:800;display:block;margin:12px 0 6px;">اكتب إجابتك / خطوات الحل:</label>
             <textarea class="es-textarea" id="es-ans-txt" dir="auto" placeholder="اكتب فكرة الإجابة أو خطوات الحل (عربي أو إنجليزي)...">${esc(esTyped[q.id] || '')}</textarea>
 
             <div class="es-upload-bar">
@@ -1408,10 +1444,22 @@
     `);
 
     root.querySelectorAll('[data-es-subj]').forEach(b => b.addEventListener('click', () => {
-      esSubjFilter = b.dataset.esSubj; esId = null; renderEssay(root);
+      esSubjFilter = b.dataset.esSubj;
+      const firstSheets = [...new Set(all.filter(x => x.subjectId === esSubjFilter).map(x => x.sheet || 'General'))];
+      esSheetFilter = firstSheets[0] || 'all';
+      esId = null;
+      renderEssay(root);
+    }));
+    root.querySelectorAll('[data-es-sheet]').forEach(b => b.addEventListener('click', () => {
+      esSheetFilter = b.dataset.esSheet;
+      esId = null;
+      renderEssay(root);
+    }));
+    root.querySelectorAll('[data-es-qid]').forEach(b => b.addEventListener('click', () => {
+      esId = b.dataset.esQid;
+      renderEssay(root);
     }));
     if (!q) return;
-    root.querySelector('#es-pick')?.addEventListener('change', (e) => { esId = e.target.value; renderEssay(root); });
     root.querySelector('#es-ans-txt')?.addEventListener('input', (e) => { esTyped[q.id] = e.target.value; });
     root.querySelector('#es-photo-inp')?.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1558,7 +1606,9 @@
             const j = Math.floor(Math.random() * (i + 1));
             [pool[i], pool[j]] = [pool[j], pool[i]];
           }
-          activeExam = { subjId, qs: pool.slice(0, Math.min(count, pool.length)), answers: {}, idx: 0, secsLeft: mins * 60, done: false };
+          const modeEl = root.querySelector('input[name="aca-ex-mode"]:checked');
+          const mode = (modeEl && modeEl.value) || 'instant';
+          activeExam = { subjId, mode, qs: pool.slice(0, Math.min(count, pool.length)), answers: {}, idx: 0, secsLeft: mins * 60, done: false };
           stopExamTimer();
           examTimerId = setInterval(() => {
             if (!activeExam || activeExam.done) { stopExamTimer(); return; }
