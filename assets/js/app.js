@@ -72,7 +72,19 @@
   function loadProgress() {
     try {
       let raw = null; try { raw = localStorage.getItem(STORE_KEY); } catch (_) {}
-      return raw ? JSON.parse(raw) : {};
+      const main = raw ? JSON.parse(raw) : {};
+      let legRaw = null; try { legRaw = localStorage.getItem('rsl_progress_v1'); } catch (_) {}
+      const leg = legRaw ? JSON.parse(legRaw) : null;
+      if (leg && typeof leg === 'object' && !Array.isArray(leg)) {
+        const out = { ...main };
+        for (const sid of Object.keys(leg)) {
+          if (leg[sid] && typeof leg[sid] === 'object') {
+            out[sid] = { ...(leg[sid]), ...(out[sid] || {}) };
+          }
+        }
+        return out;
+      }
+      return (main && typeof main === 'object' && !Array.isArray(main)) ? main : {};
     } catch (_) {
       return {};
     }
@@ -1663,6 +1675,17 @@
 
   window.RSL_OPEN_READER = openReader;
   window.RSL_RENDER_EVAL = renderEvalPanel;
+  window.RSL_REFRESH_PROGRESS = function () {
+    state.progress = loadProgress();
+    window.RSL_BRANCH = getBranch();
+    renderBranchBar();
+    renderShelf();
+    renderEvalPanel();
+    if (state.currentSubjectId) {
+      const subj = getSubject(state.currentSubjectId);
+      if (subj) renderSubjectView(subj);
+    }
+  };
   function closeReader() {
     $('#reader-modal').classList.remove('open');
     document.body.style.overflow = '';

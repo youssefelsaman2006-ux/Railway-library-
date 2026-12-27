@@ -77,13 +77,18 @@
   function loadState() {
     const raw = U.readJSON(STORE_KEY, null);
     if (!raw || typeof raw !== 'object') return defaultState();
-    return Object.assign(defaultState(), raw);
+    const merged = Object.assign(defaultState(), raw);
+    if (raw.formulaDone && typeof raw.formulaDone === 'object' && !Array.isArray(raw.formulaDone)) {
+      merged.formulasDone = Object.assign({}, raw.formulaDone, merged.formulasDone || {});
+      delete merged.formulaDone;
+    }
+    return merged;
   }
 
   function saveState(st) {
     // Keep synced payload strictly compact (< 25 KB) for Firestore safety
     if (st.examAttempts.length > 40) st.examAttempts = st.examAttempts.slice(-40);
-    if (st.recent.length > 20) st.recent = st.recent.slice(-20);
+    if (st.recent.length > 20) st.recent = st.recent.slice(0, 20);
     if (st.activityDays.length > 180) st.activityDays = st.activityDays.slice(-180);
     U.writeJSON(STORE_KEY, st);
     try { localStorage.setItem('rsl_last_local_change', String(Date.now())); } catch {}
@@ -1288,7 +1293,7 @@
       const cands = [f.answer, ...(f.aliases || [])].map(clean);
       const ok = raw && cands.some(c => raw === c || (c.length >= 2 && raw.includes(c)));
       const cur = loadState();
-      cur.formulaDone[f.id] = { ok, at: Date.now() };
+      cur.formulasDone[f.id] = { ok, at: Date.now() };
       logActivity(cur, `${ok ? 'إتقان قانون كتابةً' : 'مراجعة قانون'}: ${f.title}`, 'formulas');
       saveState(cur);
       root.querySelector('#fm-res').innerHTML = ok
@@ -1305,7 +1310,7 @@
         else if (b.dataset.fmCh === pick && !ok) b.classList.add('wrong');
       });
       const cur = loadState();
-      cur.formulaDone[f.id] = { ok, at: Date.now() };
+      cur.formulasDone[f.id] = { ok, at: Date.now() };
       logActivity(cur, `${ok ? 'إتقان قانون' : 'مراجعة قانون'}: ${f.title}`, 'formulas');
       saveState(cur);
       root.querySelector('#fm-res').innerHTML = ok ? '<strong>✅ ممتاز! الإجابة صحيحة.</strong>' : `<strong>❌ الإجابة الصحيحة:</strong> <span dir="ltr">${esc(f.answer)}</span>`;
@@ -1654,7 +1659,14 @@
     handleHashRoute();
   }
 
-  window.RSL_ACADEMY = { open: openAcademy, close: closeAcademy };
+  function refreshAcademyView() {
+    const root = document.getElementById('view-academy');
+    if (!root || root.hidden) return;
+    if (currentTab === 'exam' && activeExam && !activeExam.done) return;
+    render();
+  }
+
+  window.RSL_ACADEMY = { open: openAcademy, close: closeAcademy, refresh: refreshAcademyView };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();

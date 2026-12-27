@@ -121,13 +121,14 @@
   function computeProgressStats() {
     const data = window.STUDY_DATA;
     if (!data || !Array.isArray(data.subjects)) return { done: 0, total: 0, pct: 0, qTotal: 0 };
-    const prog = readJSON(KEYS.PROGRESS, {});
+    const mainProg = readJSON('railway_lib_progress_v1', {});
+    const legProg = readJSON(KEYS.PROGRESS, {});
     let done = 0, total = 0, qTotal = 0;
     for (const s of data.subjects) {
       const items = [...(s.headlineDocs || []), ...(s.lectures || []), ...(s.assignments || [])];
       total += items.length;
       qTotal += (s.questions || []).length;
-      const sp = prog[s.id] || {};
+      const sp = { ...(legProg[s.id] || {}), ...(mainProg[s.id] || {}) };
       for (const it of items) {
         if (sp[it.id]) done++;
       }
@@ -589,8 +590,14 @@
     ta.addEventListener('input', () => { writeJSON(KEYS.NOTES, ta.value); idbSet('notes', ta.value); });
 
     el.querySelector('#rsl-export-btn').addEventListener('click', () => {
+      const allKeys = [...Object.values(KEYS), 'railway_lib_progress_v1', 'rsl_wrong_qs_v1', 'rsl_fc_state_v1', 'rsl_branch_v1'];
       const payload = { version: 1, exportedAt: new Date().toISOString(), data: {} };
-      for (const k of Object.values(KEYS)) payload.data[k] = readJSON(k, null);
+      for (const k of allKeys) {
+        const raw = localStorage.getItem(k);
+        if (raw !== null) {
+          try { payload.data[k] = JSON.parse(raw); } catch { payload.data[k] = raw; }
+        }
+      }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -609,8 +616,12 @@
         try {
           const parsed = JSON.parse(reader.result);
           const bag = parsed.data || parsed;
-          for (const k of Object.values(KEYS)) {
-            if (bag[k] !== undefined && bag[k] !== null) writeJSON(k, bag[k]);
+          const allKeys = [...Object.values(KEYS), 'railway_lib_progress_v1', 'rsl_wrong_qs_v1', 'rsl_fc_state_v1', 'rsl_branch_v1'];
+          for (const k of allKeys) {
+            if (bag[k] !== undefined && bag[k] !== null) {
+              if (typeof bag[k] === 'string') localStorage.setItem(k, bag[k]);
+              else writeJSON(k, bag[k]);
+            }
           }
           alert('تم استيراد بياناتك بنجاح! هتتحدث الصفحة دلوقتي.');
           location.reload();
