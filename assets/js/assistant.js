@@ -561,15 +561,11 @@
   }
 
   function renderSimpleMarkdown(text) {
-    let out = esc(cleanLatex(text));
-    // Clean superscripts & subscripts (e.g. x^{2} -> <sup>2</sup>, A_{i} -> <sub>i</sub>)
-    out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
-    out = out.replace(/\^(-?[0-9A-Za-z]+)/g, '<sup>$1</sup>');
-    out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
-    out = out.replace(/\b([A-Za-zΑ-Ωα-ω])_([0-9A-Za-z]{1,3})\b/g, '$1<sub>$2</sub>');
-    out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    out = out.replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.08);padding:1px 4px;border-radius:4px;">$1</code>');
-    // Stacked fractions: [كسر: numerator | denominator]
+    if (window.RSL_UTILS && typeof window.RSL_UTILS.formatRichMath === 'function') {
+      return window.RSL_UTILS.formatRichMath(text);
+    }
+    let out = esc(cleanLatex(text).replace(/^[ \t]*#{1,6}[ \t]+/gm, ''));
+    out = out.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>').replace(/\*/g, '');
     out = out.replace(/\[كسر:\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\]/g, (m, num, den) => (
       '<span class="rsl-frac" dir="ltr"><span class="rsl-num">' + num.trim() + '</span><span class="rsl-den">' + den.trim() + '</span></span>'
     ));

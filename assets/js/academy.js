@@ -8,6 +8,7 @@
  * ===================================================================== */
 (function () {
   'use strict';
+  const fmtMath = (s) => (window.RSL_UTILS && window.RSL_UTILS.formatRichMath) ? window.RSL_UTILS.formatRichMath(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const EN_SUBJECT = {
     'applied-mechanics': 'Applied Mechanics',
     'modernization': 'Modernization of Railways',
@@ -1244,7 +1245,7 @@
                   ${drillsShown.map((x, i) => `<option value="${i}" ${i === fmIdx ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
                 </select>
               </div>
-              <div style="text-align:center;padding:18px;border-radius:14px;background:#171412;color:#f6c453;font-size:1.25rem;font-weight:900;direction:ltr;margin-bottom:10px;">${esc(f.formula)}</div>
+              <div style="text-align:center;padding:18px;border-radius:14px;background:#171412;color:#f6c453;font-size:1.25rem;font-weight:900;direction:ltr;margin-bottom:10px;">${fmtMath(f.formula)}</div>
               <p style="font-size:0.84rem;opacity:0.84;margin-bottom:10px;">تلميح: ${esc(f.missingHint)}</p>
               <div class="fm-blank-row">
                 <input type="text" class="aca-input fm-blank-inp" id="fm-blank-inp" placeholder="اكتب الجزء الناقص هنا [ ? ] لاختبار نفسك..." />
@@ -1252,7 +1253,7 @@
               </div>
               <div style="font-size:0.78rem;opacity:0.7;margin-bottom:6px;">أو اختر من الاختيارات:</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-                ${(f.choices || []).map(ch => `<button type="button" class="aca-opt" data-fm-ch="${esc(ch)}" style="direction:ltr;text-align:center;font-weight:800;">${esc(ch)}</button>`).join('')}
+                ${(f.choices || []).map(ch => `<button type="button" class="aca-opt" data-fm-ch="${fmtMath(ch)}" style="direction:ltr;text-align:center;font-weight:800;">${fmtMath(ch)}</button>`).join('')}
               </div>
               <div id="fm-res" style="margin-top:10px;font-size:0.84rem;"></div>
               <div class="aca-source-note" style="margin-top:10px;">📌 ${esc(f.units)} • المصدر: <strong>${esc(f.source)}</strong></div>
@@ -1267,7 +1268,7 @@
                 <div class="fm-ref-card">
                   <span class="aca-badge" style="margin-bottom:6px;">${esc(enSubjName(c.subjectId))}</span>
                   <div style="font-weight:900;font-size:0.88rem;margin-bottom:6px;">${esc(c.title)}</div>
-                  ${(c.items || []).map(it => `<div class="fm-ref-item">${esc(typeof it === 'string' ? it : (it.eq || it.formula || JSON.stringify(it)))}</div>`).join('')}
+                  ${(c.items || []).map(it => `<div class="fm-ref-item">${fmtMath(typeof it === 'string' ? it : (it.eq || it.formula || JSON.stringify(it)))}</div>`).join('')}
                 </div>
               `).join('')}
             </div>
@@ -1331,13 +1332,20 @@
     renderEssay(root);
     try {
       const prompt = [
-        'أنت أستاذ هندسة سكك حديدية تصحح سؤال مقالي / مسألة هندسية.',
-        'قيّم إجابة الطالب حسب المعنى والفكرة الصحيحة (وليس الحفظ الحرفي!) — ولو رفع صورة حل مكتوب بخط اليد اقرأها وقيّم خطواته والناتج النهائي.',
-        `السؤال: ${q.title}\n${q.prompt}`,
-        `معيار التصحيح / الإجابة النموذجية: ${q.modelAnswer}\nRubric: ${q.rubric || ''}`,
+        `أنت أستاذ هندسة سكك حديدية تدقق تصحيح سؤال في مادة (${enSubjName(q.subjectId)}).`,
+        'قواعد صارمة للتصحيح (تسري على جميع المواد):',
+        '1. التزم حرفياً بـ "الإجابة النموذجية ومعيار التصحيح الموثق" أدناه، وراجع كل خطوة وتعويض رقمي وإشارة ووحدة بدقة شديدة — لا تخترع أسماء قوانين أو معلومات غير موجودة في الإجابة النموذجية.',
+        '2. لو الطالب رفع صورة حل مكتوب بخط اليد: اقرأ كل رقم وكل معادلة بعناية (انتبه لاحتمال تبديل مكان القيم في البسط أو المقام أو الإشارات أو أخطاء الآلة الحاسبة)، وقارن خطواته خطوة بخطوة بالحل النموذجي.',
+        '3. لا تعتبر التقريب الأدق خطأ أبداً! مثلاً إذا كان الناتج الموثق 94.22 وكتب الطالب 94.217، فإجابته صحيحة وممتازة وأدق من التقريب.',
+        '4. إذا كان حله صحيحاً بالكامل أو يحمل نفس المعنى الهندسي الصحيح فاعطه الدرجة الكاملة بوضوح ولا تختلق أخطاء.',
+        '5. ممنوع تماماً استخدام رموز الماركداون مثل النجوم (*) أو (**) أو الهاشتاج (#) أو علامات الكود (`) أو رمز ($). اكتب عناوين عادية ونظيفة فقط.',
+        '6. عند كتابة أي كسر أو قسمة في المعادلات، اكتبه بصيغة [كسر: البسط | المقام] ليظهر للطالب ككسر حقيقي بسط على مقام.',
+        `السؤال (${q.sheet || 'General'} - ${q.qLabel || ''}): ${q.prompt}`,
+        `الإجابة النموذجية الموثقة (المرجع الأساسي للتصحيح):\n${q.modelAnswer}`,
+        q.rubric ? `معيار التصحيح الإضافي:\n${q.rubric}` : '',
         text ? `إجابة الطالب المكتوبة:\n${text}` : 'الطالب رفع صورة لحله المكتوب بخط اليد.',
-        'أعطِ التقييم بهذا التنسيق البسيط:\n- التقدير من 10\n- اللي صح في إجابتك\n- اللي ناقص أو محتاج تعديل (إن وجد)\n- نصيحة سريعة'
-      ].join('\n\n');
+        'أعطِ التقييم بهذا التنسيق البسيط وبدون أي نجوم أو هاشتاج:\nالتقدير: X من 10\nاللي صح في إجابتك:\n- ...\nاللي محتاج تعديل (إن وجد فعلاً):\n- ...\nنصيحة سريعة:'
+      ].filter(Boolean).join('\n\n');
 
       const res = await fetch(AI_WORKER_URL, {
         method: 'POST',
@@ -1418,7 +1426,7 @@
               ${filtered.map((x, i) => `<button type="button" class="es-q-pill ${x.id === q.id ? 'active' : ''}" data-es-qid="${esc(x.id)}">${esc(x.qLabel || ('Question ' + (i + 1)))}</button>`).join('')}
             </div>
 
-            <p style="font-size:0.98rem;font-weight:700;line-height:1.7;margin-bottom:12px;direction:auto;">${esc(q.prompt)}</p>
+            <p style="font-size:0.98rem;font-weight:700;line-height:1.7;margin-bottom:12px;direction:auto;">${fmtMath(q.prompt)}</p>
             ${q.imgSrc ? `<div class="es-img-box"><img src="${esc(q.imgSrc)}" alt="problem figure" /></div>` : ''}
 
             <label style="font-size:0.82rem;font-weight:800;display:block;margin:12px 0 6px;">اكتب إجابتك / خطوات الحل:</label>
@@ -1436,8 +1444,8 @@
               <button type="button" class="aca-btn aca-btn-ghost" id="es-toggle-model">${esShowModel[q.id] ? 'إخفاء الإجابة النموذجية' : 'إظهار الإجابة النموذجية'}</button>
             </div>
 
-            ${esAiResult[q.id] ? `<div class="es-ai-box"><strong>🤖 تقييم الـ AI:</strong>\n${esc(esAiResult[q.id])}</div>` : ''}
-            ${esShowModel[q.id] ? `<div class="es-model-box"><strong>✅ الإجابة النموذجية:</strong>\n${esc(q.modelAnswer)}</div>` : ''}
+            ${esAiResult[q.id] ? `<div class="es-ai-box"><strong>🤖 تقييم الـ AI:</strong>\n${fmtMath(esAiResult[q.id])}</div>` : ''}
+            ${esShowModel[q.id] ? `<div class="es-model-box"><strong>✅ الإجابة النموذجية:</strong>\n${fmtMath(q.modelAnswer)}</div>` : ''}
           `}
         </div>
       </div>
