@@ -16,6 +16,7 @@
     'assembly-testing': 'Assembly & Testing',
     'english-2': 'English 2',
     'diesel-injection': 'Diesel Injection',
+    'rolling-stock': 'Rolling Stock',
     'custom': 'My Uploaded Diagrams'
   };
   function enSubjName(id, fallback) {
@@ -393,19 +394,19 @@
     });
   }
 
-  // ==================== 2. EXAM SIMULATOR (ALL 618 REAL QUESTIONS) ====================
+  // ==================== 2. EXAM SIMULATOR (ALL 618 REAL QUESTIONS + JUMP PILLS) ====================
   function renderExam(root) {
     if (!activeExam) {
       const subjs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
       root.innerHTML = shellHTML(`
         <div class="aca-card" style="max-width:700px;margin:0 auto;">
-          <h2 style="font-weight:900;margin-bottom:6px;">📝 Exam Simulator (محاكي الامتحانات)</h2>
-          <p style="font-size:0.86rem;opacity:0.78;margin-bottom:16px;">يسحب أسئلة عشوائية مباشرة من نفس بنك الـ <strong>${getAllQuestions('all').length} سؤالاً</strong> الموثّقة في الموقع (MCQ + صح/خطأ) بدون أي تكرار.</p>
+          <h2 style="font-weight:900;margin-bottom:6px;">📝 Exam Simulator</h2>
+          <p style="font-size:0.86rem;opacity:0.78;margin-bottom:16px;">يسحب أسئلة عشوائية مباشرة من نفس بنك الـ <strong>${getAllQuestions('all').length} سؤالاً</strong> الموثّقة في الموقع (MCQ + True/False) بدون أي تكرار.</p>
           <div style="display:grid;gap:12px;">
-            <label style="font-weight:800;font-size:0.84rem;">المادة:
+            <label style="font-weight:800;font-size:0.84rem;">Subject:
               <select class="aca-select" id="aca-ex-subj" style="margin-top:4px;">
-                <option value="all">امتحان شامل لكل المواد (${getAllQuestions('all').length} سؤال)</option>
-                ${subjs.map(s => `<option value="${esc(s.id)}">${esc(s.title)} (${(s.questions || []).length} سؤال)</option>`).join('')}
+                <option value="all">All Subjects (${getAllQuestions('all').length} Qs)</option>
+                ${subjs.map(s => `<option value="${esc(s.id)}">${esc(enSubjName(s.id, s.title))} (${(s.questions || []).length} Qs)</option>`).join('')}
               </select>
             </label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -420,33 +421,6 @@
           </div>
         </div>
       `);
-      root.querySelector('#aca-ex-start')?.addEventListener('click', () => {
-        const subjId = root.querySelector('#aca-ex-subj').value;
-        const count = Math.max(5, Math.min(100, parseInt(root.querySelector('#aca-ex-count').value, 10) || 15));
-        const mins = Math.max(2, Math.min(120, parseInt(root.querySelector('#aca-ex-mins').value, 10) || 15));
-        const pool = getAllQuestions(subjId).slice();
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
-        }
-        activeExam = {
-          subjId,
-          qs: pool.slice(0, Math.min(count, pool.length)),
-          answers: {},
-          idx: 0,
-          secsLeft: mins * 60,
-          done: false
-        };
-        stopExamTimer();
-        examTimerId = setInterval(() => {
-          if (!activeExam || activeExam.done) { stopExamTimer(); return; }
-          activeExam.secsLeft -= 1;
-          const el = document.getElementById('aca-ex-timer');
-          if (el) el.textContent = U.fmtTimer(activeExam.secsLeft);
-          if (activeExam.secsLeft <= 0) finishExam(root);
-        }, 1000);
-        renderExam(root);
-      });
       return;
     }
 
@@ -460,12 +434,12 @@
         return `
           <div class="aca-card" style="margin-bottom:10px;border-inline-start:4px solid ${ok ? '#138a5e' : '#dc2626'};">
             <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
-              <span class="aca-badge">${esc(q.subjectTitle)} • ${esc(q.sheet)}</span>
+              <span class="aca-badge">${esc(enSubjName(q.subjectId, q.subjectTitle))} • ${esc(q.sheet)}</span>
               <strong style="color:${ok ? '#138a5e' : '#dc2626'};">${ok ? '✓ صحيح' : '✗ خطأ'}</strong>
             </div>
             <p style="font-weight:800;margin-bottom:6px;direction:auto;">${i + 1}. ${esc(q.q)}</p>
             <div style="font-size:0.84rem;">إجابتك: <strong>${pick != null ? esc(q.options[pick]) : 'لم تُجب'}</strong> • الصحيحة: <strong style="color:#138a5e;">${esc(q.options[q.ans])}</strong></div>
-            ${q.idea ? `<div class="aca-src">${esc(q.idea)}</div>` : ''}
+            ${q.idea ? `<div class="aca-source-note" style="margin-top:6px;">${esc(q.idea)}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -483,44 +457,39 @@
         </div>
         ${reviewHTML}
       `);
-      root.querySelector('#aca-ex-new')?.addEventListener('click', () => { activeExam = null; renderExam(root); });
       return;
     }
 
     const q = activeExam.qs[activeExam.idx];
     const picked = activeExam.answers[activeExam.idx];
+    const answeredCount = Object.keys(activeExam.answers).length;
     root.innerHTML = shellHTML(`
-      <div class="aca-card" style="max-width:780px;margin:0 auto;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <span class="aca-badge">سؤال ${activeExam.idx + 1} / ${activeExam.qs.length} • ${esc(q.subjectTitle)}</span>
+      <div class="aca-card" style="max-width:820px;margin:0 auto;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <span class="aca-badge">Q ${activeExam.idx + 1} / ${activeExam.qs.length} • ${esc(enSubjName(q.subjectId, q.subjectTitle))} • Answered: ${answeredCount}</span>
           <strong id="aca-ex-timer" style="font-size:1rem;direction:ltr;color:#e29d27;">${U.fmtTimer(activeExam.secsLeft)}</strong>
         </div>
-        <div class="aca-prog" style="margin-bottom:16px;"><span style="width:${Math.round(((activeExam.idx + 1) / activeExam.qs.length) * 100)}%"></span></div>
-        <p style="font-size:1rem;font-weight:800;margin-bottom:14px;direction:auto;">${esc(q.q)}</p>
+        <div class="aca-prog" style="margin-bottom:12px;"><span style="width:${Math.round((answeredCount / Math.max(1, activeExam.qs.length)) * 100)}%"></span></div>
+        <div class="ex-jump-row">
+          ${activeExam.qs.map((_, i) => `<button type="button" class="ex-jump-btn ${i === activeExam.idx ? 'is-cur' : (activeExam.answers[i] != null ? 'is-ans' : '')}" data-ex-jump="${i}">${i + 1}</button>`).join('')}
+        </div>
+        <p style="font-size:1rem;font-weight:800;margin-bottom:14px;direction:auto;line-height:1.55;">${esc(q.q)}</p>
         <div>
           ${(q.options || []).map((o, i) => `
-            <button type="button" class="aca-opt ${picked === i ? 'selected' : ''}" data-ex-opt="${i}">${esc(o)}</button>
+            <button type="button" class="aca-opt ${picked === i ? 'selected' : ''}" data-ex-opt="${i}" style="direction:auto;text-align:start;">${esc(o)}</button>
           `).join('')}
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap;">
           <button type="button" class="aca-btn aca-btn-ghost" id="aca-ex-prev" ${activeExam.idx === 0 ? 'disabled' : ''}>السابق</button>
           <div style="display:flex;gap:8px;">
+            <button type="button" class="aca-btn aca-btn-ghost" id="aca-ex-new">إلغاء</button>
             ${activeExam.idx < activeExam.qs.length - 1
-              ? `<button type="button" class="aca-btn aca-btn-primary" id="aca-ex-next">التالي</button>`
+              ? `<button type="button" class="aca-btn aca-btn-primary" id="aca-ex-next">التالي ←</button>`
               : `<button type="button" class="aca-btn aca-btn-amber" id="aca-ex-finish">إنهاء وتصحيح</button>`}
           </div>
         </div>
       </div>
     `);
-    root.querySelectorAll('[data-ex-opt]').forEach((b) => {
-      b.addEventListener('click', () => {
-        activeExam.answers[activeExam.idx] = parseInt(b.dataset.exOpt, 10);
-        renderExam(root);
-      });
-    });
-    root.querySelector('#aca-ex-prev')?.addEventListener('click', () => { activeExam.idx--; renderExam(root); });
-    root.querySelector('#aca-ex-next')?.addEventListener('click', () => { activeExam.idx++; renderExam(root); });
-    root.querySelector('#aca-ex-finish')?.addEventListener('click', () => finishExam(root));
   }
 
   function finishExam(root) {
@@ -539,12 +508,11 @@
     });
     const pct = Math.round((score / Math.max(1, activeExam.qs.length)) * 100);
     st.examAttempts.push({ ts: Date.now(), subj: activeExam.subjId, total: activeExam.qs.length, score, pct });
-    logActivity(st, `امتحان ${activeExam.subjId === 'all' ? 'شامل' : activeExam.subjId}: ${score}/${activeExam.qs.length} (${pct}%)`, 'exam');
+    logActivity(st, `امتحان ${activeExam.subjId === 'all' ? 'شامل' : enSubjName(activeExam.subjId)}: ${score}/${activeExam.qs.length} (${pct}%)`, 'exam');
     saveState(st);
     renderExam(root);
   }
 
-  // ==================== 3. IMAGE OCCLUSION (Educational Illustrations + Local Custom Upload) ====================
   // ==================== 3. PRO IMAGE OCCLUSION STUDIO (REAL LECTURE DIAGRAMS) ====================
   const AI_WORKER_URL = 'https://railway-ai.youssefelsaman2006.workers.dev';
   let occSubjectFilter = 'all';
@@ -945,7 +913,7 @@
           ${!sc ? '<p>لا توجد سيناريوهات لهذه المادة.</p>' : `
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
               <div>
-                <span class="aca-badge">${esc(enSubjName(sc.subjectId))}</span>
+                <span class="aca-badge">${esc(sc.category || enSubjName(sc.subjectId))}</span> <span class="aca-badge ${sc.scope === 'industry' ? 'aca-badge-ind' : ''}">${sc.scope === 'industry' ? 'General Railway • معرفة عامة' : 'Syllabus • المنهج'}</span>
                 <h2 style="font-weight:900;margin-top:6px;">⚠️ ${esc(sc.title)}</h2>
                 <div style="font-size:0.8rem;opacity:0.75;direction:ltr;text-align:right;">${esc(sc.enTitle || '')}</div>
               </div>
@@ -1257,6 +1225,11 @@
               </div>
               <div style="text-align:center;padding:18px;border-radius:14px;background:#171412;color:#f6c453;font-size:1.25rem;font-weight:900;direction:ltr;margin-bottom:10px;">${esc(f.formula)}</div>
               <p style="font-size:0.84rem;opacity:0.84;margin-bottom:10px;">تلميح: ${esc(f.missingHint)}</p>
+              <div class="fm-blank-row">
+                <input type="text" class="aca-input fm-blank-inp" id="fm-blank-inp" placeholder="اكتب الجزء الناقص هنا [ ? ] لاختبار نفسك..." />
+                <button type="button" class="aca-btn aca-btn-primary" id="fm-blank-check">تحقق</button>
+              </div>
+              <div style="font-size:0.78rem;opacity:0.7;margin-bottom:6px;">أو اختر من الاختيارات:</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
                 ${(f.choices || []).map(ch => `<button type="button" class="aca-opt" data-fm-ch="${esc(ch)}" style="direction:ltr;text-align:center;font-weight:800;">${esc(ch)}</button>`).join('')}
               </div>
@@ -1286,6 +1259,20 @@
       fmSubjFilter = b.dataset.fmSubj; fmIdx = 0; renderFormulas(root);
     }));
     root.querySelector('#fm-pick')?.addEventListener('change', (e) => { fmIdx = parseInt(e.target.value, 10); renderFormulas(root); });
+    root.querySelector('#fm-blank-check')?.addEventListener('click', () => {
+      if (!f) return;
+      const raw = (root.querySelector('#fm-blank-inp').value || '').toLowerCase().replace(/[\s×*·_()]/g, '');
+      const clean = (x) => String(x || '').toLowerCase().replace(/[\s×*·_()]/g, '');
+      const cands = [f.answer, ...(f.aliases || [])].map(clean);
+      const ok = raw && cands.some(c => raw === c || (c.length >= 2 && raw.includes(c)));
+      const cur = loadState();
+      cur.formulaDone[f.id] = { ok, at: Date.now() };
+      logActivity(cur, `${ok ? 'إتقان قانون كتابةً' : 'مراجعة قانون'}: ${f.title}`, 'formulas');
+      saveState(cur);
+      root.querySelector('#fm-res').innerHTML = ok
+        ? `<strong>✅ برافو! إجابتك صح:</strong> <span dir="ltr">${esc(f.answer)}</span>`
+        : `<strong>❌ الصحيح هو:</strong> <span dir="ltr">${esc(f.answer)}</span>`;
+    });
     root.querySelectorAll('[data-fm-ch]').forEach(btn => btn.addEventListener('click', () => {
       if (!f) return;
       const pick = btn.dataset.fmCh;
@@ -1558,6 +1545,47 @@
         const back = e.target.closest('#aca-back-home');
         if (back) { e.preventDefault(); closeAcademy(); return; }
         const tabBtn = e.target.closest('[data-aca-tab]');
+        if (e.target.closest('#aca-ex-start')) {
+          const subjEl = root.querySelector('#aca-ex-subj');
+          const countEl = root.querySelector('#aca-ex-count');
+          const minsEl = root.querySelector('#aca-ex-mins');
+          const subjId = subjEl ? subjEl.value : 'all';
+          const count = Math.max(5, Math.min(100, parseInt((countEl && countEl.value) || '15', 10) || 15));
+          const mins = Math.max(2, Math.min(120, parseInt((minsEl && minsEl.value) || '15', 10) || 15));
+          const pool = getAllQuestions(subjId).slice();
+          if (!pool.length) { window.alert('لا توجد أسئلة متاحة لهذه المادة.'); return; }
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          activeExam = { subjId, qs: pool.slice(0, Math.min(count, pool.length)), answers: {}, idx: 0, secsLeft: mins * 60, done: false };
+          stopExamTimer();
+          examTimerId = setInterval(() => {
+            if (!activeExam || activeExam.done) { stopExamTimer(); return; }
+            activeExam.secsLeft -= 1;
+            const el = document.getElementById('aca-ex-timer');
+            if (el) el.textContent = U.fmtTimer(activeExam.secsLeft);
+            if (activeExam.secsLeft <= 0) finishExam(root);
+          }, 1000);
+          renderExam(root);
+          return;
+        }
+        const exOpt = e.target.closest('[data-ex-opt]');
+        if (exOpt && activeExam && !activeExam.done) {
+          activeExam.answers[activeExam.idx] = parseInt(exOpt.dataset.exOpt, 10);
+          renderExam(root);
+          return;
+        }
+        const exJump = e.target.closest('[data-ex-jump]');
+        if (exJump && activeExam && !activeExam.done) {
+          activeExam.idx = parseInt(exJump.dataset.exJump, 10);
+          renderExam(root);
+          return;
+        }
+        if (e.target.closest('#aca-ex-prev') && activeExam && activeExam.idx > 0) { activeExam.idx--; renderExam(root); return; }
+        if (e.target.closest('#aca-ex-next') && activeExam && activeExam.idx < activeExam.qs.length - 1) { activeExam.idx++; renderExam(root); return; }
+        if (e.target.closest('#aca-ex-finish') && activeExam) { finishExam(root); return; }
+        if (e.target.closest('#aca-ex-new')) { stopExamTimer(); activeExam = null; renderExam(root); return; }
         if (tabBtn && tabBtn.dataset.acaTab) {
           e.preventDefault();
           openAcademy(tabBtn.dataset.acaTab);
