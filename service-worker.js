@@ -1,8 +1,8 @@
 /* Railway Study Library — Offline Service Worker (GitHub Pages compatible)
  * Strictly caches ONLY the app shell + files explicitly fetched/cached by the student.
  */
-const SHELL_CACHE = 'rsl-shell-v36';
-const FILES_CACHE = 'rsl-files-v36';
+const SHELL_CACHE = 'rsl-shell-v37';
+const FILES_CACHE = 'rsl-files-v37';
 
 const SHELL_ASSETS = [
   './',
@@ -30,13 +30,16 @@ const SHELL_ASSETS = [
   './assets/js/academy.js',
   './assets/academy-diagrams/at_fishplate.jpg',
   './assets/academy-diagrams/at_spikes_types.jpg',
-  './assets/essay-diagrams/am_p_frustum.jpg',
-  './assets/essay-diagrams/am_p_hemi_cyl.jpg',
-  './assets/essay-diagrams/am_p_zshape.jpg',
-  './assets/essay-diagrams/am_p_lever.jpg',
-  './assets/essay-diagrams/am_p_4forces.jpg',
-  './assets/essay-diagrams/am_p_chains.jpg',
   './assets/academy-diagrams/mod_dc_circuit_quiz.jpg',
+  './assets/essay-diagrams/am_a5_p4.jpg',
+  './assets/essay-diagrams/am_a5_p3.jpg',
+  './assets/essay-diagrams/am_a5_p2.jpg',
+  './assets/essay-diagrams/am_a5_p1.jpg',
+  './assets/essay-diagrams/am_a4_p2.jpg',
+  './assets/essay-diagrams/am_a4_p1.jpg',
+  './assets/essay-diagrams/am_a3_p5.jpg',
+  './assets/essay-diagrams/am_a3_p4.jpg',
+  './assets/essay-diagrams/am_a3_p2.jpg',
   './assets/academy-diagrams/at_fang_hook.jpg',
   './assets/academy-diagrams/at_fastening_forces.jpg',
   './assets/academy-diagrams/at_fastening_parts.jpg',
