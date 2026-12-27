@@ -759,7 +759,7 @@ html[data-theme="dark"] .fm-ref-card {
   background: rgba(255,255,255,0.03);
 }
 .fm-ref-item {
-  font-family: 'Courier New', monospace;
+  font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
   padding: 4px 0;
@@ -817,7 +817,135 @@ html[data-theme="dark"] .aca-badge-ind { color: #7db0ff; }
   min-width: 190px;
   direction: ltr;
   text-align: center;
-  font-family: 'Courier New', monospace;
+  font-family: inherit;
   font-weight: 800;
   font-size: 0.95rem;
+}
+
+
+/* === V38 SELECTED OPTION & SHEET SIDEBAR & FORMULA SITE FONT === */
+.aca-opt {
+  position: relative;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.aca-opt.selected {
+  border: 2px solid #e29d27 !important;
+  background: rgba(226, 157, 39, 0.16) !important;
+  color: inherit !important;
+  box-shadow: 0 0 0 3px rgba(226, 157, 39, 0.22);
+  font-weight: 800;
+}
+.aca-opt.selected::after {
+  content: '✓ تم الاختيار';
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e29d27;
+  color: #12100e;
+}
+html[data-theme="dark"] .aca-opt.selected {
+  background: rgba(226, 157, 39, 0.22) !important;
+}
+.aca-opt.correct {
+  border: 2px solid #138a5e !important;
+  background: rgba(19, 138, 94, 0.15) !important;
+}
+.aca-opt.wrong {
+  border: 2px solid #c62d26 !important;
+  background: rgba(198, 45, 38, 0.14) !important;
+}
+.es-sheet-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 8px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid rgba(226, 157, 39, 0.45);
+}
+.es-sheet-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(27,25,23,0.1);
+  background: rgba(15,23,42,0.03);
+  color: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+html[data-theme="dark"] .es-sheet-btn {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.1);
+}
+.es-sheet-btn.active {
+  background: rgba(226, 157, 39, 0.2);
+  border-color: #e29d27;
+  color: #b45309;
+}
+html[data-theme="dark"] .es-sheet-btn.active {
+  color: #f6c453;
+}
+.es-q-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.es-q-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(27,25,23,0.15);
+  background: rgba(15,23,42,0.04);
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+html[data-theme="dark"] .es-q-pill {
+  border-color: rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+}
+.es-q-pill.active {
+  background: #e29d27;
+  color: #12100e;
+  border-color: #e29d27;
+}
+.fm-ref-card {
+  border-top: 3px solid #e29d27;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+}
+.fm-ref-item {
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 6px 0;
+  letter-spacing: 0.01em;
+}
+.ex-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ex-mode-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(27,25,23,0.16);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
 }
