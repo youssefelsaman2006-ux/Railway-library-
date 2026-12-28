@@ -397,13 +397,14 @@
     return null;
   }
 
-  function searchFullDocs(rawQuery) {
+  function searchFullDocs(rawQuery, subjectFilter) {
     const idx = window.RSL_DOCS_INDEX || [];
     if (!idx.length) return [];
     const qNorm = convertArabicDigits(normArEn(rawQuery));
 
     // 1. Detect requested subject(s)
     const matchedSubjs = new Set();
+    if (subjectFilter && subjectFilter !== 'all') matchedSubjs.add(subjectFilter);
     for (const [sid, aliases] of Object.entries(SUBJ_ALIASES)) {
       if (aliases.some((a) => qNorm.includes(normArEn(a)))) matchedSubjs.add(sid);
     }
@@ -424,8 +425,9 @@
       const fnLow = normArEn(doc.n);
       const pathLow = normArEn(doc.p);
 
-      // Subject bonus
-      if (matchedSubjs.size && matchedSubjs.has(doc.s)) score += 35;
+      // Subject bonus (stronger when user explicitly scoped to a subject)
+      if (subjectFilter && subjectFilter !== 'all' && doc.s === subjectFilter) score += 65;
+      else if (matchedSubjs.size && matchedSubjs.has(doc.s)) score += 35;
 
       // Exact assignment / sheet / lecture / summary targeting!
       if (wantsAssign && /(assignment|sheet|sh\d|_asg|solved|ex\d)/.test(pathLow)) score += 40;
@@ -572,18 +574,143 @@
     return out;
   }
 
-    // Matching minimalist Gemini/Claude-style SVG icons
-  const ICON_CAMERA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
-  const ICON_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5v3"/><path d="M8.5 21.5h7"/></svg>`;
-  const ICON_STOP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.6"/></svg>`;
-  const ICON_CLOSE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
-  const ICON_SEND = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`;
+  // Consistent hollow-stroke SVG icon system (railway identity)
+  const ICON_TRAIN = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14"/><path d="M9 17l-2.5 4M15 17l2.5 4"/><path d="M8.5 14h.01M15.5 14h.01"/><path d="M9 3V1.8M15 3V1.8"/></svg>`;
+  const ICON_ATTACH = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+  const ICON_MIC = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5v3"/><path d="M8.5 21.5h7"/></svg>`;
+  const ICON_STOP = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>`;
+  const ICON_CLOSE = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+  const ICON_ARROW_UP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`;
+  const ICON_SIDEBAR = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg>`;
+  const ICON_NEW_CHAT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+  const ICON_TRASH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
+  const ICON_COPY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  const ICON_CHECK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const ICON_REFRESH = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>`;
+  const ICON_FILE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>`;
+  const ICON_CHEVRON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  const ICON_BOOK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 17Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 17Z"/></svg>`;
+  const ICON_CALC = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"/></svg>`;
+  const ICON_CALENDAR = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>`;
+  const ICON_LAYERS = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/></svg>`;
+  const ICON_MSG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>`;
+  const ICON_UPLOAD = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>`;
+
+  const CHATS_KEY = 'rsl_ai_chats_v1';
+  const MAX_SAVED_CHATS = 30;
+  const DEFAULT_SUBJECTS = [
+    { id: 'applied-mechanics', enTitle: 'Applied Mechanics' },
+    { id: 'modernization', enTitle: 'Railway Modernization' },
+    { id: 'diesel-injection', enTitle: 'Diesel Injection' },
+    { id: 'modern-welded', enTitle: 'Modern Welded Track' },
+    { id: 'testing-track', enTitle: 'Testing Track' },
+    { id: 'assembly-testing', enTitle: 'Assembly & Testing' },
+    { id: 'english-2', enTitle: 'English 2' }
+  ];
+
+  function getSubjectList() {
+    const subs = (window.STUDY_DATA && Array.isArray(window.STUDY_DATA.subjects)) ? window.STUDY_DATA.subjects : [];
+    if (subs.length) return subs.map((s) => ({ id: s.id, enTitle: s.enTitle || s.id }));
+    return DEFAULT_SUBJECTS;
+  }
+
+  function loadChats() {
+    try {
+      const raw = window.localStorage.getItem(CHATS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+
+  function saveChats(list) {
+    try {
+      window.localStorage.setItem(CHATS_KEY, JSON.stringify(list.slice(0, MAX_SAVED_CHATS)));
+    } catch {}
+  }
+
+  const WELCOME_CARDS = [
+    {
+      icon: ICON_CALC,
+      title: 'حل مسألة خطوة بخطوة',
+      sub: 'قوانين وتعويض حتى الناتج بالوحدة',
+      prompt: 'اشرحلي خطوات حساب مركز الثقل C.G مع مثال محلول من المنهج'
+    },
+    {
+      icon: ICON_BOOK,
+      title: 'شرح فرق بين مصطلحات',
+      sub: 'مقارنة واضحة بالعربي والإنجليزي',
+      prompt: 'إيه الفرق بين LWR و CWR وإمتى نستخدم وصلة التمدد SEJ؟'
+    },
+    {
+      icon: ICON_ATTACH,
+      title: 'ارفع صورة سؤال أو رسمة',
+      sub: 'يقرأ خط اليد ويحل المسألة بالكامل',
+      action: 'upload'
+    },
+    {
+      icon: ICON_CALENDAR,
+      title: 'مواعيد امتحانات الفاينال',
+      sub: 'التواريخ والأوقات واللجان الرسمية',
+      prompt: 'اعرضلي جدول ومواعيد امتحانات الفاينال كاملة'
+    }
+  ];
 
   function injectStyles() {
     if (document.getElementById('rsl-ai-styles')) return;
     const style = document.createElement('style');
     style.id = 'rsl-ai-styles';
     style.textContent = `
+      /* ---------- Design tokens scoped to AI workspace ---------- */
+      .rsl-ai-drawer {
+        --ai-bg: #f7f5f0;
+        --ai-surface: #ffffff;
+        --ai-sidebar: #efece4;
+        --ai-user-bg: #eae6dc;
+        --ai-ink: #1a1917;
+        --ai-ink-2: #5c5850;
+        --ai-ink-3: #837e74;
+        --ai-line: rgba(26, 25, 23, 0.1);
+        --ai-line-strong: rgba(26, 25, 23, 0.18);
+        --ai-hover: rgba(26, 25, 23, 0.055);
+        --ai-accent: #0f766e;
+        --ai-accent-soft: rgba(15, 118, 110, 0.1);
+        --ai-accent-ink: #0b5c55;
+        --ai-amber: #b47315;
+        --ai-amber-soft: rgba(180, 115, 21, 0.12);
+        --ai-danger: #c62828;
+        --ai-danger-soft: rgba(198, 40, 40, 0.1);
+        --ai-send-bg: #1a1917;
+        --ai-send-ink: #ffffff;
+        --ai-shadow-composer: 0 2px 6px rgba(24, 22, 18, 0.04), 0 14px 36px rgba(24, 22, 18, 0.08);
+        --ai-shadow-pop: 0 8px 28px rgba(24, 22, 18, 0.14);
+        --ai-col: 760px;
+      }
+      html[data-theme="dark"] .rsl-ai-drawer {
+        --ai-bg: #0f1115;
+        --ai-surface: #181c23;
+        --ai-sidebar: #13161c;
+        --ai-user-bg: #1f242e;
+        --ai-ink: #f3f1ec;
+        --ai-ink-2: #a9aeb8;
+        --ai-ink-3: #767c87;
+        --ai-line: rgba(255, 255, 255, 0.09);
+        --ai-line-strong: rgba(255, 255, 255, 0.16);
+        --ai-hover: rgba(255, 255, 255, 0.065);
+        --ai-accent: #34d399;
+        --ai-accent-soft: rgba(52, 211, 153, 0.14);
+        --ai-accent-ink: #6ee7b7;
+        --ai-amber: #e2a33a;
+        --ai-amber-soft: rgba(226, 163, 58, 0.15);
+        --ai-danger: #f87171;
+        --ai-danger-soft: rgba(248, 113, 113, 0.16);
+        --ai-send-bg: #f3f1ec;
+        --ai-send-ink: #0f1115;
+        --ai-shadow-composer: 0 4px 12px rgba(0, 0, 0, 0.28), 0 18px 42px rgba(0, 0, 0, 0.42);
+        --ai-shadow-pop: 0 12px 34px rgba(0, 0, 0, 0.55);
+      }
+
+      /* ---------- Floating Launch Button (matches solid black topbar) ---------- */
       .rsl-ai-fab {
         position: fixed;
         bottom: 18px;
@@ -591,38 +718,39 @@
         z-index: 90;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 11px 16px;
+        gap: 9px;
+        padding: 11px 17px 11px 15px;
         border-radius: 999px;
-        border: 1px solid rgba(255,255,255,0.18);
-        background: linear-gradient(135deg, #138a5e, #0f766e);
-        color: #fff;
-        font-weight: 900;
-        font-size: 0.88rem;
-        font-family: inherit;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #111317;
+        color: #f6f4ef;
+        font-weight: 700;
+        font-size: 0.87rem;
+        font-family: var(--font-main, inherit);
         cursor: pointer;
-        box-shadow: 0 10px 26px rgba(19, 138, 94, 0.35);
-        transition: transform 0.16s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), 0 14px 30px rgba(0, 0, 0, 0.28);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.2s ease;
       }
-      .rsl-ai-fab:hover { transform: translateY(-2px); }
-      .rsl-ai-drawer {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100dvh;
-        max-height: none;
-        z-index: 9999;
-        display: none;
-        flex-direction: column;
-        border-radius: 0;
-        background: #ffffff;
-        color: #1a1a1c;
-        border: none;
-        box-shadow: none;
-        overflow: hidden;
+      .rsl-ai-fab:hover {
+        transform: translateY(-2px);
+        background: #1b1f26;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26), 0 18px 34px rgba(0, 0, 0, 0.32);
       }
-      .rsl-ai-drawer.open { display: flex; }
-      /* Hide Casio 991 floating button & panel while full-screen AI is open (prevents mobile overlap) */
+      .rsl-ai-fab:active { transform: translateY(0) scale(0.98); }
+      .rsl-ai-fab-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #34d399;
+        flex-shrink: 0;
+      }
+      .rsl-ai-fab-dot.offline { background: #e2a33a; }
+      html[data-theme="dark"] .rsl-ai-fab {
+        background: #1b1f27;
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+
+      /* Hide Casio 991 floating button & panel while full-screen AI is open */
       body.rsl-ai-open #cw-fab,
       body.rsl-ai-open .cw-fab,
       body.rsl-ai-open #cw-panel,
@@ -632,244 +760,782 @@
         visibility: hidden !important;
         pointer-events: none !important;
       }
-      html[data-theme="dark"] .rsl-ai-drawer {
-        background: #12151c;
-        color: #f8fafc;
-        border-color: rgba(255,255,255,0.16);
+
+      /* ---------- Fullscreen AI Shell ---------- */
+      .rsl-ai-drawer {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: 9999;
+        display: none;
+        flex-direction: row;
+        background: var(--ai-bg);
+        color: var(--ai-ink);
+        font-family: var(--font-main, inherit);
+        overflow: hidden;
+        direction: rtl;
+        caret-color: var(--ai-accent);
       }
-      .rsl-ai-head {
+      .rsl-ai-drawer.open {
+        display: flex;
+        animation: rslAiShellIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes rslAiShellIn {
+        from { opacity: 0; transform: scale(0.992); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      .rsl-ai-drawer ::selection {
+        background: var(--ai-accent-soft);
+        color: var(--ai-ink);
+      }
+      .rsl-ai-drawer button {
+        font-family: inherit;
+      }
+
+      /* ---------- Collapsible History Sidebar ---------- */
+      .rsl-ai-sidebar {
+        width: 268px;
+        flex-shrink: 0;
+        background: var(--ai-sidebar);
+        border-left: 1px solid var(--ai-line);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .rsl-ai-drawer.sidebar-collapsed .rsl-ai-sidebar {
+        width: 0;
+        border-left-color: transparent;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .rsl-ai-side-inner {
+        width: 268px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 10px 14px;
+      }
+      .rsl-ai-side-brand {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        padding: 14px max(16px, calc((100vw - 860px) / 2));
-        background: #111827;
-        color: #fff;
-        font-weight: 900;
-        font-size: 1rem;
-        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 4px 8px 12px;
+        gap: 8px;
       }
-      .rsl-ai-head #rsl-ai-close {
-        width: 38px;
-        height: 38px;
-        padding: 0;
+      .rsl-ai-brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        font-size: 0.94rem;
+        color: var(--ai-ink);
+      }
+      .rsl-ai-brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 10px;
-        background: rgba(255,255,255,0.12);
-        transition: background 0.15s ease, transform 0.15s ease;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line-strong);
+        color: var(--ai-accent);
+        flex-shrink: 0;
       }
-      .rsl-ai-head #rsl-ai-close:hover {
-        background: rgba(220,38,38,0.85);
-        transform: scale(1.04);
-      }
-      .rsl-ai-head-actions { display: flex; gap: 6px; align-items: center; }
-      .rsl-ai-head button {
-        background: rgba(255,255,255,0.14);
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        padding: 4px 9px;
-        cursor: pointer;
-        font-weight: 800;
-        font-family: inherit;
-        font-size: 0.78rem;
-      }
-      .rsl-ai-head button:hover { background: rgba(255,255,255,0.24); }
-      .rsl-ai-status {
-        font-size: 0.72rem;
-        font-weight: 800;
-        padding: 6px max(16px, calc((100vw - 860px) / 2));
-        background: rgba(19,138,94,0.09);
-        color: #0b5c3e;
-        border-bottom: 1px solid rgba(15,23,42,0.08);
-      }
-      html[data-theme="dark"] .rsl-ai-status {
-        background: rgba(52,211,153,0.12);
-        color: #6ee7b7;
-        border-bottom-color: rgba(255,255,255,0.08);
-      }
-      .rsl-ai-chips {
+      .rsl-ai-new-btn {
+        width: 100%;
         display: flex;
-        gap: 6px;
-        padding: 10px max(16px, calc((100vw - 860px) / 2)) 6px;
-        overflow-x: auto;
-        scrollbar-width: none;
-      }
-      .rsl-ai-chips::-webkit-scrollbar { display: none; }
-      .rsl-ai-chip {
-        white-space: nowrap;
-        border: 1px solid rgba(19,138,94,0.28);
-        background: rgba(19,138,94,0.08);
-        color: #0b5c3e;
-        border-radius: 999px;
-        padding: 5px 10px;
-        font-size: 0.75rem;
-        font-weight: 800;
-        font-family: inherit;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line);
+        color: var(--ai-ink);
+        font-weight: 700;
+        font-size: 0.87rem;
         cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+        margin-bottom: 14px;
       }
-      html[data-theme="dark"] .rsl-ai-chip {
-        background: rgba(52,211,153,0.14);
-        color: #6ee7b7;
-        border-color: rgba(52,211,153,0.3);
+      .rsl-ai-new-btn:hover {
+        border-color: var(--ai-line-strong);
+        background: var(--ai-surface);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
       }
-      .rsl-ai-msgs {
+      .rsl-ai-chat-list {
         flex: 1;
         overflow-y: auto;
-        padding: 16px max(16px, calc((100vw - 860px) / 2));
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        font-size: 0.94rem;
+        padding: 2px 2px 8px;
+        scrollbar-width: thin;
       }
-      .rsl-ai-user {
-        align-self: flex-start;
-        background: #138a5e;
-        color: #fff;
-        padding: 8px 12px;
-        border-radius: 14px 14px 14px 4px;
-        font-weight: 700;
-        max-width: 88%;
-        line-height: 1.45;
-      }
-      .rsl-ai-bot-group { display: flex; flex-direction: column; gap: 7px; }
-      .rsl-ai-understood {
+      .rsl-ai-chat-group-label {
         font-size: 0.72rem;
-        color: #0f766e;
         font-weight: 700;
-        padding: 0 4px;
+        color: var(--ai-ink-3);
+        padding: 10px 10px 5px;
       }
-      html[data-theme="dark"] .rsl-ai-understood { color: #5eead4; }
-      .rsl-ai-hit {
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: rgba(15,23,42,0.05);
-        border: 1px solid rgba(15,23,42,0.08);
+      .rsl-ai-chat-empty {
+        font-size: 0.8rem;
+        color: var(--ai-ink-3);
+        padding: 18px 10px;
         line-height: 1.55;
+        text-align: center;
       }
-      html[data-theme="dark"] .rsl-ai-hit {
-        background: #1a1f2b;
-        border-color: rgba(255,255,255,0.12);
-        color: #f1f5f9;
-      }
-      .rsl-ai-hit.is-ai {
-        background: rgba(19,138,94,0.08);
-        border-color: rgba(19,138,94,0.28);
-      }
-      html[data-theme="dark"] .rsl-ai-hit.is-ai {
-        background: rgba(16,185,129,0.12);
-        border-color: rgba(52,211,153,0.32);
-      }
-      .rsl-ai-hit small { opacity: 0.72; display: block; margin-top: 5px; font-size: 0.72rem; }
-      .rsl-ai-kind {
-        display: inline-block;
-        font-size: 0.69rem;
-        font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 999px;
-        background: rgba(19,138,94,0.14);
-        color: #0b5c3e;
-        margin-bottom: 4px;
-      }
-      html[data-theme="dark"] .rsl-ai-kind {
-        background: rgba(52,211,153,0.22);
-        color: #6ee7b7;
-      }
-      .rsl-ai-form {
+      .rsl-ai-chat-row {
+        position: relative;
         display: flex;
-        gap: 6px;
-        padding: 12px max(14px, calc((100vw - 860px) / 2)) max(14px, env(safe-area-inset-bottom));
-        border-top: 1px solid rgba(15,23,42,0.1);
         align-items: center;
+        border-radius: 10px;
+        margin-bottom: 2px;
+        transition: background 0.14s ease;
       }
-      html[data-theme="dark"] .rsl-ai-form { border-top-color: rgba(255,255,255,0.12); }
-      .rsl-ai-form input {
+      .rsl-ai-chat-row:hover { background: var(--ai-hover); }
+      .rsl-ai-chat-row.active { background: var(--ai-surface); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+      .rsl-ai-chat-open {
         flex: 1;
-        padding: 9px 12px;
-        border-radius: 10px;
-        border: 1px solid rgba(15,23,42,0.18);
-        font-family: inherit;
-        font-size: 0.86rem;
-        background: #fff;
-        color: #1a1a1c;
-      }
-      html[data-theme="dark"] .rsl-ai-form input {
-        background: #0f172a;
-        color: #f8fafc;
-        border-color: rgba(255,255,255,0.2);
-      }
-      .rsl-ai-send {
-        padding: 9px 14px;
-        border-radius: 10px;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 10px;
         border: none;
-        background: #138a5e;
-        color: #fff;
-        font-weight: 800;
+        background: none;
+        color: var(--ai-ink);
+        font-size: 0.83rem;
+        font-weight: 600;
+        text-align: right;
         cursor: pointer;
-        font-family: inherit;
       }
-      .rsl-ai-send:disabled { opacity: 0.6; cursor: not-allowed; }
-
-      .rsl-ai-icon-btn {
-        border: 1px solid rgba(15,23,42,0.14);
-        background: rgba(15,23,42,0.04);
-        color: #334155;
-        width: 42px;
-        height: 42px;
-        border-radius: 999px;
+      .rsl-ai-chat-open svg { color: var(--ai-ink-3); flex-shrink: 0; }
+      .rsl-ai-chat-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .rsl-ai-chat-del {
+        opacity: 0;
+        width: 28px;
+        height: 28px;
+        margin-left: 4px;
+        border-radius: 7px;
+        border: none;
+        background: none;
+        color: var(--ai-ink-3);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         flex-shrink: 0;
-        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
+        transition: opacity 0.14s ease, color 0.14s ease, background 0.14s ease;
       }
-      .rsl-ai-icon-btn svg { display: block; pointer-events: none; }
-      .rsl-ai-icon-btn:hover {
-        background: rgba(19,138,94,0.11);
-        border-color: rgba(19,138,94,0.45);
-        color: #0b5c3e;
-        transform: translateY(-1px);
+      .rsl-ai-chat-row:hover .rsl-ai-chat-del,
+      .rsl-ai-chat-row.active .rsl-ai-chat-del,
+      .rsl-ai-chat-del:focus-visible { opacity: 1; }
+      .rsl-ai-chat-del:hover { color: var(--ai-danger); background: var(--ai-danger-soft); }
+      .rsl-ai-side-foot {
+        padding: 10px 10px 2px;
+        border-top: 1px solid var(--ai-line);
+        font-size: 0.72rem;
+        color: var(--ai-ink-3);
+        line-height: 1.5;
       }
-      .rsl-ai-icon-btn.recording {
-        background: #dc2626 !important;
-        color: #ffffff !important;
-        border-color: #dc2626 !important;
-        box-shadow: 0 0 0 4px rgba(220,38,38,0.22);
-        animation: rslMicPulse 1.15s ease-in-out infinite;
+      .rsl-ai-side-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 11, 14, 0.45);
+        z-index: 10000;
       }
-      @keyframes rslMicPulse { 50% { transform: scale(1.08); opacity: 0.85; } }
-      html[data-theme="dark"] .rsl-ai-icon-btn {
-        background: rgba(255,255,255,0.07);
-        border-color: rgba(255,255,255,0.16);
-        color: #e2e8f0;
+
+      /* ---------- Main Conversation Pane ---------- */
+      .rsl-ai-main {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background: var(--ai-bg);
       }
-      html[data-theme="dark"] .rsl-ai-icon-btn:hover {
-        background: rgba(52,211,153,0.16);
-        border-color: rgba(52,211,153,0.5);
-        color: #6ee7b7;
+
+      /* Minimal Top Bar */
+      .rsl-ai-topbar {
+        height: 58px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 16px;
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s ease, background 0.2s ease;
+        z-index: 5;
       }
+      .rsl-ai-topbar.scrolled {
+        border-bottom-color: var(--ai-line);
+      }
+      .rsl-ai-top-start,
+      .rsl-ai-top-end {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .rsl-ai-top-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--ai-ink-2);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .rsl-ai-top-btn:hover {
+        background: var(--ai-hover);
+        color: var(--ai-ink);
+      }
+      .rsl-ai-top-btn.is-close:hover {
+        background: var(--ai-danger-soft);
+        color: var(--ai-danger);
+      }
+      .rsl-ai-model-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--ai-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rsl-ai-conn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--ai-hover);
+        color: var(--ai-ink-2);
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .rsl-ai-conn-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ai-accent);
+        flex-shrink: 0;
+      }
+      .rsl-ai-conn-dot.is-offline { background: var(--ai-amber); }
+
+      /* Scrollable Thread */
+      .rsl-ai-scroll {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 12px 18px 28px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ai-line-strong) transparent;
+      }
+      .rsl-ai-scroll::-webkit-scrollbar { width: 7px; }
+      .rsl-ai-scroll::-webkit-scrollbar-thumb {
+        background: var(--ai-line-strong);
+        border-radius: 999px;
+      }
+      .rsl-ai-msgs {
+        max-width: var(--ai-col);
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        min-height: 100%;
+      }
+
+      /* ---------- Empty / Welcome State (Claude × Gemini) ---------- */
+      .rsl-ai-welcome {
+        margin: auto 0;
+        padding: 20px 0 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        animation: rslAiFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .rsl-ai-welcome-emblem {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line);
+        color: var(--ai-accent);
+        margin-bottom: 18px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      }
+      .rsl-ai-welcome-emblem svg { width: 28px; height: 28px; }
+      .rsl-ai-welcome h2 {
+        margin: 0 0 8px;
+        font-size: clamp(1.45rem, 3vw, 2.05rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ai-ink);
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+      .rsl-ai-welcome p {
+        margin: 0 0 26px;
+        max-width: 500px;
+        font-size: 0.94rem;
+        line-height: 1.65;
+        color: var(--ai-ink-2);
+      }
+      .rsl-ai-starters {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .rsl-ai-starter {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 15px;
+        border-radius: 14px;
+        border: 1px solid var(--ai-line);
+        background: var(--ai-surface);
+        color: var(--ai-ink);
+        text-align: right;
+        cursor: pointer;
+        transition: border-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+      }
+      .rsl-ai-starter:hover {
+        border-color: var(--ai-line-strong);
+        transform: translateY(-2px);
+      }
+      .rsl-ai-starter > .rsl-ai-starter-ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--ai-hover);
+        color: var(--ai-accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .rsl-ai-starter > .rsl-ai-starter-ico svg { display: block; }
+      .rsl-ai-starter > span:last-child {
+        min-width: 0;
+        flex: 1;
+      }
+      .rsl-ai-starter strong {
+        display: block;
+        font-size: 0.88rem;
+        font-weight: 800;
+        line-height: 1.35;
+        margin-bottom: 2px;
+      }
+      .rsl-ai-starter > span:last-child > span {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--ai-ink-2);
+        line-height: 1.45;
+      }
+      .rsl-ai-quick-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+      }
+      .rsl-ai-chip {
+        border: 1px solid var(--ai-line);
+        background: transparent;
+        color: var(--ai-ink-2);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.77rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      }
+      .rsl-ai-chip:hover {
+        background: var(--ai-surface);
+        color: var(--ai-ink);
+        border-color: var(--ai-line-strong);
+      }
+
+      /* ---------- Conversation Turns ---------- */
+      .rsl-ai-user {
+        align-self: flex-start;
+        max-width: min(82%, 560px);
+        background: var(--ai-user-bg);
+        color: var(--ai-ink);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+        animation: rslAiFadeUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .rsl-ai-user-img {
+        max-width: 220px;
+        max-height: 220px;
+        object-fit: cover;
+        border-radius: 12px;
+        display: block;
+        margin-bottom: 8px;
+        border: 1px solid var(--ai-line);
+        cursor: zoom-in;
+      }
+
+      .rsl-ai-bot-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        animation: rslAiFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes rslAiFadeUp {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .rsl-ai-answer {
+        display: flex;
+        gap: 13px;
+        align-items: flex-start;
+      }
+      .rsl-ai-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line);
+        color: var(--ai-accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .rsl-ai-avatar svg { width: 16px; height: 16px; }
+      .rsl-ai-avatar.is-thinking {
+        animation: rslAiPulse 1.5s ease-in-out infinite;
+      }
+      @keyframes rslAiPulse {
+        0%, 100% { transform: scale(1); border-color: var(--ai-line); }
+        50% { transform: scale(1.06); border-color: var(--ai-accent); }
+      }
+      .rsl-ai-answer-col {
+        flex: 1;
+        min-width: 0;
+      }
+      .rsl-ai-answer-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 0.78rem;
+      }
+      .rsl-ai-answer-name {
+        font-weight: 800;
+        color: var(--ai-ink);
+      }
+      .rsl-ai-source-tag {
+        color: var(--ai-accent-ink);
+        background: var(--ai-accent-soft);
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        font-weight: 700;
+      }
+      .rsl-ai-source-tag.is-offline {
+        color: var(--ai-amber);
+        background: var(--ai-amber-soft);
+      }
+      .rsl-ai-prose {
+        font-size: 0.98rem;
+        line-height: 1.85;
+        color: var(--ai-ink);
+        white-space: pre-line;
+        word-break: break-word;
+        direction: auto;
+      }
+      .rsl-ai-prose strong {
+        font-weight: 800;
+        color: var(--ai-ink);
+      }
+      .rsl-ai-note {
+        font-size: 0.8rem;
+        color: var(--ai-amber);
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .rsl-ai-understood {
+        font-size: 0.76rem;
+        color: var(--ai-ink-2);
+        margin-bottom: 10px;
+      }
+
+      /* Thinking indicator */
+      .rsl-ai-thinking-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+        color: var(--ai-ink-2);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .rsl-ai-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .rsl-ai-dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ai-accent);
+        opacity: 0.3;
+        animation: rslAiDot 1.2s ease-in-out infinite;
+      }
+      .rsl-ai-dots i:nth-child(2) { animation-delay: 0.18s; }
+      .rsl-ai-dots i:nth-child(3) { animation-delay: 0.36s; }
+      @keyframes rslAiDot {
+        0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+        40% { opacity: 1; transform: translateY(-2.5px); }
+      }
+
+      /* Offline Hits (calm editorial cards) */
+      .rsl-ai-hits-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .rsl-ai-hit {
+        padding: 13px 15px;
+        border-radius: 13px;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line);
+        line-height: 1.65;
+      }
+      .rsl-ai-hit-title {
+        font-weight: 800;
+        font-size: 0.92rem;
+        margin: 4px 0;
+        color: var(--ai-ink);
+        direction: auto;
+      }
+      .rsl-ai-hit-body {
+        font-size: 0.9rem;
+        color: var(--ai-ink);
+        white-space: pre-line;
+        direction: auto;
+      }
+      .rsl-ai-hit small {
+        display: block;
+        margin-top: 6px;
+        font-size: 0.74rem;
+        color: var(--ai-ink-3);
+      }
+      .rsl-ai-kind {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--ai-accent-soft);
+        color: var(--ai-accent-ink);
+      }
+
+      /* Source File Chips */
+      .rsl-ai-sources {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .rsl-ai-src-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--ai-line);
+        background: var(--ai-surface);
+        color: var(--ai-ink);
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+        max-width: 260px;
+      }
+      .rsl-ai-src-btn span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .rsl-ai-src-btn svg { color: var(--ai-accent); flex-shrink: 0; }
+      .rsl-ai-src-btn:hover {
+        border-color: var(--ai-accent);
+        color: var(--ai-accent-ink);
+      }
+
+      /* Message Action Bar (Copy, Regenerate) */
+      .rsl-ai-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .rsl-ai-act-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: var(--ai-ink-3);
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .rsl-ai-act-btn:hover {
+        background: var(--ai-hover);
+        color: var(--ai-ink);
+      }
+      .rsl-ai-act-btn.copied { color: var(--ai-accent-ink); }
+
+      /* ---------- Floating Pill Composer (Signature Claude/Gemini) ---------- */
+      .rsl-ai-composer-wrap {
+        flex-shrink: 0;
+        padding: 8px 16px max(14px, env(safe-area-inset-bottom));
+        background: linear-gradient(to top, var(--ai-bg) 78%, transparent);
+        position: relative;
+        z-index: 6;
+      }
+      .rsl-ai-composer {
+        position: relative;
+        max-width: var(--ai-col);
+        margin: 0 auto;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line-strong);
+        border-radius: 22px;
+        box-shadow: var(--ai-shadow-composer);
+        padding: 11px 13px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .rsl-ai-composer:focus-within {
+        border-color: rgba(26, 25, 23, 0.32);
+        box-shadow: 0 4px 10px rgba(24, 22, 18, 0.06), 0 18px 40px rgba(24, 22, 18, 0.11);
+      }
+      html[data-theme="dark"] .rsl-ai-composer:focus-within {
+        border-color: rgba(255, 255, 255, 0.28);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36), 0 20px 46px rgba(0, 0, 0, 0.5);
+      }
+      .rsl-ai-composer.is-recording {
+        border-color: var(--ai-danger);
+      }
+
+      .rsl-ai-img-preview {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px;
+        border-radius: 12px;
+        background: var(--ai-hover);
+        font-size: 0.79rem;
+        color: var(--ai-ink);
+      }
+      .rsl-ai-img-preview[hidden] { display: none !important; }
+      .rsl-ai-img-preview img {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 9px;
+        border: 1px solid var(--ai-line);
+        flex-shrink: 0;
+      }
+      .rsl-ai-img-preview span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .rsl-ai-img-preview button {
+        margin-inline-start: auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        border: none;
+        background: var(--ai-surface);
+        color: var(--ai-ink-2);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .rsl-ai-img-preview button:hover {
+        background: var(--ai-danger-soft);
+        color: var(--ai-danger);
+      }
+
+      .rsl-ai-textarea {
+        width: 100%;
+        min-height: 26px;
+        max-height: 168px;
+        border: none;
+        outline: none;
+        resize: none;
+        background: transparent;
+        color: var(--ai-ink);
+        font-family: inherit;
+        font-size: 0.96rem;
+        line-height: 1.55;
+        padding: 3px 6px 0;
+        overflow-y: auto;
+      }
+      .rsl-ai-textarea::placeholder { color: var(--ai-ink-3); }
+
+      /* Inline Live Voice Waveform inside Composer */
       .rsl-ai-wave {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 9px max(16px, calc((100vw - 860px) / 2));
-        background: rgba(220,38,38,0.06);
-        border-top: 1px solid rgba(220,38,38,0.18);
+        padding: 6px 10px;
+        border-radius: 12px;
+        background: var(--ai-danger-soft);
         direction: rtl;
       }
       .rsl-ai-wave[hidden] { display: none !important; }
-      html[data-theme="dark"] .rsl-ai-wave {
-        background: rgba(220,38,38,0.14);
-        border-top-color: rgba(248,113,113,0.28);
-      }
       .rsl-ai-wave-dot {
-        width: 9px;
-        height: 9px;
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
-        background: #dc2626;
+        background: var(--ai-danger);
         flex-shrink: 0;
         animation: rslWaveDot 1s ease-in-out infinite;
       }
@@ -877,17 +1543,16 @@
       .rsl-ai-wave-time {
         font-size: 0.8rem;
         font-weight: 800;
-        color: #b91c1c;
+        color: var(--ai-danger);
         font-variant-numeric: tabular-nums;
         min-width: 36px;
         direction: ltr;
         text-align: center;
         flex-shrink: 0;
       }
-      html[data-theme="dark"] .rsl-ai-wave-time { color: #fca5a5; }
       .rsl-ai-wave-bars {
         flex: 1;
-        height: 28px;
+        height: 26px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -896,64 +1561,217 @@
       }
       .rsl-ai-wave-bars i {
         display: block;
-        width: 3.5px;
+        width: 3px;
         height: 5px;
         min-height: 4px;
-        max-height: 26px;
+        max-height: 24px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #ef4444, #dc2626);
+        background: var(--ai-danger);
         transition: height 60ms linear;
       }
       .rsl-ai-wave-hint {
         font-size: 0.74rem;
         font-weight: 700;
-        opacity: 0.78;
+        color: var(--ai-ink-2);
         white-space: nowrap;
       }
-      @media (max-width: 640px) {
-        .rsl-ai-wave-hint { display: none; }
-      }
-      .rsl-ai-img-preview {
+
+      /* Composer Inner Toolbar */
+      .rsl-ai-toolbar {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 8px;
-        padding: 8px max(16px, calc((100vw - 860px) / 2));
-        background: rgba(15,139,117,0.08);
-        border-top: 1px solid rgba(15,139,117,0.2);
-        font-size: 0.78rem;
       }
-      .rsl-ai-img-preview img {
-        width: 42px;
-        height: 42px;
-        object-fit: cover;
-        border-radius: 7px;
-        border: 1px solid rgba(0,0,0,0.15);
+      .rsl-ai-tools-start,
+      .rsl-ai-tools-end {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
       }
-      .rsl-ai-img-preview button {
-        margin-inline-start: auto;
-        border: none;
-        background: rgba(220,38,38,0.15);
-        color: #b91c1c;
-        border-radius: 6px;
-        padding: 3px 8px;
-        font-weight: 800;
+      .rsl-ai-icon-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ai-ink-2);
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
       }
-      @media (max-width: 640px) {
-        .rsl-ai-drawer {
-          inset: 0 !important;
-          width: 100vw !important;
-          height: 100dvh !important;
-          max-height: none !important;
-          border-radius: 0 !important;
-        }
-        .rsl-ai-fab {
-          left: 12px !important;
-          bottom: 12px !important;
-          padding: 9px 12px !important;
-          font-size: 0.8rem !important;
-        }
+      .rsl-ai-icon-btn:hover {
+        background: var(--ai-hover);
+        color: var(--ai-ink);
       }
+      .rsl-ai-icon-btn.recording {
+        background: var(--ai-danger) !important;
+        color: #ffffff !important;
+        animation: rslMicPulse 1.15s ease-in-out infinite;
+      }
+      @keyframes rslMicPulse { 50% { transform: scale(1.07); opacity: 0.88; } }
+
+      /* Subject Scope Selector Popover (anchors above entire composer capsule) */
+      .rsl-ai-scope-wrap {
+        position: static;
+      }
+      .rsl-ai-scope-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid var(--ai-line);
+        background: transparent;
+        color: var(--ai-ink-2);
+        font-size: 0.77rem;
+        font-weight: 700;
+        cursor: pointer;
+        max-width: 195px;
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+      .rsl-ai-scope-btn span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .rsl-ai-scope-btn:hover {
+        background: var(--ai-hover);
+        color: var(--ai-ink);
+      }
+      .rsl-ai-scope-btn.is-filtered {
+        background: var(--ai-accent-soft);
+        border-color: transparent;
+        color: var(--ai-accent-ink);
+      }
+      .rsl-ai-scope-menu {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        right: 10px;
+        min-width: 248px;
+        max-width: calc(100% - 20px);
+        max-height: 360px;
+        overflow-y: auto;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line-strong);
+        border-radius: 14px;
+        box-shadow: var(--ai-shadow-pop);
+        padding: 6px;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        animation: rslAiFadeUp 0.15s ease;
+      }
+      .rsl-ai-scope-menu[hidden] { display: none !important; }
+      .rsl-ai-scope-opt {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 11px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--ai-ink);
+        font-size: 0.81rem;
+        font-weight: 600;
+        text-align: left;
+        direction: ltr;
+        cursor: pointer;
+        transition: background 0.12s ease;
+      }
+      .rsl-ai-scope-opt.is-ar { direction: rtl; text-align: right; }
+      .rsl-ai-scope-opt:hover { background: var(--ai-hover); }
+      .rsl-ai-scope-opt.active {
+        background: var(--ai-accent-soft);
+        color: var(--ai-accent-ink);
+        font-weight: 800;
+      }
+
+      /* Send / Stop Circular Button */
+      .rsl-ai-send {
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        border: none;
+        background: var(--ai-send-bg);
+        color: var(--ai-send-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+      }
+      .rsl-ai-send:hover:not(:disabled) { transform: scale(1.05); }
+      .rsl-ai-send:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+      .rsl-ai-send.is-stop {
+        background: var(--ai-danger);
+        color: #ffffff;
+        opacity: 1 !important;
+      }
+
+      .rsl-ai-status-line {
+        max-width: var(--ai-col);
+        margin: 6px auto 0;
+        text-align: center;
+        font-size: 0.72rem;
+        color: var(--ai-ink-3);
+        min-height: 16px;
+        line-height: 1.4;
+      }
+
+      /* Drag & Drop Overlay */
+      .rsl-ai-drop-overlay {
+        position: absolute;
+        inset: 14px;
+        border-radius: 20px;
+        border: 2px dashed var(--ai-accent);
+        background: var(--ai-bg);
+        opacity: 0.94;
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--ai-accent-ink);
+        font-size: 1rem;
+        font-weight: 800;
+        pointer-events: none;
+      }
+      .rsl-ai-drop-overlay[hidden] { display: none !important; }
+
+      /* Image Lightbox */
+      .rsl-ai-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 10020;
+        background: rgba(8, 9, 12, 0.86);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        cursor: zoom-out;
+      }
+      .rsl-ai-lightbox[hidden] { display: none !important; }
+      .rsl-ai-lightbox img {
+        max-width: 94vw;
+        max-height: 90dvh;
+        border-radius: 14px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      /* Stacked Math Fractions */
       .rsl-frac {
         display: inline-flex;
         flex-direction: column;
@@ -973,18 +1791,81 @@
         padding: 2px 5px 0;
         text-align: center;
       }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 860px) {
+        .rsl-ai-sidebar {
+          position: fixed;
+          top: 0;
+          bottom: 0;
+          right: 0;
+          width: 280px !important;
+          max-width: 84vw;
+          z-index: 10001;
+          opacity: 1 !important;
+          pointer-events: auto !important;
+          transform: translateX(0);
+          box-shadow: -8px 0 32px rgba(0, 0, 0, 0.22);
+        }
+        .rsl-ai-drawer.sidebar-collapsed .rsl-ai-sidebar {
+          transform: translateX(100%);
+          box-shadow: none;
+          pointer-events: none !important;
+        }
+        .rsl-ai-drawer:not(.sidebar-collapsed) .rsl-ai-side-backdrop {
+          display: block;
+        }
+        .rsl-ai-side-inner { width: 100%; }
+      }
+      @media (max-width: 640px) {
+        .rsl-ai-fab {
+          left: 12px !important;
+          bottom: 12px !important;
+          padding: 10px 14px !important;
+          font-size: 0.82rem !important;
+        }
+        .rsl-ai-starters { grid-template-columns: 1fr; }
+        .rsl-ai-scroll { padding: 10px 14px 20px; }
+        .rsl-ai-composer-wrap { padding: 6px 10px max(12px, env(safe-area-inset-bottom)); }
+        .rsl-ai-composer { border-radius: 20px; padding: 9px 10px 8px; }
+        .rsl-ai-wave-hint { display: none; }
+        .rsl-ai-conn-pill { display: none; }
+        .rsl-ai-user { max-width: 90%; }
+        .rsl-ai-scope-btn { max-width: 145px; font-size: 0.73rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rsl-ai-drawer, .rsl-ai-welcome, .rsl-ai-user, .rsl-ai-bot-group,
+        .rsl-ai-avatar.is-thinking, .rsl-ai-dots i, .rsl-ai-icon-btn.recording {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
     `;
     document.head.appendChild(style);
   }
 
   function welcomeHTML() {
-    const modeNote = WORKER_URL
-      ? 'اسأل أي سؤال طبيعي بالعربي أو الإنجليزي — وأنت أونلاين هيرد عليك <b>Gemini AI</b> مع ربط بملفاتك، ولو النت فصل هيرجع تلقائيًا للمساعد الأوفلاين!'
-      : 'المساعد الأوفلاين شغال الآن (عربي ↔ إنجليزي). لتفعيل الذكاء الاصطناعي الأونلاين (Gemini)، الصق رابط الـ Cloudflare Worker في أول ملف <code>assets/js/assistant.js</code>.';
     return `
-      <div class="rsl-ai-hit">
-        <span class="rsl-ai-kind">${WORKER_URL ? '✨ وضع هجين (أونلاين + أوفلاين)' : '⚡ وضع أوفلاين جاهز'}</span>
-        <div>${modeNote}</div>
+      <div class="rsl-ai-welcome" id="rsl-ai-welcome">
+        <div class="rsl-ai-welcome-emblem">${ICON_TRAIN}</div>
+        <h2>أهلاً بيك، أساعدك في إيه النهارده؟</h2>
+        <p>${WORKER_URL
+          ? 'مدعوم بالذكاء الاصطناعي وملفات الـ 7 مواد — اشرح محاضرات، حل مسائل وصور، أو راجع جدول الامتحانات.'
+          : 'المساعد الأوفلاين جاهز للبحث الفوري في كل ملفات المنهج والقاموس وجدول الامتحانات.'}</p>
+        <div class="rsl-ai-starters">
+          ${WELCOME_CARDS.map((c, idx) => `
+            <button type="button" class="rsl-ai-starter" data-starter="${idx}">
+              <span class="rsl-ai-starter-ico">${c.icon}</span>
+              <span>
+                <strong>${esc(c.title)}</strong>
+                <span>${esc(c.sub)}</span>
+              </span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="rsl-ai-quick-row">
+          ${QUICK_CHIPS.filter((c) => c !== 'مواعيد الامتحانات').map((c) => `<button type="button" class="rsl-ai-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
+        </div>
       </div>
     `;
   }
@@ -993,64 +1874,243 @@
     if (document.getElementById('rsl-ai-fab')) return;
     injectStyles();
 
-    const chatHistory = [];
+    const isMobileInit = window.innerWidth <= 860;
+    const savedChats = loadChats();
+    let activeChatId = null;
+    let activeSubject = 'all';
+    let chatHistory = [];
+    let activeMessages = []; // persisted lightweight transcript for current chat
+    let activeAbort = null;
+    let thinkingTimer = null;
+    let lastUserQuery = '';
+
     const fab = document.createElement('button');
     fab.type = 'button';
     fab.id = 'rsl-ai-fab';
     fab.className = 'rsl-ai-fab';
-    fab.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14"/><path d="M9 17l-2.5 4M15 17l2.5 4"/><path d="M8.5 14h.01M15.5 14h.01"/><path d="M9 3V1.8M15 3V1.8"/></svg><span>اسأل في المنهج</span>';
+    fab.setAttribute('aria-label', 'افتح مساعد السكك الحديدية');
+    fab.innerHTML = `${ICON_TRAIN}<span>مساعد السكة</span><span class="rsl-ai-fab-dot${WORKER_URL && navigator.onLine ? '' : ' offline'}" aria-hidden="true"></span>`;
     document.body.appendChild(fab);
 
     const drawer = document.createElement('div');
     drawer.id = 'rsl-ai-drawer';
-    drawer.className = 'rsl-ai-drawer';
+    drawer.className = `rsl-ai-drawer${isMobileInit ? ' sidebar-collapsed' : ''}`;
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
     drawer.setAttribute('aria-label', 'مساعد السكك الحديدية');
     drawer.innerHTML = `
-      <div class="rsl-ai-head">
-        <span style="display:inline-flex;align-items:center;gap:8px;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14"/><path d="M9 17l-2.5 4M15 17l2.5 4"/><path d="M8.5 14h.01M15.5 14h.01"/><path d="M9 3V1.8M15 3V1.8"/></svg><span>مساعد السكك الحديدية</span></span>
-        <div class="rsl-ai-head-actions">
-          <button type="button" id="rsl-ai-clear" title="مسح المحادثة">مسح</button>
-          <button type="button" id="rsl-ai-close" aria-label="إغلاق" title="إغلاق">${ICON_CLOSE}</button>
+      <aside class="rsl-ai-sidebar" id="rsl-ai-sidebar" aria-label="سجل المحادثات">
+        <div class="rsl-ai-side-inner">
+          <div class="rsl-ai-side-brand">
+            <span class="rsl-ai-brand-lockup">
+              <span class="rsl-ai-brand-mark">${ICON_TRAIN}</span>
+              <span>Railway AI</span>
+            </span>
+          </div>
+          <button type="button" class="rsl-ai-new-btn" id="rsl-ai-new-side">
+            ${ICON_NEW_CHAT}
+            <span>محادثة جديدة</span>
+          </button>
+          <div class="rsl-ai-chat-list" id="rsl-ai-chat-list"></div>
+          <div class="rsl-ai-side-foot">
+            المحادثات تتحفظ محلياً على جهازك فقط. الصور المرفوعة مش بتتخزّن في السجل.
+          </div>
         </div>
+      </aside>
+      <div class="rsl-ai-side-backdrop" id="rsl-ai-side-backdrop"></div>
+
+      <main class="rsl-ai-main">
+        <div class="rsl-ai-drop-overlay" id="rsl-ai-drop" hidden>
+          ${ICON_UPLOAD}
+          <span>سيب الصورة هنا عشان أقرأها وأحلها</span>
+        </div>
+
+        <header class="rsl-ai-topbar" id="rsl-ai-topbar">
+          <div class="rsl-ai-top-start">
+            <button type="button" class="rsl-ai-top-btn" id="rsl-ai-side-toggle" title="المحادثات السابقة" aria-label="إظهار أو إخفاء القائمة">${ICON_SIDEBAR}</button>
+            <span class="rsl-ai-model-title" id="rsl-ai-top-title">مساعد السكك الحديدية</span>
+            <span class="rsl-ai-conn-pill" id="rsl-ai-conn-pill">
+              <span class="rsl-ai-conn-dot${WORKER_URL && navigator.onLine ? '' : ' is-offline'}" id="rsl-ai-conn-dot"></span>
+              <span id="rsl-ai-conn-text">${WORKER_URL && navigator.onLine ? 'Gemini متصل' : 'وضع أوفلاين'}</span>
+            </span>
+          </div>
+          <div class="rsl-ai-top-end">
+            <button type="button" class="rsl-ai-top-btn" id="rsl-ai-clear" title="محادثة جديدة" aria-label="محادثة جديدة">${ICON_NEW_CHAT}</button>
+            <button type="button" class="rsl-ai-top-btn is-close" id="rsl-ai-close" title="إغلاق (Esc)" aria-label="إغلاق">${ICON_CLOSE}</button>
+          </div>
+        </header>
+
+        <div class="rsl-ai-scroll" id="rsl-ai-scroll">
+          <div class="rsl-ai-msgs" id="rsl-ai-msgs">${welcomeHTML()}</div>
+        </div>
+
+        <div class="rsl-ai-composer-wrap">
+          <form class="rsl-ai-composer" id="rsl-ai-form">
+            <input type="file" id="rsl-ai-file" accept="image/*" hidden />
+            <div id="rsl-ai-img-preview" class="rsl-ai-img-preview" hidden></div>
+            <div id="rsl-ai-wave" class="rsl-ai-wave" hidden aria-live="polite">
+              <span class="rsl-ai-wave-dot"></span>
+              <span class="rsl-ai-wave-time" id="rsl-ai-wave-time">0:00</span>
+              <div class="rsl-ai-wave-bars" id="rsl-ai-wave-bars">${'<i></i>'.repeat(24)}</div>
+              <span class="rsl-ai-wave-hint">اضغط على المربع الأحمر للإيقاف</span>
+            </div>
+            <textarea id="rsl-ai-input" class="rsl-ai-textarea" rows="1" dir="auto" placeholder="اسأل في المنهج أو ارفع صورة..." autocomplete="off"></textarea>
+            <div class="rsl-ai-toolbar">
+              <div class="rsl-ai-tools-start">
+                <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة لشرحها" aria-label="إرفاق صورة">${ICON_ATTACH}</button>
+                <div class="rsl-ai-scope-wrap">
+                  <button type="button" class="rsl-ai-scope-btn" id="rsl-ai-scope-btn" aria-haspopup="listbox" aria-expanded="false" title="تحديد مادة للتركيز">
+                    ${ICON_LAYERS}
+                    <span id="rsl-ai-scope-label">كل المواد</span>
+                    ${ICON_CHEVRON}
+                  </button>
+                  <div class="rsl-ai-scope-menu" id="rsl-ai-scope-menu" role="listbox" hidden></div>
+                </div>
+              </div>
+              <div class="rsl-ai-tools-end">
+                <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-mic-btn" title="اضغط للتحدث بصوتك" aria-label="تشغيل الميكروفون">${ICON_MIC}</button>
+                <button type="submit" class="rsl-ai-send" id="rsl-ai-send" title="إرسال" aria-label="إرسال" disabled>${ICON_ARROW_UP}</button>
+              </div>
+            </div>
+          </form>
+          <div class="rsl-ai-status-line" id="rsl-ai-status">يدعم العربي والإنجليزي والصور والصوت • Enter للإرسال • Shift+Enter لسطر جديد</div>
+        </div>
+      </main>
+
+      <div class="rsl-ai-lightbox" id="rsl-ai-lightbox" hidden>
+        <img id="rsl-ai-lightbox-img" alt="معاينة الصورة" />
       </div>
-      <div class="rsl-ai-status" id="rsl-ai-status">
-        ${WORKER_URL ? '🟢 متصل بوضع الذكاء الاصطناعي الهجين (Gemini + أوفلاين)' : '⚡ أوفلاين (عربي ↔ إنجليزي) — جاهز لربط رابط Worker'}
-      </div>
-      <div class="rsl-ai-chips" id="rsl-ai-chips">
-        ${QUICK_CHIPS.map((c) => `<button type="button" class="rsl-ai-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
-      </div>
-      <div class="rsl-ai-msgs" id="rsl-ai-msgs">${welcomeHTML()}</div>
-      <div id="rsl-ai-wave" class="rsl-ai-wave" hidden aria-live="polite">
-        <span class="rsl-ai-wave-dot"></span>
-        <span class="rsl-ai-wave-time" id="rsl-ai-wave-time">0:00</span>
-        <div class="rsl-ai-wave-bars" id="rsl-ai-wave-bars">${'<i></i>'.repeat(24)}</div>
-        <span class="rsl-ai-wave-hint">دوس على المربع الأحمر لما تخلّص</span>
-      </div>
-      <div id="rsl-ai-img-preview" class="rsl-ai-img-preview" hidden></div>
-      <form class="rsl-ai-form" id="rsl-ai-form">
-        <input type="file" id="rsl-ai-file" accept="image/*" hidden />
-        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة من جهازك لشرحها" aria-label="إرفاق صورة">${ICON_CAMERA}</button>
-        <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-mic-btn" title="اضغط للتحدث بصوتك" aria-label="تشغيل الميكروفون">${ICON_MIC}</button>
-        <input type="text" id="rsl-ai-input" dir="auto" placeholder="اكتب أو اتكلم أو ارفع صورة..." autocomplete="off" />
-        <button type="submit" class="rsl-ai-send" id="rsl-ai-send">اسأل</button>
-      </form>
     `;
     document.body.appendChild(drawer);
 
+    const scrollEl = drawer.querySelector('#rsl-ai-scroll');
+    const topbarEl = drawer.querySelector('#rsl-ai-topbar');
     const msgs = drawer.querySelector('#rsl-ai-msgs');
+    const composerEl = drawer.querySelector('#rsl-ai-form');
     const inp = drawer.querySelector('#rsl-ai-input');
     const sendBtn = drawer.querySelector('#rsl-ai-send');
     const fileInp = drawer.querySelector('#rsl-ai-file');
     const imgBtn = drawer.querySelector('#rsl-ai-img-btn');
     const micBtn = drawer.querySelector('#rsl-ai-mic-btn');
     const previewEl = drawer.querySelector('#rsl-ai-img-preview');
+    const statusEl = drawer.querySelector('#rsl-ai-status');
+    const connDot = drawer.querySelector('#rsl-ai-conn-dot');
+    const connText = drawer.querySelector('#rsl-ai-conn-text');
+    const fabDot = fab.querySelector('.rsl-ai-fab-dot');
+    const chatListEl = drawer.querySelector('#rsl-ai-chat-list');
+    const scopeBtn = drawer.querySelector('#rsl-ai-scope-btn');
+    const scopeLabel = drawer.querySelector('#rsl-ai-scope-label');
+    const scopeMenu = drawer.querySelector('#rsl-ai-scope-menu');
+    const topTitleEl = drawer.querySelector('#rsl-ai-top-title');
+    const dropOverlay = drawer.querySelector('#rsl-ai-drop');
+    const lightboxEl = drawer.querySelector('#rsl-ai-lightbox');
+    const lightboxImg = drawer.querySelector('#rsl-ai-lightbox-img');
+
+    const DEFAULT_STATUS = 'يدعم العربي والإنجليزي والصور والصوت • Enter للإرسال • Shift+Enter لسطر جديد';
     let pendingImage = null; // { mimeType, data, dataUrl, name }
 
+    function setConnectionBadge(mode, label) {
+      const online = mode === 'online';
+      connDot.classList.toggle('is-offline', !online);
+      fabDot?.classList.toggle('offline', !online);
+      connText.textContent = label || (online ? 'Gemini متصل' : 'وضع أوفلاين');
+    }
+
+    function updateSendState() {
+      if (activeAbort) {
+        sendBtn.disabled = false;
+        sendBtn.classList.add('is-stop');
+        sendBtn.innerHTML = ICON_STOP;
+        sendBtn.title = 'إيقاف الإجابة';
+        sendBtn.setAttribute('aria-label', 'إيقاف الإجابة');
+        return;
+      }
+      sendBtn.classList.remove('is-stop');
+      sendBtn.innerHTML = ICON_ARROW_UP;
+      sendBtn.title = 'إرسال';
+      sendBtn.setAttribute('aria-label', 'إرسال');
+      sendBtn.disabled = !(inp.value.trim() || pendingImage);
+    }
+
+    function autoGrowInput() {
+      inp.style.height = 'auto';
+      const next = Math.min(168, Math.max(26, inp.scrollHeight));
+      inp.style.height = `${next}px`;
+      updateSendState();
+    }
+
+    function scrollToBottom(smooth) {
+      if (!scrollEl) return;
+      if (smooth) scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' });
+      else scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+
+    scrollEl.addEventListener('scroll', () => {
+      topbarEl.classList.toggle('scrolled', scrollEl.scrollTop > 8);
+    }, { passive: true });
+
+    window.addEventListener('online', () => {
+      if (WORKER_URL) setConnectionBadge('online', 'Gemini متصل');
+    });
+    window.addEventListener('offline', () => setConnectionBadge('offline', 'وضع أوفلاين'));
+
+    /* -------- Subject Scope Picker -------- */
+    function renderScopeMenu() {
+      const subjects = getSubjectList();
+      scopeMenu.innerHTML = `
+        <button type="button" class="rsl-ai-scope-opt is-ar${activeSubject === 'all' ? ' active' : ''}" data-scope="all">
+          <span>كل المواد (بحث شامل)</span>
+          ${activeSubject === 'all' ? ICON_CHECK : ''}
+        </button>
+        ${subjects.map((s) => `
+          <button type="button" class="rsl-ai-scope-opt${activeSubject === s.id ? ' active' : ''}" data-scope="${esc(s.id)}">
+            <span>${esc(s.enTitle)}</span>
+            ${activeSubject === s.id ? ICON_CHECK : ''}
+          </button>
+        `).join('')}
+      `;
+      if (activeSubject === 'all') {
+        scopeLabel.textContent = 'كل المواد';
+        scopeBtn.classList.remove('is-filtered');
+      } else {
+        const hit = subjects.find((s) => s.id === activeSubject);
+        scopeLabel.textContent = hit ? hit.enTitle : activeSubject;
+        scopeBtn.classList.add('is-filtered');
+      }
+    }
+
+    function closeScopeMenu() {
+      scopeMenu.hidden = true;
+      scopeBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    scopeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderScopeMenu();
+      const willOpen = scopeMenu.hidden;
+      scopeMenu.hidden = !willOpen;
+      scopeBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    scopeMenu.addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-scope]');
+      if (!opt) return;
+      activeSubject = opt.dataset.scope || 'all';
+      renderScopeMenu();
+      closeScopeMenu();
+      inp.focus();
+    });
+    drawer.addEventListener('click', (e) => {
+      if (!e.target.closest('.rsl-ai-scope-wrap')) closeScopeMenu();
+    });
+    renderScopeMenu();
+
+    /* -------- Image Upload / Paste / Drag-and-Drop -------- */
     function clearPendingImage() {
       pendingImage = null;
       previewEl.hidden = true;
       previewEl.innerHTML = '';
       fileInp.value = '';
+      updateSendState();
     }
 
     function compressImageToBase64(file) {
@@ -1080,26 +2140,200 @@
       });
     }
 
-    imgBtn?.addEventListener('click', () => fileInp?.click());
-    fileInp?.addEventListener('change', async () => {
-      const f = fileInp.files && fileInp.files[0];
-      if (!f) return;
+    async function attachImageFile(f) {
+      if (!f || !String(f.type || '').startsWith('image/')) return;
       try {
         pendingImage = await compressImageToBase64(f);
         previewEl.hidden = false;
         previewEl.innerHTML = `
-          <img src="${pendingImage.dataUrl}" alt="preview" />
+          <img src="${pendingImage.dataUrl}" alt="صورة مرفقة" />
           <span>${esc(pendingImage.name)}</span>
-          <button type="button" id="rsl-ai-img-rm">✕</button>
+          <button type="button" id="rsl-ai-img-rm" aria-label="إزالة الصورة">${ICON_CLOSE}</button>
         `;
         previewEl.querySelector('#rsl-ai-img-rm')?.addEventListener('click', clearPendingImage);
+        updateSendState();
+        inp.focus();
       } catch {
         clearPendingImage();
       }
+    }
+
+    imgBtn?.addEventListener('click', () => fileInp?.click());
+    fileInp?.addEventListener('change', () => {
+      const f = fileInp.files && fileInp.files[0];
+      if (f) attachImageFile(f);
+    });
+    inp.addEventListener('paste', (ev) => {
+      const items = ev.clipboardData && ev.clipboardData.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const file = it.getAsFile();
+          if (file) {
+            ev.preventDefault();
+            attachImageFile(file);
+            break;
+          }
+        }
+      }
+    });
+    let dragDepth = 0;
+    drawer.addEventListener('dragenter', (ev) => {
+      if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return;
+      ev.preventDefault();
+      dragDepth += 1;
+      dropOverlay.hidden = false;
+    });
+    drawer.addEventListener('dragover', (ev) => {
+      if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return;
+      ev.preventDefault();
+    });
+    drawer.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) dropOverlay.hidden = true;
+    });
+    drawer.addEventListener('drop', (ev) => {
+      dragDepth = 0;
+      dropOverlay.hidden = true;
+      const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f && f.type && f.type.startsWith('image/')) {
+        ev.preventDefault();
+        attachImageFile(f);
+      }
     });
 
-    const statusEl = drawer.querySelector('#rsl-ai-status');
-    const DEFAULT_STATUS = statusEl ? statusEl.textContent.trim() : '';
+    /* -------- Saved Chats Sidebar -------- */
+    function renderChatList() {
+      if (!savedChats.length) {
+        chatListEl.innerHTML = `<div class="rsl-ai-chat-empty">لسه مفيش محادثات محفوظة.<br/>ابدأ أول سؤال وهيتحفظ هنا تلقائي.</div>`;
+        return;
+      }
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const tMs = todayStart.getTime();
+      const todayItems = [];
+      const olderItems = [];
+      for (const c of savedChats) {
+        if ((c.updatedAt || c.createdAt || 0) >= tMs) todayItems.push(c);
+        else olderItems.push(c);
+      }
+      const renderGroup = (label, arr) => {
+        if (!arr.length) return '';
+        return `
+          <div class="rsl-ai-chat-group-label">${esc(label)}</div>
+          ${arr.map((c) => `
+            <div class="rsl-ai-chat-row${c.id === activeChatId ? ' active' : ''}" data-chat-id="${esc(c.id)}">
+              <button type="button" class="rsl-ai-chat-open" data-chat-open="${esc(c.id)}" title="${esc(c.title)}">
+                ${ICON_MSG}
+                <span class="rsl-ai-chat-title">${esc(c.title)}</span>
+              </button>
+              <button type="button" class="rsl-ai-chat-del" data-chat-del="${esc(c.id)}" title="حذف المحادثة" aria-label="حذف المحادثة">${ICON_TRASH}</button>
+            </div>
+          `).join('')}
+        `;
+      };
+      chatListEl.innerHTML = renderGroup('اليوم', todayItems) + renderGroup('سابقاً', olderItems);
+    }
+
+    function persistCurrentChat() {
+      if (!activeMessages.length) return;
+      const now = Date.now();
+      if (!activeChatId) activeChatId = 'c_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      const firstUser = activeMessages.find((m) => m.role === 'user');
+      const title = ((firstUser && firstUser.text) || 'محادثة جديدة').replace(/\s+/g, ' ').trim().slice(0, 46);
+      const existingIdx = savedChats.findIndex((c) => c.id === activeChatId);
+      const record = {
+        id: activeChatId,
+        title,
+        subject: activeSubject,
+        createdAt: existingIdx >= 0 ? savedChats[existingIdx].createdAt : now,
+        updatedAt: now,
+        messages: activeMessages.slice(-24)
+      };
+      if (existingIdx >= 0) savedChats.splice(existingIdx, 1);
+      savedChats.unshift(record);
+      if (savedChats.length > MAX_SAVED_CHATS) savedChats.length = MAX_SAVED_CHATS;
+      saveChats(savedChats);
+      topTitleEl.textContent = title;
+      renderChatList();
+    }
+
+    function startNewChat() {
+      if (activeAbort) {
+        try { activeAbort.abort(); } catch {}
+        activeAbort = null;
+      }
+      clearThinkingTimer();
+      activeChatId = null;
+      activeMessages = [];
+      chatHistory = [];
+      lastUserQuery = '';
+      topTitleEl.textContent = 'مساعد السكك الحديدية';
+      msgs.innerHTML = welcomeHTML();
+      if (statusEl) statusEl.textContent = DEFAULT_STATUS;
+      updateSendState();
+      renderChatList();
+      if (window.innerWidth <= 860) drawer.classList.add('sidebar-collapsed');
+      setTimeout(() => inp.focus(), 60);
+    }
+
+    function openSavedChat(id) {
+      const c = savedChats.find((item) => item.id === id);
+      if (!c) return;
+      if (activeAbort) {
+        try { activeAbort.abort(); } catch {}
+        activeAbort = null;
+      }
+      clearThinkingTimer();
+      activeChatId = c.id;
+      activeSubject = c.subject || 'all';
+      renderScopeMenu();
+      activeMessages = Array.isArray(c.messages) ? c.messages.slice() : [];
+      chatHistory = [];
+      msgs.innerHTML = '';
+      topTitleEl.textContent = c.title || 'مساعد السكك الحديدية';
+
+      for (const m of activeMessages) {
+        if (m.role === 'user') {
+          lastUserQuery = m.text || '';
+          const ub = document.createElement('div');
+          ub.className = 'rsl-ai-user';
+          ub.textContent = m.hadImage ? `صورة مرفقة • ${m.text}` : m.text;
+          msgs.appendChild(ub);
+          chatHistory.push({ role: 'user', text: m.text });
+        } else if (m.role === 'model') {
+          const bg = document.createElement('div');
+          bg.className = 'rsl-ai-bot-group';
+          if (m.offlineHits) {
+            renderOfflineHits(bg, m.query || '', { hits: m.offlineHits, expanded: m.expanded || [] }, m.note || '');
+          } else {
+            renderAIAnswer(bg, m.text, m.tag || 'مدعوم بالمنهج', m.fileRefs || [], m.query || '');
+            chatHistory.push({ role: 'model', text: m.text });
+          }
+          msgs.appendChild(bg);
+        }
+      }
+      renderChatList();
+      if (window.innerWidth <= 860) drawer.classList.add('sidebar-collapsed');
+      scrollToBottom(false);
+    }
+
+    chatListEl.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-chat-del]');
+      if (delBtn) {
+        e.stopPropagation();
+        const id = delBtn.dataset.chatDel;
+        const idx = savedChats.findIndex((c) => c.id === id);
+        if (idx >= 0) savedChats.splice(idx, 1);
+        saveChats(savedChats);
+        if (activeChatId === id) startNewChat();
+        else renderChatList();
+        return;
+      }
+      const openBtn = e.target.closest('[data-chat-open]');
+      if (openBtn) openSavedChat(openBtn.dataset.chatOpen);
+    });
+    renderChatList();
 
     // ===== UNIVERSAL VOICE ENGINE (Works in Brave, Firefox, Safari, Chrome, Edge, Android, iOS!) =====
     // 1) Tries Web Speech API for instant live text on Chrome/Edge.
@@ -1182,6 +2416,7 @@
 
     function setMicUI(recording) {
       if (!micBtn) return;
+      composerEl.classList.toggle('is-recording', recording);
       if (recording) {
         micBtn.classList.add('recording');
         micBtn.innerHTML = ICON_STOP;
@@ -1193,7 +2428,7 @@
         micBtn.innerHTML = ICON_MIC;
         micBtn.title = 'اضغط للتحدث بصوتك';
         micBtn.setAttribute('aria-label', 'تشغيل الميكروفون');
-        inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+        inp.placeholder = 'اسأل في المنهج أو ارفع صورة...';
       }
     }
 
@@ -1289,19 +2524,19 @@
           } else {
             setMicStatus('⚠️ تعذّر تحويل الصوت الآن — تأكد من النت أو جرّب مرة تانية');
           }
-          inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+          inp.placeholder = 'اسأل في المنهج أو ارفع صورة...';
           return;
         }
         const combined = (micCommitted + j.transcript).replace(/\s+/g, ' ').trim();
         inp.value = combined;
         inp.scrollLeft = inp.scrollWidth;
         try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch {}
-        inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+        inp.placeholder = 'اسأل في المنهج أو ارفع صورة...';
         inp.focus();
         setMicStatus('✅ اتكتب كلامك — راجعه ودوس إرسال');
       } catch {
         setMicStatus('⚠️ تعذّر الاتصال بالخدمة لتحويل الصوت لنص');
-        inp.placeholder = 'اكتب أو اتكلم أو ارفع صورة...';
+        inp.placeholder = 'اسأل في المنهج أو ارفع صورة...';
       }
     }
 
@@ -1509,6 +2744,13 @@
     }
     drawer.querySelector('#rsl-ai-form')?.addEventListener('submit', () => { if (isRec) stopMic(DEFAULT_STATUS, true); }, true);
 
+    function clearThinkingTimer() {
+      if (thinkingTimer) {
+        clearInterval(thinkingTimer);
+        thinkingTimer = null;
+      }
+    }
+
     function wireOpenButtons(container, hits) {
       container.querySelectorAll('[data-ai-open]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -1523,71 +2765,177 @@
               pageCount: h.item.pageCount,
               isDrive: Boolean(h.item.externalUrl),
               externalUrl: h.item.externalUrl || '',
-              page: window.RSL_FEATURES ? window.RSL_FEATURES.getPosition(h.item.externalUrl || h.item.pdfUrl) : 1
+              page: h.item.page || (window.RSL_FEATURES ? window.RSL_FEATURES.getPosition(h.item.externalUrl || h.item.pdfUrl) : 1)
             });
           }
         });
       });
     }
 
+    function wireAnswerActions(container, plainText, retryQuery) {
+      const copyBtn = container.querySelector('[data-ai-copy]');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const clean = String(plainText || '').replace(/\*\*/g, '').replace(/\[كسر:\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\]/g, '$1 / $2');
+          try {
+            await navigator.clipboard.writeText(clean);
+            copyBtn.classList.add('copied');
+            copyBtn.innerHTML = `${ICON_CHECK}<span>اتنسخ</span>`;
+            setTimeout(() => {
+              copyBtn.classList.remove('copied');
+              copyBtn.innerHTML = `${ICON_COPY}<span>نسخ</span>`;
+            }, 1600);
+          } catch {}
+        });
+      }
+      const regenBtn = container.querySelector('[data-ai-regen]');
+      if (regenBtn && retryQuery) {
+        regenBtn.addEventListener('click', () => {
+          if (activeAbort) return;
+          handleAsk(retryQuery);
+        });
+      }
+    }
+
+    function renderAIAnswer(container, answerText, tagLabel, fileRefs, retryQuery) {
+      const filesHTML = (fileRefs && fileRefs.length)
+        ? `<div class="rsl-ai-sources">${fileRefs.map((f, i) => `
+            <button type="button" class="rsl-ai-src-btn" data-ai-open="${i}" title="${esc(f.title)}">
+              ${ICON_FILE}
+              <span>${esc(f.title.slice(0, 38))}${f.item && f.item.page ? ` • ص ${f.item.page}` : ''}</span>
+            </button>`).join('')}</div>`
+        : '';
+
+      container.innerHTML = `
+        <div class="rsl-ai-answer">
+          <span class="rsl-ai-avatar">${ICON_TRAIN}</span>
+          <div class="rsl-ai-answer-col">
+            <div class="rsl-ai-answer-meta">
+              <span class="rsl-ai-answer-name">Railway AI</span>
+              ${tagLabel ? `<span class="rsl-ai-source-tag">${esc(tagLabel)}</span>` : ''}
+            </div>
+            <div class="rsl-ai-prose">${renderSimpleMarkdown(answerText)}</div>
+            ${filesHTML}
+            <div class="rsl-ai-actions">
+              <button type="button" class="rsl-ai-act-btn" data-ai-copy title="نسخ الإجابة">${ICON_COPY}<span>نسخ</span></button>
+              ${retryQuery ? `<button type="button" class="rsl-ai-act-btn" data-ai-regen title="إعادة التوليد">${ICON_REFRESH}<span>إعادة</span></button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+      if (fileRefs && fileRefs.length) wireOpenButtons(container, fileRefs);
+      wireAnswerActions(container, answerText, retryQuery);
+    }
+
     function renderOfflineHits(container, q, res, fallbackNote) {
       if (res.note) {
-        container.innerHTML = `<div class="rsl-ai-hit">${esc(res.note)}</div>`;
+        container.innerHTML = `
+          <div class="rsl-ai-answer">
+            <span class="rsl-ai-avatar">${ICON_TRAIN}</span>
+            <div class="rsl-ai-answer-col">
+              <div class="rsl-ai-prose">${esc(res.note)}</div>
+            </div>
+          </div>`;
         return;
       }
       const noteHTML = fallbackNote
-        ? `<div class="rsl-ai-understood">ℹ️ ${esc(fallbackNote)}</div>`
+        ? `<div class="rsl-ai-note">${esc(fallbackNote)}</div>`
         : '';
       if (!res.hits.length) {
-        container.innerHTML = noteHTML + `
-          <div class="rsl-ai-hit">
-            <strong>مفيش نتيجة مطابقة لـ «${esc(q)}» في ملفات الـ 7 مواد دلوقتي.</strong>
-            <small>جرّب كلمة تانية (بالعربي أو اختصار بالإنجليزي زي LWR أو SEJ أو Cant أو مركز الثقل).</small>
+        container.innerHTML = `
+          <div class="rsl-ai-answer">
+            <span class="rsl-ai-avatar">${ICON_TRAIN}</span>
+            <div class="rsl-ai-answer-col">
+              <div class="rsl-ai-answer-meta">
+                <span class="rsl-ai-answer-name">Railway AI</span>
+                <span class="rsl-ai-source-tag is-offline">بحث محلي</span>
+              </div>
+              ${noteHTML}
+              <div class="rsl-ai-hit">
+                <div class="rsl-ai-hit-title">مفيش نتيجة مطابقة لـ «${esc(q)}» في ملفات المواد دلوقتي.</div>
+                <small>جرّب كلمة تانية (بالعربي أو اختصار بالإنجليزي زي LWR أو SEJ أو Cant أو مركز الثقل).</small>
+              </div>
+            </div>
           </div>
         `;
         return;
       }
       const understoodHTML = res.expanded && res.expanded.length
-        ? `<div class="rsl-ai-understood">🔎 فهمت المصطلح ودوّرت كمان على: ${esc(res.expanded.join('، '))}</div>`
+        ? `<div class="rsl-ai-understood">فهمت المصطلح ودوّرت كمان على: ${esc(res.expanded.join('، '))}</div>`
         : '';
-      container.innerHTML = noteHTML + understoodHTML + res.hits.map((h, i) => `
-        <div class="rsl-ai-hit">
-          <span class="rsl-ai-kind">${esc(h.kind)}</span>
-          <div style="font-weight:800;margin-bottom:3px;direction:auto;">${esc(h.title)}</div>
-          <div style="white-space:pre-line;direction:auto;">${esc(h.body)}</div>
-          <small>المصدر: ${esc(h.source)}</small>
-          ${h.item ? `<button type="button" class="dash-chip" style="margin-top:6px;" data-ai-open="${i}">افتح الملف ←</button>` : ''}
+      container.innerHTML = `
+        <div class="rsl-ai-answer">
+          <span class="rsl-ai-avatar">${ICON_TRAIN}</span>
+          <div class="rsl-ai-answer-col">
+            <div class="rsl-ai-answer-meta">
+              <span class="rsl-ai-answer-name">Railway AI</span>
+              <span class="rsl-ai-source-tag is-offline">بحث محلي أوفلاين</span>
+            </div>
+            ${noteHTML}
+            ${understoodHTML}
+            <div class="rsl-ai-hits-list">
+              ${res.hits.map((h, i) => `
+                <div class="rsl-ai-hit">
+                  <span class="rsl-ai-kind">${esc(h.kind)}</span>
+                  <div class="rsl-ai-hit-title">${esc(h.title)}</div>
+                  <div class="rsl-ai-hit-body">${esc(h.body)}</div>
+                  <small>المصدر: ${esc(h.source)}</small>
+                  ${h.item ? `<div class="rsl-ai-sources" style="margin-top:8px;"><button type="button" class="rsl-ai-src-btn" data-ai-open="${i}">${ICON_FILE}<span>افتح الملف</span></button></div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
         </div>
-      `).join('');
+      `;
       wireOpenButtons(container, res.hits);
     }
 
     async function handleAsk(rawQuery) {
+      if (activeAbort) return;
       const imgPayload = pendingImage ? { mimeType: pendingImage.mimeType, data: pendingImage.data, dataUrl: pendingImage.dataUrl } : null;
       const q = (rawQuery || '').trim() || (imgPayload ? 'اشرح الصورة المرفقة وحل أي مسألة فيها خطوة بخطوة.' : '');
       if (!q) return;
       if (imgPayload) clearPendingImage();
 
+      const welcomeEl = msgs.querySelector('#rsl-ai-welcome');
+      if (welcomeEl) welcomeEl.remove();
+      lastUserQuery = q;
+
       const userBubble = document.createElement('div');
       userBubble.className = 'rsl-ai-user';
       if (imgPayload) {
-        userBubble.innerHTML = `<img src="${imgPayload.dataUrl}" alt="صورة مرفقة" style="max-width:180px;border-radius:10px;display:block;margin-bottom:6px;" /><div>${esc(q)}</div>`;
+        const imgEl = document.createElement('img');
+        imgEl.src = imgPayload.dataUrl;
+        imgEl.alt = 'صورة مرفقة';
+        imgEl.className = 'rsl-ai-user-img';
+        imgEl.addEventListener('click', () => {
+          lightboxImg.src = imgPayload.dataUrl;
+          lightboxEl.hidden = false;
+        });
+        userBubble.appendChild(imgEl);
+        const txtEl = document.createElement('div');
+        txtEl.textContent = q;
+        userBubble.appendChild(txtEl);
       } else {
         userBubble.textContent = q;
       }
       msgs.appendChild(userBubble);
+      activeMessages.push({ role: 'user', text: q, hadImage: Boolean(imgPayload) });
 
       const botGroup = document.createElement('div');
       botGroup.className = 'rsl-ai-bot-group';
       msgs.appendChild(botGroup);
+      scrollToBottom(true);
 
       const offlineRes = buildAnswer(q);
       await ensureDocsIndexLoaded();
-      const docMatches = searchFullDocs(q);
+      const docMatches = searchFullDocs(q, activeSubject);
       const docCtx = formatFullDocContext(docMatches);
       const baseCtx = formatContext(offlineRes.hits);
+      const selectedSubjObj = activeSubject !== 'all' ? getSubjectList().find((s) => s.id === activeSubject) : null;
       const solverInstruction = [
         'تعليمات إلزامية لمساعد السكة الحديد:',
+        selectedSubjObj ? `0) الطالب حالياً يذاكر مادة: ${selectedSubjObj.enTitle} — ركّز شرحك وقوانينك وأمثلتك على هذه المادة أولاً.` : '',
         '1) استرشد بالقوانين والتعريفات وأسلوب الحل في ملفات ومحاضرات المنهج المرفقة أدناه كمرجع استرشادي.',
         '2) إذا كان السؤال نفسه غير موجود حرفياً في الملفات المرفقة (مثل سؤال امتحان جديد، أو مسألة ميكانيكا تطبيقية، أو رسمة مركز ثقل C.G.، أو مسألة كهرباء وجر كهربي، أو ديزل، أو مسار السكة، أو صورة مسألة بخط اليد)، لا ترفض السؤال ولا تعتذر أبداً لمجرد أنه غير منسوخ في الـ PDF — بل حلّه بالكامل خطوة بخطوة بناءً على قوانين المنهج والمبادئ الهندسية الصحيحة.',
         imgPayload
@@ -1596,7 +2944,7 @@
         '4) وضّح أي افتراضات هندسية تستخدمها (مثل اختيار المحاور المرجعية أو الإشارات أو التقريب) إن وُجدت.',
         '5) اشرح بأسلوب عربي مصري بسيط وواضح مع الإبقاء على الرموز والمصطلحات الهندسية بالإنجليزي.',
         '6) تنسيق المعادلات والكسور إلزامي: اكتب كل كسر أو قسمة رياضية بصيغة [كسر: البسط | المقام] فقط ليُعرض بسطاً فوق مقام، مع ترك وحدات القياس مثل km/h و m/s و N/m كما هي، وممنوع استخدام رموز LaTeX أو أي نجوم (*) أو (**) أو هاشتاج (#) أو علامة دولار ($) أو باك تيك (`).'
-      ].join('\n');
+      ].filter(Boolean).join('\n');
       const materialsParts = [];
       if (docCtx) materialsParts.push(docCtx);
       if (baseCtx) materialsParts.push(`--- ملخصات وبنك الأسئلة ---\n${baseCtx}`);
@@ -1608,19 +2956,53 @@
       if (!WORKER_URL || !navigator.onLine) {
         const note = WORKER_URL && !navigator.onLine ? 'أنت أوفلاين دلوقتي — ده رد سريع من ملفاتك:' : '';
         renderOfflineHits(botGroup, q, offlineRes, note);
-        msgs.scrollTop = msgs.scrollHeight;
+        activeMessages.push({
+          role: 'model',
+          query: q,
+          note,
+          expanded: offlineRes.expanded || [],
+          offlineHits: (offlineRes.hits || []).map((h) => ({ kind: h.kind, title: h.title, body: h.body, source: h.source, item: h.item, subjId: h.subjId }))
+        });
+        persistCurrentChat();
+        setConnectionBadge('offline', 'وضع أوفلاين');
+        scrollToBottom(true);
         return;
       }
 
-      // Online AI mode via Cloudflare Worker
-      sendBtn.disabled = true;
-      botGroup.innerHTML = `<div class="rsl-ai-hit is-ai">⏳ جاري التفكير والبحث في المنهج…</div>`;
-      msgs.scrollTop = msgs.scrollHeight;
+      // Online AI mode via Cloudflare Worker with AbortController + Rotating thinking state
+      const controller = new AbortController();
+      activeAbort = controller;
+      updateSendState();
+
+      const steps = imgPayload
+        ? ['بيقرأ تفاصيل الصورة والمعطيات...', 'بيطبّق القوانين الهندسية...', 'بيجهّز الحل خطوة بخطوة...']
+        : ['بيدوّر في ملفات المنهج...', 'بيحلّل القوانين والمعادلات...', 'بيصيغ الشرح المبسط...'];
+      let stepIdx = 0;
+      botGroup.innerHTML = `
+        <div class="rsl-ai-answer">
+          <span class="rsl-ai-avatar is-thinking">${ICON_TRAIN}</span>
+          <div class="rsl-ai-answer-col">
+            <div class="rsl-ai-answer-meta"><span class="rsl-ai-answer-name">Railway AI</span></div>
+            <div class="rsl-ai-thinking-row">
+              <span class="rsl-ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="rsl-ai-think-label">${esc(steps[0])}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      clearThinkingTimer();
+      thinkingTimer = setInterval(() => {
+        stepIdx = (stepIdx + 1) % steps.length;
+        const lbl = botGroup.querySelector('#rsl-ai-think-label');
+        if (lbl) lbl.textContent = steps[stepIdx];
+      }, 2200);
+      scrollToBottom(true);
 
       try {
         const resp = await fetch(WORKER_URL.replace(/\/$/, ''), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             question: q,
             context: fullCtx,
@@ -1630,41 +3012,72 @@
         });
 
         const data = await resp.json().catch(() => ({}));
+        clearThinkingTimer();
+
         if (!resp.ok || !data.answer) {
           const reason = data.error === 'RATE_LIMIT'
             ? 'ضغط مؤقت على الخطة المجانية — رديت عليك من البحث الأوفلاين:'
             : 'تعذّر الاتصال بالذكاء الاصطناعي — رديت عليك من البحث الأوفلاين:';
           renderOfflineHits(botGroup, q, offlineRes, reason);
-          statusEl.textContent = '⚠️ احتياطي أوفلاين مؤقت';
+          activeMessages.push({
+            role: 'model',
+            query: q,
+            note: reason,
+            expanded: offlineRes.expanded || [],
+            offlineHits: (offlineRes.hits || []).map((h) => ({ kind: h.kind, title: h.title, body: h.body, source: h.source, item: h.item, subjId: h.subjId }))
+          });
+          setConnectionBadge('offline', 'احتياطي أوفلاين');
         } else {
           chatHistory.push({ role: 'user', text: q });
           chatHistory.push({ role: 'model', text: data.answer });
 
           const docFileRefs = docMatches.map((m) => ({
             title: m.doc.n,
+            subjId: m.doc.s,
             item: { title: m.doc.n, pdfUrl: m.doc.p, page: (m.pages[0] && m.pages[0][0]) || 1 }
           }));
-          const fileRefs = [...docFileRefs, ...offlineRes.hits.filter((h) => h.item)].slice(0, 3);
-          const filesHTML = fileRefs.length
-            ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${fileRefs.map((f, i) => `<button type="button" class="dash-chip" data-ai-open="${i}">📄 ${esc(f.title.slice(0, 32))}</button>`).join('')}</div>`
-            : '';
+          const fileRefs = [...docFileRefs, ...offlineRes.hits.filter((h) => h.item)].slice(0, 4);
+          const tagLabel = docMatches.length
+            ? `قرأ ${docMatches[0].doc.n}`
+            : (offlineRes.hits.length ? 'مدعوم بملفات المنهج' : 'Gemini AI');
 
-          botGroup.innerHTML = `
-            <div class="rsl-ai-hit is-ai">
-              <span class="rsl-ai-kind">✨ Gemini AI${docMatches.length ? ' • قرأ نص ' + docMatches[0].doc.n : (offlineRes.hits.length ? ' • مدعوم بملفات المنهج' : '')}</span>
-              <div style="white-space:pre-line;direction:auto;">${renderSimpleMarkdown(data.answer)}</div>
-              ${filesHTML}
-            </div>
-          `;
-          if (fileRefs.length) wireOpenButtons(botGroup, fileRefs);
-          statusEl.textContent = '🟢 متصل بالذكاء الاصطناعي (Gemini)';
+          renderAIAnswer(botGroup, data.answer, tagLabel, fileRefs, q);
+          activeMessages.push({ role: 'model', text: data.answer, tag: tagLabel, fileRefs, query: q });
+          setConnectionBadge('online', 'Gemini متصل');
         }
-      } catch {
-        renderOfflineHits(botGroup, q, offlineRes, 'مفيش اتصال بالـ Worker دلوقتي — ده رد من البحث الأوفلاين:');
-        statusEl.textContent = '⚡ أوفلاين (المساعد المحلي)';
+        persistCurrentChat();
+      } catch (err) {
+        clearThinkingTimer();
+        if (err && err.name === 'AbortError') {
+          botGroup.innerHTML = `
+            <div class="rsl-ai-answer">
+              <span class="rsl-ai-avatar">${ICON_TRAIN}</span>
+              <div class="rsl-ai-answer-col">
+                <div class="rsl-ai-understood">تم إيقاف الإجابة.</div>
+                <div class="rsl-ai-actions">
+                  <button type="button" class="rsl-ai-act-btn" data-ai-regen>${ICON_REFRESH}<span>أعد المحاولة</span></button>
+                </div>
+              </div>
+            </div>`;
+          wireAnswerActions(botGroup, '', lastUserQuery);
+        } else {
+          const reason = 'مفيش اتصال بالخدمة دلوقتي — ده رد من البحث الأوفلاين:';
+          renderOfflineHits(botGroup, q, offlineRes, reason);
+          activeMessages.push({
+            role: 'model',
+            query: q,
+            note: reason,
+            expanded: offlineRes.expanded || [],
+            offlineHits: (offlineRes.hits || []).map((h) => ({ kind: h.kind, title: h.title, body: h.body, source: h.source, item: h.item, subjId: h.subjId }))
+          });
+          persistCurrentChat();
+          setConnectionBadge('offline', 'وضع أوفلاين');
+        }
       } finally {
-        sendBtn.disabled = false;
-        msgs.scrollTop = msgs.scrollHeight;
+        clearThinkingTimer();
+        activeAbort = null;
+        updateSendState();
+        scrollToBottom(true);
       }
     }
 
@@ -1672,27 +3085,75 @@
       drawer.classList.toggle('open', open);
       document.body.classList.toggle('rsl-ai-open', open);
       document.body.style.overflow = open ? 'hidden' : '';
-      if (!open && isRec) stopMic();
-      if (open) setTimeout(() => inp.focus(), 80);
+      if (!open) {
+        closeScopeMenu();
+        lightboxEl.hidden = true;
+        if (isRec) stopMic();
+      } else {
+        setTimeout(() => inp.focus(), 90);
+      }
     }
+
     fab.addEventListener('click', () => setDrawerOpen(!drawer.classList.contains('open')));
     drawer.querySelector('#rsl-ai-close').addEventListener('click', () => setDrawerOpen(false));
+    drawer.querySelector('#rsl-ai-side-toggle').addEventListener('click', () => {
+      drawer.classList.toggle('sidebar-collapsed');
+    });
+    drawer.querySelector('#rsl-ai-side-backdrop').addEventListener('click', () => {
+      drawer.classList.add('sidebar-collapsed');
+    });
+    drawer.querySelector('#rsl-ai-clear').addEventListener('click', startNewChat);
+    drawer.querySelector('#rsl-ai-new-side').addEventListener('click', startNewChat);
+    lightboxEl.addEventListener('click', () => { lightboxEl.hidden = true; });
+
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && drawer.classList.contains('open')) setDrawerOpen(false);
+      if (ev.key !== 'Escape' || !drawer.classList.contains('open')) return;
+      if (!lightboxEl.hidden) { lightboxEl.hidden = true; return; }
+      if (!scopeMenu.hidden) { closeScopeMenu(); return; }
+      if (window.innerWidth <= 860 && !drawer.classList.contains('sidebar-collapsed')) {
+        drawer.classList.add('sidebar-collapsed');
+        return;
+      }
+      setDrawerOpen(false);
     });
-    drawer.querySelector('#rsl-ai-clear').addEventListener('click', () => {
-      chatHistory.length = 0;
-      msgs.innerHTML = welcomeHTML();
+
+    msgs.addEventListener('click', (e) => {
+      const starterBtn = e.target.closest('[data-starter]');
+      if (starterBtn) {
+        const card = WELCOME_CARDS[parseInt(starterBtn.dataset.starter, 10)];
+        if (!card) return;
+        if (card.action === 'upload') fileInp?.click();
+        else if (card.prompt) handleAsk(card.prompt);
+        return;
+      }
+      const chipBtn = e.target.closest('[data-chip]');
+      if (chipBtn) handleAsk(chipBtn.dataset.chip);
     });
-    drawer.querySelector('#rsl-ai-chips').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-chip]');
-      if (!btn) return;
-      handleAsk(btn.dataset.chip);
+
+    inp.addEventListener('input', autoGrowInput);
+    inp.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+        ev.preventDefault();
+        if (activeAbort) return;
+        if (inp.value.trim() || pendingImage) {
+          const q = inp.value;
+          inp.value = '';
+          autoGrowInput();
+          handleAsk(q);
+        }
+      }
     });
-    drawer.querySelector('#rsl-ai-form').addEventListener('submit', (e) => {
+
+    composerEl.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (activeAbort) {
+        try { activeAbort.abort(); } catch {}
+        return;
+      }
       const q = inp.value;
+      if (!q.trim() && !pendingImage) return;
       inp.value = '';
+      autoGrowInput();
       handleAsk(q);
     });
   }
