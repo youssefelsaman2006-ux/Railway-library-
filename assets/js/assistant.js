@@ -576,7 +576,9 @@
 
   // Consistent hollow-stroke SVG icon system (railway identity)
   const ICON_TRAIN = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14"/><path d="M9 17l-2.5 4M15 17l2.5 4"/><path d="M8.5 14h.01M15.5 14h.01"/><path d="M9 3V1.8M15 3V1.8"/></svg>`;
-  const ICON_ATTACH = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+  const ICON_ATTACH = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+  const ICON_CAMERA = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+  const ICON_IMAGE = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>`;
   const ICON_MIC = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"/><path d="M12 18.5v3"/><path d="M8.5 21.5h7"/></svg>`;
   const ICON_STOP = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>`;
   const ICON_CLOSE = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
@@ -1615,6 +1617,62 @@
       }
       @keyframes rslMicPulse { 50% { transform: scale(1.07); opacity: 0.88; } }
 
+      /* Paperclip Attach Menu Popover */
+      .rsl-ai-attach-wrap {
+        position: static;
+      }
+      .rsl-ai-attach-menu {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        right: 8px;
+        min-width: 196px;
+        background: var(--ai-surface);
+        border: 1px solid var(--ai-line-strong);
+        border-radius: 14px;
+        box-shadow: var(--ai-shadow-pop);
+        padding: 6px;
+        z-index: 32;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        animation: rslAiFadeUp 0.15s ease;
+      }
+      .rsl-ai-attach-menu[hidden] { display: none !important; }
+      .rsl-ai-attach-opt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--ai-ink);
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-align: right;
+        cursor: pointer;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .rsl-ai-attach-opt svg {
+        color: var(--ai-accent);
+        flex-shrink: 0;
+      }
+      .rsl-ai-attach-opt:hover {
+        background: var(--ai-hover);
+      }
+      .rsl-ai-file-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        background: var(--ai-accent-soft);
+        color: var(--ai-accent-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
       /* Subject Scope Selector Popover (anchors above entire composer capsule) */
       .rsl-ai-scope-wrap {
         position: static;
@@ -1922,7 +1980,7 @@
       <main class="rsl-ai-main">
         <div class="rsl-ai-drop-overlay" id="rsl-ai-drop" hidden>
           ${ICON_UPLOAD}
-          <span>سيب الصورة هنا عشان أقرأها وأحلها</span>
+          <span>سيب الصورة أو الملف هنا عشان أقرأه وأحله</span>
         </div>
 
         <header class="rsl-ai-topbar" id="rsl-ai-topbar">
@@ -1947,6 +2005,8 @@
         <div class="rsl-ai-composer-wrap">
           <form class="rsl-ai-composer" id="rsl-ai-form">
             <input type="file" id="rsl-ai-file" accept="image/*" hidden />
+            <input type="file" id="rsl-ai-doc-file" accept=".pdf,.txt,.md,.csv,.json,application/pdf,text/plain" hidden />
+            <input type="file" id="rsl-ai-cam-file" accept="image/*" capture="environment" hidden />
             <div id="rsl-ai-img-preview" class="rsl-ai-img-preview" hidden></div>
             <div id="rsl-ai-wave" class="rsl-ai-wave" hidden aria-live="polite">
               <span class="rsl-ai-wave-dot"></span>
@@ -1957,7 +2017,14 @@
             <textarea id="rsl-ai-input" class="rsl-ai-textarea" rows="1" dir="auto" placeholder="اسأل في المنهج أو ارفع صورة..." autocomplete="off"></textarea>
             <div class="rsl-ai-toolbar">
               <div class="rsl-ai-tools-start">
-                <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة لشرحها" aria-label="إرفاق صورة">${ICON_ATTACH}</button>
+                <div class="rsl-ai-attach-wrap">
+                  <button type="button" class="rsl-ai-icon-btn" id="rsl-ai-img-btn" title="إرفاق صورة أو ملف أو فتح الكاميرا" aria-label="إرفاق" aria-haspopup="menu" aria-expanded="false">${ICON_ATTACH}</button>
+                  <div class="rsl-ai-attach-menu" id="rsl-ai-attach-menu" role="menu" hidden>
+                    <button type="button" class="rsl-ai-attach-opt" id="rsl-ai-opt-image" role="menuitem">${ICON_IMAGE}<span>صورة</span></button>
+                    <button type="button" class="rsl-ai-attach-opt" id="rsl-ai-opt-file" role="menuitem">${ICON_FILE}<span>ملف (PDF / TXT)</span></button>
+                    <button type="button" class="rsl-ai-attach-opt" id="rsl-ai-opt-cam" role="menuitem">${ICON_CAMERA}<span>الكاميرا</span></button>
+                  </div>
+                </div>
                 <div class="rsl-ai-scope-wrap">
                   <button type="button" class="rsl-ai-scope-btn" id="rsl-ai-scope-btn" aria-haspopup="listbox" aria-expanded="false" title="تحديد مادة للتركيز">
                     ${ICON_LAYERS}
@@ -1990,7 +2057,10 @@
     const inp = drawer.querySelector('#rsl-ai-input');
     const sendBtn = drawer.querySelector('#rsl-ai-send');
     const fileInp = drawer.querySelector('#rsl-ai-file');
+    const docFileInp = drawer.querySelector('#rsl-ai-doc-file');
+    const camFileInp = drawer.querySelector('#rsl-ai-cam-file');
     const imgBtn = drawer.querySelector('#rsl-ai-img-btn');
+    const attachMenu = drawer.querySelector('#rsl-ai-attach-menu');
     const micBtn = drawer.querySelector('#rsl-ai-mic-btn');
     const previewEl = drawer.querySelector('#rsl-ai-img-preview');
     const statusEl = drawer.querySelector('#rsl-ai-status');
@@ -2007,7 +2077,7 @@
     const lightboxImg = drawer.querySelector('#rsl-ai-lightbox-img');
 
     const DEFAULT_STATUS = 'يدعم العربي والإنجليزي والصور والصوت • Enter للإرسال • Shift+Enter لسطر جديد';
-    let pendingImage = null; // { mimeType, data, dataUrl, name }
+    let pendingImage = null; // { mimeType, data, dataUrl, name, isPdf?, textContent? }
 
     function setConnectionBadge(mode, label) {
       const online = mode === 'online';
@@ -2084,8 +2154,15 @@
       scopeBtn.setAttribute('aria-expanded', 'false');
     }
 
+    function closeAttachMenu() {
+      if (!attachMenu) return;
+      attachMenu.hidden = true;
+      imgBtn?.setAttribute('aria-expanded', 'false');
+    }
+
     scopeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      closeAttachMenu();
       renderScopeMenu();
       const willOpen = scopeMenu.hidden;
       scopeMenu.hidden = !willOpen;
@@ -2101,6 +2178,7 @@
     });
     drawer.addEventListener('click', (e) => {
       if (!e.target.closest('.rsl-ai-scope-wrap')) closeScopeMenu();
+      if (!e.target.closest('.rsl-ai-attach-wrap')) closeAttachMenu();
     });
     renderScopeMenu();
 
@@ -2110,6 +2188,8 @@
       previewEl.hidden = true;
       previewEl.innerHTML = '';
       fileInp.value = '';
+      if (docFileInp) docFileInp.value = '';
+      if (camFileInp) camFileInp.value = '';
       updateSendState();
     }
 
@@ -2158,9 +2238,75 @@
       }
     }
 
-    imgBtn?.addEventListener('click', () => fileInp?.click());
+    async function attachDocFile(f) {
+      if (!f) return;
+      const name = f.name || 'ملف';
+      const lower = name.toLowerCase();
+      try {
+        if (f.type === 'application/pdf' || lower.endsWith('.pdf')) {
+          if (f.size > 4 * 1024 * 1024) {
+            if (statusEl) statusEl.textContent = '⚠️ حجم الـ PDF كبير (أقصى حد 4 ميجا) — جرّب رفع صورة للصفحة.';
+            return;
+          }
+          const data = await blobToBase64(f);
+          pendingImage = { mimeType: 'application/pdf', data, dataUrl: '', name, isPdf: true };
+          previewEl.hidden = false;
+          previewEl.innerHTML = `
+            <span class="rsl-ai-file-badge">${ICON_FILE}</span>
+            <span>${esc(name)}</span>
+            <button type="button" id="rsl-ai-img-rm" aria-label="إزالة الملف">${ICON_CLOSE}</button>
+          `;
+          previewEl.querySelector('#rsl-ai-img-rm')?.addEventListener('click', clearPendingImage);
+          updateSendState();
+          inp.focus();
+          return;
+        }
+        // Plain text / Markdown / CSV / JSON
+        const txt = (await f.text()).slice(0, 14000);
+        pendingImage = { mimeType: 'text/plain', data: '', dataUrl: '', name, textContent: txt };
+        previewEl.hidden = false;
+        previewEl.innerHTML = `
+          <span class="rsl-ai-file-badge">${ICON_FILE}</span>
+          <span>${esc(name)}</span>
+          <button type="button" id="rsl-ai-img-rm" aria-label="إزالة الملف">${ICON_CLOSE}</button>
+        `;
+        previewEl.querySelector('#rsl-ai-img-rm')?.addEventListener('click', clearPendingImage);
+        updateSendState();
+        inp.focus();
+      } catch {
+        clearPendingImage();
+      }
+    }
+
+    imgBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeScopeMenu();
+      const willOpen = attachMenu.hidden;
+      attachMenu.hidden = !willOpen;
+      imgBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    drawer.querySelector('#rsl-ai-opt-image')?.addEventListener('click', () => {
+      closeAttachMenu();
+      fileInp?.click();
+    });
+    drawer.querySelector('#rsl-ai-opt-file')?.addEventListener('click', () => {
+      closeAttachMenu();
+      docFileInp?.click();
+    });
+    drawer.querySelector('#rsl-ai-opt-cam')?.addEventListener('click', () => {
+      closeAttachMenu();
+      camFileInp?.click();
+    });
     fileInp?.addEventListener('change', () => {
       const f = fileInp.files && fileInp.files[0];
+      if (f) attachImageFile(f);
+    });
+    docFileInp?.addEventListener('change', () => {
+      const f = docFileInp.files && docFileInp.files[0];
+      if (f) attachDocFile(f);
+    });
+    camFileInp?.addEventListener('change', () => {
+      const f = camFileInp.files && camFileInp.files[0];
       if (f) attachImageFile(f);
     });
     inp.addEventListener('paste', (ev) => {
@@ -2196,9 +2342,10 @@
       dragDepth = 0;
       dropOverlay.hidden = true;
       const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
-      if (f && f.type && f.type.startsWith('image/')) {
+      if (f) {
         ev.preventDefault();
-        attachImageFile(f);
+        if (f.type && f.type.startsWith('image/')) attachImageFile(f);
+        else attachDocFile(f);
       }
     });
 
@@ -2892,8 +3039,11 @@
 
     async function handleAsk(rawQuery) {
       if (activeAbort) return;
-      const imgPayload = pendingImage ? { mimeType: pendingImage.mimeType, data: pendingImage.data, dataUrl: pendingImage.dataUrl } : null;
-      const q = (rawQuery || '').trim() || (imgPayload ? 'اشرح الصورة المرفقة وحل أي مسألة فيها خطوة بخطوة.' : '');
+      const imgPayload = pendingImage ? { ...pendingImage } : null;
+      const defaultPrompt = imgPayload
+        ? (imgPayload.isPdf || imgPayload.textContent ? 'اقرأ الملف المرفق واشرح محتواه أو حل أي مسألة فيه خطوة بخطوة.' : 'اشرح الصورة المرفقة وحل أي مسألة فيها خطوة بخطوة.')
+        : '';
+      const q = (rawQuery || '').trim() || defaultPrompt;
       if (!q) return;
       if (imgPayload) clearPendingImage();
 
@@ -2903,7 +3053,7 @@
 
       const userBubble = document.createElement('div');
       userBubble.className = 'rsl-ai-user';
-      if (imgPayload) {
+      if (imgPayload && imgPayload.dataUrl) {
         const imgEl = document.createElement('img');
         imgEl.src = imgPayload.dataUrl;
         imgEl.alt = 'صورة مرفقة';
@@ -2915,6 +3065,10 @@
         userBubble.appendChild(imgEl);
         const txtEl = document.createElement('div');
         txtEl.textContent = q;
+        userBubble.appendChild(txtEl);
+      } else if (imgPayload) {
+        const txtEl = document.createElement('div');
+        txtEl.textContent = `ملف مرفق (${imgPayload.name}) • ${q}`;
         userBubble.appendChild(txtEl);
       } else {
         userBubble.textContent = q;
@@ -2946,6 +3100,10 @@
         '6) تنسيق المعادلات والكسور إلزامي: اكتب كل كسر أو قسمة رياضية بصيغة [كسر: البسط | المقام] فقط ليُعرض بسطاً فوق مقام، مع ترك وحدات القياس مثل km/h و m/s و N/m كما هي، وممنوع استخدام رموز LaTeX أو أي نجوم (*) أو (**) أو هاشتاج (#) أو علامة دولار ($) أو باك تيك (`).'
       ].filter(Boolean).join('\n');
       const materialsParts = [];
+      if (imgPayload && imgPayload.textContent) {
+        materialsParts.push(`--- محتوى الملف المرفق: ${imgPayload.name} ---
+${imgPayload.textContent}`);
+      }
       if (docCtx) materialsParts.push(docCtx);
       if (baseCtx) materialsParts.push(`--- ملخصات وبنك الأسئلة ---\n${baseCtx}`);
       const materialsCtx = materialsParts.length
@@ -3007,7 +3165,7 @@
             question: q,
             context: fullCtx,
             history: chatHistory.slice(-6),
-            image: imgPayload ? { mimeType: imgPayload.mimeType, data: imgPayload.data } : undefined
+            image: (imgPayload && imgPayload.data) ? { mimeType: imgPayload.mimeType, data: imgPayload.data } : undefined
           })
         });
 
@@ -3087,6 +3245,7 @@
       document.body.style.overflow = open ? 'hidden' : '';
       if (!open) {
         closeScopeMenu();
+        closeAttachMenu();
         lightboxEl.hidden = true;
         if (isRec) stopMic();
       } else {
@@ -3109,6 +3268,7 @@
     document.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape' || !drawer.classList.contains('open')) return;
       if (!lightboxEl.hidden) { lightboxEl.hidden = true; return; }
+      if (attachMenu && !attachMenu.hidden) { closeAttachMenu(); return; }
       if (!scopeMenu.hidden) { closeScopeMenu(); return; }
       if (window.innerWidth <= 860 && !drawer.classList.contains('sidebar-collapsed')) {
         drawer.classList.add('sidebar-collapsed');
