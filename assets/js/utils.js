@@ -161,6 +161,8 @@
   function convertTextFractions(html) {
     // 1) Explicit [كسر: A | B] tags
     let out = html.replace(/\[كسر:\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\]/g, (m, num, den) => makeFracHTML(num, den));
+    // Safety: unwrap any leftover [كسر: ...] without '|' as plain text
+    out = out.replace(/\[كسر:\s*([^|\]]*?)\s*\]/g, '$1');
 
     // Protect HTML tags, URLs, and dates (e.g. 20/7/2026) from slash replacement
     const saved = [];
