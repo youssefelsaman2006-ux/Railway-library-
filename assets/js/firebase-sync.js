@@ -288,7 +288,44 @@ function bagHash(bag) {
   try { return JSON.stringify(bag); } catch { return String(Date.now()); }
 }
 
+
+function ensureAuthFab() {
+  injectAuthStyles();
+  let fab = document.getElementById('rsl-auth-avatar-fab');
+  if (!fab) {
+    fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'rsl-auth-avatar-fab';
+    fab.className = 'rsl-auth-fab signed-out';
+    fab.setAttribute('aria-label', 'حسابك وتسجيل الدخول');
+    fab.addEventListener('click', () => openAuthModal());
+    document.body.appendChild(fab);
+  }
+  return fab;
+}
+
+function updateAuthFab(user) {
+  const fab = ensureAuthFab();
+  if (!user) {
+    fab.className = 'rsl-auth-fab signed-out';
+    fab.title = 'تسجيل الدخول لحفظ تقدمك بين الأجهزة';
+    fab.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span>دخول</span>`;
+    return;
+  }
+  const label = (user.displayName || (user.email ? user.email.split('@')[0] : 'حسابي')).split(' ')[0];
+  const initial = (label[0] || 'U').toUpperCase();
+  fab.className = 'rsl-auth-fab';
+  fab.title = `مسجّل دخول بـ: ${user.email || label} — اضغط لإدارة الحساب`;
+  if (user.photoURL) {
+    fab.innerHTML = `<span class="rsl-auth-fab-pic"><img src="${user.photoURL}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" /><span class="rsl-auth-dot"></span></span><span>${label}</span>`;
+  } else {
+    fab.innerHTML = `<span class="rsl-auth-fab-pic">${initial}<span class="rsl-auth-dot"></span></span><span>${label}</span>`;
+  }
+}
+
 function updateAuthButton(user, statusText) {
+  updateAuthFab(user);
+  updateAuthFab(null);
   const btn = document.getElementById('rsl-auth-btn');
   if (!btn) return;
   if (statusText) {
@@ -546,6 +583,53 @@ function injectAuthStyles() {
       font-size: 0.86rem; font-weight: 600; cursor: pointer;
     }
     .rsl-acct-btn.danger { color: #dc2626; border-color: rgba(220,38,38,0.35); }
+
+    .rsl-auth-fab {
+      position: fixed; top: 12px; left: 14px; z-index: 9990;
+      height: 36px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(18, 20, 26, 0.86); color: #f5f7fa;
+      backdrop-filter: blur(10px);
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 0 11px 0 4px; cursor: pointer;
+      font-family: inherit; font-size: 0.8rem; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .rsl-auth-fab:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
+    .rsl-auth-fab.signed-out { padding: 0 12px; gap: 6px; }
+    .rsl-auth-fab-pic {
+      width: 28px; height: 28px; border-radius: 50%;
+      object-fit: cover; background: #2d3340; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 700; position: relative; flex-shrink: 0;
+    }
+    .rsl-auth-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #22c55e; border: 2px solid #12141a;
+      position: absolute; bottom: -1px; right: -1px;
+    }
+    .rsl-acct-head {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .rsl-acct-big-pic {
+      width: 46px; height: 46px; border-radius: 50%;
+      object-fit: cover; background: #1f2937; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 700; flex-shrink: 0;
+    }
+    .rsl-acct-switch {
+      width: 100%; margin-top: 8px; padding: 9px; border-radius: 11px;
+      border: 1px dashed rgba(128,128,128,0.4); background: transparent;
+      color: inherit; font-family: inherit; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; opacity: 0.85;
+    }
+    .rsl-acct-switch:hover { opacity: 1; }
+    @media (max-width: 640px) {
+      .rsl-auth-fab { top: 10px; left: 10px; height: 34px; font-size: 0.75rem; padding: 0 9px 0 3px; }
+      .rsl-auth-fab-pic { width: 26px; height: 26px; }
+    }
+
   `;
   document.head.appendChild(st);
 }
@@ -591,19 +675,29 @@ function refreshAccountStatusLine() {
 
 function buildModalInner() {
   if (currentUser) {
+    const disp = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'طالب السكك الحديدية');
+    const init = (disp[0] || 'U').toUpperCase();
+    const picHtml = currentUser.photoURL
+      ? `<img class="rsl-acct-big-pic" src="${currentUser.photoURL}" alt="" />`
+      : `<div class="rsl-acct-big-pic">${init}</div>`;
     return `
       <button type="button" class="rsl-auth-close" id="rsl-auth-close" aria-label="إغلاق">×</button>
-      <h3 class="rsl-auth-title">حسابك والمزامنة السحابية</h3>
-      <p class="rsl-auth-sub">كل تقدمك، علاماتك، ومحادثات المساعد الذكي متزامنة لحظيًا بين الموبايل والكمبيوتر.</p>
+      <div class="rsl-acct-head">
+        ${picHtml}
+        <div style="min-width:0;">
+          <h3 class="rsl-auth-title" style="margin:0;">${disp}</h3>
+          <div style="font-size:0.8rem;opacity:0.74;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentUser.email || '—'}</div>
+        </div>
+      </div>
       <div class="rsl-acct-box">
-        <div><strong>الاسم:</strong> ${currentUser.displayName || 'طالب السكك الحديدية'}</div>
-        <div style="direction:ltr;text-align:right;"><strong>Email:</strong> ${currentUser.email || '—'}</div>
+        <div>كل تقدمك، علاماتك، ومحادثات المساعد الذكي متزامنة لحظيًا بين الموبايل والكمبيوتر.</div>
         <div id="rsl-acct-sync-status" style="color:#16a34a;font-weight:600;">آخر مزامنة: ${fmtSyncTime(lastSyncTime)} (فورية بين كل أجهزتك)</div>
       </div>
       <div class="rsl-acct-actions">
         <button type="button" class="rsl-acct-btn" id="rsl-sync-now-btn">مزامنة الآن ↻</button>
         <button type="button" class="rsl-acct-btn danger" id="rsl-signout-btn">تسجيل خروج</button>
       </div>
+      <button type="button" class="rsl-acct-switch" id="rsl-switch-acct-btn">تسجيل خروج والدخول بحساب آخر ⇄</button>
       <div class="rsl-auth-msg" id="rsl-auth-msg"></div>
     `;
   }
@@ -656,13 +750,22 @@ function renderAuthModal() {
       await pushNow(currentUser);
       setAuthMsg('تمت المزامنة بنجاح ✓', 'ok');
     });
-    card.querySelector('#rsl-signout-btn')?.addEventListener('click', async () => {
+    const doSignOutAndOpenLogin = async (reopen) => {
       try {
         if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
         await signOut(auth);
-        closeAuthModal();
+        currentUser = null;
+        updateAuthButton(null);
+        if (reopen) {
+          authModalMode = 'login';
+          renderAuthModal();
+        } else {
+          closeAuthModal();
+        }
       } catch (e) { setAuthMsg(mapAuthError(e), 'err'); }
-    });
+    };
+    card.querySelector('#rsl-signout-btn')?.addEventListener('click', () => doSignOutAndOpenLogin(true));
+    card.querySelector('#rsl-switch-acct-btn')?.addEventListener('click', () => doSignOutAndOpenLogin(true));
     return;
   }
 
