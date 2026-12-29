@@ -1363,7 +1363,7 @@ window.STUDY_DATA = {
             "Group 1 represents high-speed passenger trainsets, while Group 2 represents heavy-haul freight locomotives"
           ],
           "ans": 1,
-          "idea": "Railway motive power is standardly divided into two overarching operational categories: Group 1 encompasses selfcontained traction vehicles where the prime mover and energy generation occur directly onboard (e.g., steam locomotives, diesel-electric locomotives, and gas turbines)."
+          "idea": "المجموعة 1 ذاتية التغذية بتولد طاقتها جوه القاطرة (زي الديزل-كهرباء)، والمجموعة 2 بتاخد كهرباء من شبكة خارجية (كاتيناري)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1376,7 +1376,7 @@ window.STUDY_DATA = {
             "Total zero capital acquisition cost and unlimited motive power operating lifetime"
           ],
           "ans": 1,
-          "idea": "Diesel-electric locomotives achieve significant operational superiority over steam traction: electric traction motors produce maximum tractive effort at stall, yielding rapid starting acceleration; overall thermal efficiency is markedly superior (25–30% compared to 5–10% for steam); and vehicle availability reaches approximately 90% of working days because diesel engines require no coaling, ash removal, or prolonged boiler inspections."
+          "idea": "الديزل-كهرباء بيتفوق على البخار في قوة الجر والكفاءة الحرارية وجاهزيته 90% من أيام العمل. [تنبيه: المفتاح طبع حرف B غلط ونص C صح]."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1389,7 +1389,7 @@ window.STUDY_DATA = {
             "Running rails are electrically non-conductive in autonomous diesel territory"
           ],
           "ans": 1,
-          "idea": "True regenerative braking requires an external electrical network capable of absorbing, transferring, and consuming the kinetic energy returned by decelerating traction motors. Because autonomous diesel-electric locomotives are self-contained without catenary grid interconnections, generated dynamic braking power cannot be fed back into a wider power system; instead, it is dissipated as heat across roof-mounted resistor grids (dynamic rheostatic braking)."
+          "idea": "الديزل-كهرباء مفيش وراه شبكة خارجية تستقبل الطاقة الراجعة، فالفرامل الاسترجاعية مش نافعة في النظام العادي."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1402,7 +1402,7 @@ window.STUDY_DATA = {
             "Maintenance cost remains identical due to continuous overhead contact wire friction"
           ],
           "ans": 1,
-          "idea": "According to technical lecture evaluations, the maintenance cost of an electric locomotive is approximately 50% that of a comparable steam locomotive. Electric traction completely eliminates high-maintenance mechanical reciprocating linkages, boilers, fireboxes, boiler washouts, and coal/water replenishment facilities."
+          "idea": "تكلفة صيانة القاطرات الكهربائية حوالي 50% فقط من تكلفة صيانة قاطرات البخار."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1415,7 +1415,7 @@ window.STUDY_DATA = {
             "A steam locomotive starts instantly, while electric locomotives require overnight battery charging High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "A conventional steam locomotive requires approximately 2 hours of pre-service boiler firing to raise operational steam pressure from cold shutdown. In contrast, an electric locomotive is available almost instantaneously once the pantograph is raised and the high-speed vacuum circuit breaker is closed, drastically reducing terminal dwell times and crew pre-trip hours."
+          "idea": "القاطرة البخارية بتحتاج ساعتين تسخين قبل ما تتحرك، إنما الكهربائية بتشتغل فورًا بضغطة زرار."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1428,7 +1428,7 @@ window.STUDY_DATA = {
             "Regenerative braking saves over 80% of total propulsion power"
           ],
           "ans": 1,
-          "idea": "In electrified railway networks with reversible traction substations or concurrent traffic, modern regenerative electric braking recovers kinetic energy and feeds it directly into the catenary line for use by nearby accelerating trains, achieving documented systemic energy savings of up to 20% to 40% across commercial networks."
+          "idea": "سلايد المحاضرة 4 ص4 بتقول نصًا إن الفرامل الاسترجاعية بتوفر 40% من الطاقة! [تعارض: مفتاح البنك كاتب 20%]."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1441,7 +1441,7 @@ window.STUDY_DATA = {
             "Complete inability to operate trains across steep mountain track gradients"
           ],
           "ans": 1,
-          "idea": "The primary operational and economic disadvantages of railway electrification include high initial capital investment for overhead lines and substations, electromagnetic interference with trackside telecommunication cables from harmonic currents, network-wide traffic paralysis during grid outages, and stray DC ground return currents causing electrolytic corrosion of buried metallic infrastructure."
+          "idea": "عيوب الكهرباء من الشبكة: تكلفة إنشاء عالية، تداخل كهرومغناطيسي مع التليفونات، تعطل الحركة لو الكهرباء قطعت، وتآكل المواسير الأرضية."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1454,7 +1454,7 @@ window.STUDY_DATA = {
             "3000 V DC with dual pantograph collection"
           ],
           "ans": 1,
-          "idea": "Trolleybuses operate standardly at 600 V DC. Because rubber-tired road vehicles lack conductive steel wheels and grounded rails to complete the circuit, two separate insulated overhead contact wires (one positive, one negative) must be suspended along the route."
+          "idea": "الترولي باص شغال بـ 600 فولت DC وبسلكين فوق (موجب وسالب) عشان كوتشه عازل مش ماشي على قضبان."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1467,7 +1467,7 @@ window.STUDY_DATA = {
             "11 kV or 15 kV DC"
           ],
           "ans": 1,
-          "idea": "Urban street tramways and light rail systems worldwide standardly utilize 600 V or 750 V DC. Power is supplied via an overhead contact trolley wire (positive), and the grounded steel running rails serve as the negative return conductor."
+          "idea": "الترام الحضري شغال بـ 600 أو 750 فولت DC (سلك موجب فوق والقضبان بترجع السالب)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1480,7 +1480,7 @@ window.STUDY_DATA = {
             "50 kV DC"
           ],
           "ans": 1,
-          "idea": "To transmit higher megawatt power levels over longer distances while keeping current levels and resistive catenary I²R losses manageable, mainline DC railway networks universally adopt 1500 V DC (e.g., France, Netherlands, Japan) or 3000 V DC (e.g., Italy, Spain, Poland, Russia)."
+          "idea": "خطوط السفر الرئيسية بالـ DC بتحتاج جهد أعلى (1500 أو 3000 فولت DC) عشان تنقل قدرة أكبر لمسافات أطول."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1493,7 +1493,7 @@ window.STUDY_DATA = {
             "Inherent constant-speed governor characteristics regardless of axle tractive loading High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "DC series motors produce starting torque proportional to the square of armature current (T ∝ I²), making them ideally suited for suburban rail requiring high starting acceleration and rapid speed recovery. They also produce no inductive reactance and minimize communication line interference."
+          "idea": "موتور الـ DC التوالي عالي العزم في الانطلاق وبيتحمل التقويم السريع والمتكرر — ممتاز لقطارات الضواحي."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1506,7 +1506,7 @@ window.STUDY_DATA = {
             "Standard 50 Hz power is physically incapable of transmitting along copper catenary wires"
           ],
           "ans": 1,
-          "idea": "Early AC electrification adopted low frequencies (16 2/3 Hz or 25 Hz) primarily because AC commutator motors suffer severe brush sparking and commutation difficulties at 50 Hz. Furthermore, lower frequency dramatically reduces line inductive reactance (X_L = 2πfL), cuts voltage drops across long feeding sections, raises the system power factor, and lowers telecommunication interference."
+          "idea": "التردد المنخفض (16⅔ أو 25 Hz) بيقلل المفاعلة الحثية X_L ويحسن معامل القدرة P.F ويقلل شرارة الفرش."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1519,7 +1519,7 @@ window.STUDY_DATA = {
             "Conversion of 600 V DC into high-frequency pulses for linear induction motors"
           ],
           "ans": 1,
-          "idea": "The Hungarian Kando system was an innovative composite architecture that collected 16 kV, 50 Hz single-phase AC directly from an overhead catenary and fed an onboard rotary phase converter that supplied variable-frequency multi-phase AC (starting at ~9 Hz) to drive rugged, brushless three-phase induction traction motors."
+          "idea": "نظام Kando المجري بياخد AC أحادي الطور 16 kV / 50 Hz."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1532,7 +1532,7 @@ window.STUDY_DATA = {
             "Three pantographs contacting a single copper trolley wire simultaneously"
           ],
           "ans": 1,
-          "idea": "Three-phase AC railway systems (such as early Italian lines at 3.3 kV, 16 2/3 Hz) supplied two phases via two mechanically and electrically isolated overhead contact wires contacted by double pantographs, while the bonded steel running rails served as the third phase return conductor."
+          "idea": "نظام 3-phase AC محتاج سلكين علويين معزولين عن بعض والقضبان تكون الطور التالت."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1545,7 +1545,7 @@ window.STUDY_DATA = {
             "High vulnerability to aerodynamic drag during low-speed shunting"
           ],
           "ans": 1,
-          "idea": "The primary operational bottleneck of two-wire three-phase AC electrification is the mechanical and electrical complexity of the overhead catenary. At junctions, turnouts, and crossovers, keeping two energized conductors of different phases insulated from each other without risking catastrophic phase-to-phase short circuits or pantograph entanglement is exceptionally difficult."
+          "idea": "عيب نظام 3-phase AC إنه معقد جدًا ميكانيكيًا وعرضة لقصر الدائرة (short-circuit) عند التحويلات والتقاطعات."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1558,7 +1558,7 @@ window.STUDY_DATA = {
             "To decouple the booster transformer during line switching surges"
           ],
           "ans": 1,
-          "idea": "Droppers are vertical flexible or semi-rigid wires that suspend the lower grooved contact wire from the upper sagged catenary supporting cable at designed intervals, ensuring that the contact wire remains perfectly level and parallel to the track surface under dynamic pantograph uplift forces."
+          "idea": "سلك الـ dropper بيعلق سلك التلامس في سلك الحامل (messenger) بأطوال مدروسة عشان يفضل أفقي ومستوي قدام البانتوجراف."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1571,7 +1571,7 @@ window.STUDY_DATA = {
             "To maintain mechanical tension on catenary droppers during thermal expansion High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "Booster transformers have a 1:1 transformation ratio with their primary winding connected in series with the catenary and secondary winding connected in series with a dedicated return conductor. By electromagnetic induction, they force equal return current through the return conductor rather than through the earth or running rails, neutralizing loop induction and eliminating telephone line hum."
+          "idea": "محول الـ Booster (1:1) بيسحب التيار الراجع من القضبان والأرض ويدخله في سلك راجع موازي عشان يمنع التشويش على التليفونات."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1584,7 +1584,7 @@ window.STUDY_DATA = {
             "Overhead Contact Wire → Circuit Breaker → Pantograph → Smoothing Choke → Rectifier → Tap Changer → Motors"
           ],
           "ans": 1,
-          "idea": "The standard power conditioning sequence in an AC locomotive begins at the overhead wire, passes through the pantograph and vacuum circuit breaker, is regulated via an on-load tap changer, stepped down across the main transformer, rectified from AC to DC, filtered by a smoothing reactor choke, and fed into the DC traction motors."
+          "idea": "ترتيب القاطرة الـ AC: سلك ← بانتوجراف ← قاطع CB ← محول ← مبدل تفريعات ← مقوم ← ملف تنعيم ← مواتير DC. [المفتاح طبع حرف B غلط ونص A صح]."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1597,7 +1597,7 @@ window.STUDY_DATA = {
             "To switch transformer winding taps during acceleration"
           ],
           "ans": 1,
-          "idea": "After AC voltage is rectified into DC, a pronounced alternating ripple voltage component remains. The smoothing choke (a series inductor) provides high inductive reactance to harmonic frequencies, smoothing current ripples, preventing torque pulsations, and protecting motor commutators from flashover and overheating."
+          "idea": "ملف التنعيم (smoothing choke) بيشيل التموجات (ripple) من التيار المستمر بعد التقويم عشان الموتور يشتغل بنعومة."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1610,7 +1610,7 @@ window.STUDY_DATA = {
             "By varying the excitation frequency of onboard synchronous converters"
           ],
           "ans": 1,
-          "idea": "Prior to modern solid-state gate-controlled inverters, classic DC traction systems controlled motor starting and speed by inserting starting resistor banks in series to limit inrush current, progressively cutting out resistance notches, and switching motor circuits from series connection (dividing line voltage) to parallel connection (full line voltage)."
+          "idea": "في دوائر الـ DC التقليدية بنقلل تيار البداية بتغيير ربط المقاومات والمواتير من توالي لتوازي (series → parallel)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1623,7 +1623,7 @@ window.STUDY_DATA = {
             "Concentrated power cars create severe aerodynamic vacuum tunnels that derail trailing coaches"
           ],
           "ans": 1,
-          "idea": "Operating at 300–350 km/h requires huge propulsion power (8–10+ MW). In concentrated power trains, heavy locomotives concentrate enormous weight on a few axles, exceeding track structural limits. Distributed EMU trainsets spread power across many axles, maintaining axle loads below 17 tonnes, maximizing adhesion utilization, reducing track dynamic forces, and providing operational redundancy if one converter fails."
+          "idea": "توزيع المواتير (EMU) أحسن من قاطرة واحدة تقيلة: حمل محور أقل، تماسك (adhesion) أكبر، وقدرة أعلى."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1636,7 +1636,7 @@ window.STUDY_DATA = {
             "4 Metric tonnes axle load and 4 Track braking shoes per bogie High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "In international rolling stock terminology, 'M' designates Motor cars (vehicles equipped with electric traction motors and power converters) and 'T' designates Trailer cars (unpowered coaches carrying passengers, auxiliary gear, or driving cabs). A 4M4T consist is an 8-car trainset containing 4 powered motor cars and 4 unpowered trailer cars."
+          "idea": "الرمز 4M4T معناه 4 عربات محركة (M) عليها مواتير + 4 عربات مقطورة (T) من غير مواتير."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1649,7 +1649,7 @@ window.STUDY_DATA = {
             "EMU trainsets have less passenger space because traction motors are mounted inside the passenger saloons"
           ],
           "ans": 1,
-          "idea": "Concentrated locomotive-hauled trains dedicate 40 to 60 meters of train length to non-revenue power cars. In distributed EMUs, main transformers, converters, inverters, and cooling units are mounted underfloor and on the roof, converting 100% of the train body length into usable revenue-earning passenger seating."
+          "idea": "بما إن المعدات موزعة تحت أرضية العربات في الـ EMU، المساحة المخصصة للراكب أكبر بكتير من القطر اللي فيه قاطرة."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1662,7 +1662,7 @@ window.STUDY_DATA = {
             "The pantographs automatically retract, requiring diesel locomotive rescue"
           ],
           "ans": 1,
-          "idea": "In an 8-car 4M4T EMU, each motor car operates as an autonomous traction unit. If an inverter or traction motor fails, that specific motor car is electrically isolated while the remaining 3 motor cars deliver 75% of total rated traction power, enabling the train to maintain schedule and prevent mainline line blockages."
+          "idea": "لو إنفرتر عطل في الـ EMU، القطر بيكمل رحلته بأمان بباقي العربات المحركة (مزية الـ Redundancy)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1675,7 +1675,7 @@ window.STUDY_DATA = {
             "Exclusively on the central trailer cars (T4 and T5)"
           ],
           "ans": 1,
-          "idea": "In high-speed EMU trainsets (e.g. T1–M2–M3–T4–T5–M6–M7–T8), pantographs are mounted on intermediate motor cars (such as M3 and M6) directly adjacent to the main step-down transformers. This optimizes high-voltage AC cabling runs, isolates aerodynamic noise from passenger end cabs, and provides optimal pantograph spacing to avoid dynamic catenary wave interference."
+          "idea": "البانتوجراف بيتحط بشكل متوازن على عربات محركة محددة جوه التشكيلة (زي M3 و M6) لتقليل الهزات."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1688,7 +1688,7 @@ window.STUDY_DATA = {
             "Dining galleys, passenger sleeper berths, and luggage freight compartments"
           ],
           "ans": 1,
-          "idea": "The leading driving trailer car of a high-speed EMU features an aerodynamically contoured nose cone engineered to suppress micro-pressure tunnel sonic boom waves, an ergonomic driver control console, collision energy management crash buffers, and an automatic multi-function coupler hidden beneath retractable nose flaps."
+          "idea": "عربة المقدمة (Head car) فيها كابينة السواق والربط التلقائي وأجهزة الأمان ومقدمة انسيابية تقاوم الهواء."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1701,7 +1701,7 @@ window.STUDY_DATA = {
             "To allow the trainset to float during catastrophic coastal track inundations"
           ],
           "ans": 1,
-          "idea": "When a high-speed train enters a tunnel at speeds exceeding 250–300 km/h, violent aerodynamic piston compression shock waves propagate through the tunnel. High-speed car bodies are hermetically sealed and equipped with fast-acting pressure protection ventilation valves that close automatically to shield passengers from painful tympanic pressure drops."
+          "idea": "الهيكل المحكم ضد الهواء (hermetically sealed) بيحمي ودان الراكب من تغير الضغط المفاجئ عند دخول الأنفاق بسرعة."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1714,7 +1714,7 @@ window.STUDY_DATA = {
             "64 total axles, 16 powered axles (25%), and 12.0 MW total installed power High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "Step-by-step calculation: Total cars = 8; Total axles = 8 cars × 4 axles/car = 32 axles. Powered cars = 4 motor cars (4M); Powered axles = 4 cars × 4 powered axles = 16 axles. Percentage of powered axles = 16 / 32 = 50.0%. Total installed power = 4 motor cars × (4 motors × 600 kW) = 4 × 2,400 kW = 9,600 kW = 9.6 MW. Step-by-Step Mathematical Derivation:\n• Total Axles = 8 × 4 = 32 axles\n• Powered Axles = 4 × 4 = 16 axles\n• Powered Percentage = (16 / 32) × 100% = 50."
+          "idea": "4M4T = 8 عربات × 4 محاور = 32 محور. المحاور المحركة = 4×4 = 16 (50%). القدرة = 16 × 0.6 MW = 9.6 MW."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1727,7 +1727,7 @@ window.STUDY_DATA = {
             "35.0 kW/tonne"
           ],
           "ans": 1,
-          "idea": "Specific power rating is the quotient of total installed traction power divided by gross train mass: P_spec = P_total / M_gross = 9,600 kW / 450 tonnes = 21.33 kW/tonne. This high power-to-weight ratio is typical of 300+ km/h high-speed trainsets, enabling swift acceleration up to cruising speed. Step-by-Step Mathematical Derivation:\n• Given: P_total = 9.6 MW = 9,600 kW; M_gross = 450 tonnes\n• Formula: P_spec = P_total / M_gross\n• Evaluation: P_spec = 9,600 kW / 450 t = 21.333 kW/tonne ≈ 21.3 kW/tonne"
+          "idea": "نسبة القدرة للوزن = 9600 kW ÷ 450 طن = 21.3 kW/tonne — مقياس أداء القطر في التسارع."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1740,7 +1740,7 @@ window.STUDY_DATA = {
             "Axle load = 19.1 t; limit exceeded; equipment mass must be reduced by 8.4 tonnes"
           ],
           "ans": 1,
-          "idea": "Passenger mass = 80 passengers × 70 kg = 5,600 kg = 5.6 tonnes. Gross operational car mass = Tare mass + Passenger mass =\n66.0 t + 5.6 t = 71.6 tonnes. Actual axle load across 4 axles = 71.6 t / 4 = 17.90 tonnes/axle. Because 17.9 t exceeds the 17.0 t allowable limit, the maximum allowed gross car mass is 4 × 17.0 t = 68.0 tonnes. Therefore, vehicle equipment mass must be reduced by 71.6 t − 68.0 t = 3.6 tonnes. Step-by-Step Mathematical Derivation:\n• Passenger Mass = 80 × 0.070 t = 5."
+          "idea": "بسبب وزن المعدات، حمل المحور وصل 17.9 طن وتخطى الحد المسموح، فلازم نخفف وزن المعدات الكهربائية."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1753,7 +1753,7 @@ window.STUDY_DATA = {
             "v = sqrt(g * R / T)"
           ],
           "ans": 1,
-          "idea": "The mechanical velocity of a transverse disturbance wave propagating along a tensioned conductor wire is governed by classical wave mechanics: v = sqrt(T / mu), where T is the mechanical tensile force applied by the tensioning pulley system (in Newtons) and mu is the linear mass density of the contact wire (in kg/m). Step-by-Step Mathematical Derivation:\n• Governing Equation: v_wave = √(T / μ)\n• Units: T in Newtons (N = kg·m/s²), μ in kg/m\n• Dimensional Consistency: √((kg·m/s²) / (kg/m)) = √(m²/s²) = m/s"
+          "idea": "سرعة الموجة الميكانيكية في سلك الكاتيناري: v = √(T/μ) حيث T الشد بالنيوتن و μ كتلة المتر بالكجم/م."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1766,7 +1766,7 @@ window.STUDY_DATA = {
             "Operating speed must remain strictly below 40% of wave speed under all conditions"
           ],
           "ans": 1,
-          "idea": "If a train approaches the mechanical wave speed of the catenary wire, the pantograph catches up with its own generated contact wave, causing standing wave resonance, severe contact uplift force variations, continuous destructive arcing, pantograph bouncing, and catastrophic wire groove melting. International standards enforce a maximum operating speed cap of V_train ≤ 0.70 × v_wave."
+          "idea": "قاعدة الـ 70%: سرعة تشغيل القطر لازم تفضل أقل من 70% من سرعة الموجة عشان البانتوجراف ميفصلش عن السلك ويعمل شرارة."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1779,7 +1779,7 @@ window.STUDY_DATA = {
             "Wave speed = 180.3 m/s (649 km/h); Maximum operating speed = 454 km/h High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "Given T = 20,000 N and mu = 1.1 kg/m: Wave velocity v = sqrt(20,000 / 1.1) = sqrt(18,181.82) = 134.84 m/s. In km/h: v =\n134.84 × 3.6 = 485.42 km/h. Applying the 70% engineering design threshold: V_max = 0.70 × 485.42 km/h = 339.79 km/h ≈ 340 km/h. Step-by-Step Mathematical Derivation:\n• Step 1: v_wave = √(20,000 N / 1.1 kg/m) = √18,181.82 = 134.84 m/s\n• Step 2: v_wave (km/h) = 134.84 × 3.6 = 485.42 km/h ≈ 485 km/h\n• Step 3: V_max = 0.70 × v_wave = 0.70 × 485.42 = 339.8 km/h ≈ 340 km/h"
+          "idea": "v = √(20,000 / 1.1) = 134.8 م/ث = 485 كم/س. أقصى سرعة تشغيل = 0.7 × 485 ≈ 340 كم/س."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1792,7 +1792,7 @@ window.STUDY_DATA = {
             "Reduce the pantograph static uplift force to zero Newtons"
           ],
           "ans": 1,
-          "idea": "Because permissible train speed is directly bounded by 0.70 × sqrt(T / mu), elevating maximum line speed requires raising the wave propagation velocity v. This is accomplished by increasing mechanical tensile force T (e.g., from 20 kN to 25 kN) or switching to higher-strength, lower-mass contact wire alloys (such as copper-tin CuSn or copper-magnesium CuMg) that reduce linear mass density mu."
+          "idea": "عشان نزود سرعة القطر على الكاتيناري: يا إما نزود شد السلك (T) يا إما نستخدم سلك أخف (μ أقل)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1805,7 +1805,7 @@ window.STUDY_DATA = {
             "465.8 km/h"
           ],
           "ans": 1,
-          "idea": "Given T = 25,000 N and mu = 1.2 kg/m: Wave speed v = sqrt(25,000 / 1.2) = sqrt(20,833.33) = 144.34 m/s. In km/h: v = 144.34 × 3.6 = 519.61 km/h. Applying the 70% operating safety rule: V_max = 0.70 × 519.61 km/h = 363.73 km/h ≈ 363.7 km/h. Step-by-Step Mathematical Derivation:\n• Step 1: v_wave = √(25,000 N / 1.2 kg/m) = √20,833.33 = 144.34 m/s\n• Step 2: v_wave (km/h) = 144.34 × 3.6 = 519.61 km/h\n• Step 3: V_max = 0.70 × 519.61 km/h = 363.73 km/h ≈ 363.7 km/h"
+          "idea": "v = √(25,000 / 1.2) = 144.34 م/ث = 519.6 كم/س. أقصى سرعة تشغيل = 0.7 × 519.6 = 363.7 كم/س."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1818,7 +1818,7 @@ window.STUDY_DATA = {
             "eta = 0.965 (96.5%)"
           ],
           "ans": 1,
-          "idea": "Total powertrain efficiency is the product of the efficiencies of all series electrical and mechanical conversion stages: eta = eta_transformer × eta_converter × eta_motor × eta_gearbox = 0.97 × 0.98 × 0.95 × 0.98 = 0.8850086 ≈ 0.885 (88.5%). Step-by-Step Mathematical Derivation:\n• Given: η_t = 0.97, η_c = 0.98, η_m = 0.95, η_g = 0.98\n• Formula: η_total = η_t × η_c × η_m × η_g\n• Calculation: η_total = 0.97 × 0.98 × 0.95 × 0.98 = 0.9506 × 0.9310 = 0.88501 ≈ 88.5%"
+          "idea": "الكفاءة الكلية η هي حاصل ضرب كفاءة كل مرحلة في سلسلة القدرة (المحول × المقوم × الإنفرتر × الموتور × التروس)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1831,7 +1831,7 @@ window.STUDY_DATA = {
             "P_pan = 11.50 MW; Catenary current I = 470 A"
           ],
           "ans": 1,
-          "idea": "Pantograph input power P_pan = P_wheel / eta_total = 8.0 MW / 0.88501 = 9.0395 MW ≈ 9.04 MW. In a single-phase AC system with line voltage V = 25 kV and power factor cos phi = 0.98, the continuous drawn current is: I = P_pan / (V_line × cos phi) = 9,039,500 W / (25,000 V × 0.98) = 9,039,500 / 24,500 = 368.96 A ≈ 369 A. Step-by-Step Mathematical Derivation:\n• Step 1: P_pan = P_wheel / η_total = 8.0 MW / 0.88501 = 9.0395 MW ≈ 9."
+          "idea": "P_pan = 8 / 0.885 = 9.04 MW. التيار I = (9.04×10⁶) / (25,000 × 0.98) = 369 A."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1844,7 +1844,7 @@ window.STUDY_DATA = {
             "It dissipates excess braking kinetic energy as heat inside the coach"
           ],
           "ans": 1,
-          "idea": "The Four-Quadrant Rectifier (4QS) utilizes active IGBT/SiC pulse-width modulation to convert catenary AC into DC link voltage. It operates across all four voltage-current quadrants, drawing sinusoidal input currents at near-unity power factor, and reverses energy flow seamlessly during regenerative braking to feed braking power back into the catenary grid."
+          "idea": "المقوم رباعي الأرباع (4QC) بيسمح بمرور القدرة في الاتجاهين ويحافظ على معامل قدرة قريب من الواحد."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1857,7 +1857,7 @@ window.STUDY_DATA = {
             "To adjust pantograph static uplift force dynamically High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "In a modern AC-DC-AC traction converter, the intermediate DC link capacitor bank acts as an energy reservoir that decouples the single-phase 100 Hz pulsating input rectifier from the three-phase variable-frequency motor inverter, absorbing highfrequency harmonic ripples and maintaining a stiff DC link voltage."
+          "idea": "مكثفات الـ DC link بين المقوم والإنفرتر بتنعم جهد الـ DC وتمتص تموجات التبديل السريع."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1870,7 +1870,7 @@ window.STUDY_DATA = {
             "Region 1: Diesel prime mover limit; Region 2: Hydraulic torque limit; Region 3: Track cant limit"
           ],
           "ans": 1,
-          "idea": "The tractive effort vs speed curve (F-v curve) consists of three regions: Region 1 (0 to base speed v1) is Constant Tractive Effort limited by wheel-rail adhesion coefficient and inverter current limits. Region 2 (v1 to v2) is Constant Power where full inverter voltage is reached, flux is weakened, and tractive effort decays inversely with speed (F = P/v)."
+          "idea": "منحنى F–v فيه 3 مناطق: 1) قوة ثابتة في البداية، 2) قدرة ثابتة (F ∝ 1/v)، 3) منحنى طبيعي عالي السرعة (F ∝ 1/v²)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1883,7 +1883,7 @@ window.STUDY_DATA = {
             "Induction motors are restricted exclusively to urban light-rail tramways"
           ],
           "ans": 1,
-          "idea": "Three-phase induction (asynchronous) motors completely eliminated high-wear mechanical commutators and carbon brushes, delivering high reliability, lower maintenance, and high power density. Modern Permanent-Magnet Synchronous Motors (PMSM) go further by eliminating rotor copper losses, providing 2–4% higher energy efficiency and compact packaging suited for high-speed bogies."
+          "idea": "مواتير الـ AC الحثية والـ PMSM لغت الكوميوتاتور والفرش اللي كانت بتحتاج صيانة كتير في مواتير الـ DC."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1896,7 +1896,7 @@ window.STUDY_DATA = {
             "Both suspension stages use identical pneumatic air springs mounted directly to the wheel axles"
           ],
           "ans": 1,
-          "idea": "A two-stage high-speed bogie suspension divides vibration isolation into two regimes: Primary suspension (steel coil springs, chevron rubber blocks, and hydraulic dampers) connects the wheel axle boxes to the bogie frame, damping high-frequency track shock and controlling axle guidance."
+          "idea": "التعليق الابتدائي (سوست صلب) بين المحور والبوجي بيمتص صدمات القضبان؛ الثانوي (وسائد هواء) بين البوجي والعربة لراحة الراكب."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1909,7 +1909,7 @@ window.STUDY_DATA = {
             "To conduct electric return current from the bogie frame to the axle brush"
           ],
           "ans": 1,
-          "idea": "At high speeds (300+ km/h), conical wheel treads naturally produce self-excited lateral and yaw hunting oscillations. Horizontal yaw dampers mounted longitudinally between the bogie frame and vehicle body provide crucial viscous damping that elevates the critical hunting speed well above commercial operating velocities, preventing violent vibrations and derailment."
+          "idea": "المساعد الأفقي (Yaw damper) بيمنع اهتزاز التمايل الجانبي الخطير (hunting) عند السرعات العالية."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1922,7 +1922,7 @@ window.STUDY_DATA = {
             "Elimination of primary coil suspension springs in favor of rigid steel blocks"
           ],
           "ans": 1,
-          "idea": "Conventional bogies utilize a heavy intermediate cast or fabricated crossbeam (bolster). Modern high-speed EMUs adopt bolsterless bogies, where pneumatic secondary air springs rest directly on the bogie frame side sills. This eliminates the bolster and associated wear components, reducing bogie weight by 15–20% and simplifying maintenance."
+          "idea": "البوجي بدون عارضة (Bolsterless) بيقعد وسائد الهواء مباشرة على إطار البوجي، وبيوفر 15–20% من الوزن."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1935,7 +1935,7 @@ window.STUDY_DATA = {
             "The bogie frame can rotate 360 degrees to steer through sharp tramway turnouts"
           ],
           "ans": 1,
-          "idea": "In an articulated trainset (such as the French TGV and AGV), each bogie is positioned directly under the articulated coupling connecting two adjacent car bodies. This design prevents jackknifing during derailments, reduces total bogie count (saving tare weight), and eliminates wide aerodynamic inter-car turbulence gaps."
+          "idea": "بوجي جاكوبس المشترك (TGV) بيتحط بين عربتين يشيل طرفيهم مع بعض، فبيقلل الوزن والضوضاء."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1948,7 +1948,7 @@ window.STUDY_DATA = {
             "High lateral wind pressure causing permanent aerodynamic deformation of the wheel web"
           ],
           "ans": 1,
-          "idea": "A wheel flat occurs when wheelset slide protection fails during heavy braking, causing the locked wheel to skid along the rail. The intense friction grinds a localized chord flat onto the wheel tread. When the wheel rotates, this flat spot impacts the rail once per revolution, generating destructive dynamic wheel-rail impact forces and loud acoustic noise, necessitating underfloor wheel-lathe reprofiling."
+          "idea": "تبطيط العجلة (Wheel flat) بيحصل لما العجل يقفش ويتزحلق في الفرملة المفاجئة، وبيعمل دقة تخبط في القضيب مع كل لفة."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1961,7 +1961,7 @@ window.STUDY_DATA = {
             "Instantaneous failure of auxiliary inverter cooling fans"
           ],
           "ans": 1,
-          "idea": "Equivalent conicity characterizes the geometric kinematic steering of conical wheel profiles on rails. As wheel treads wear hollow, equivalent conicity increases significantly. According to Klingel's formula and lateral stability theory, higher conicity drastically reduces the vehicle's critical hunting speed; if the critical speed drops into the commercial operating range, severe hunting instability ensues, creating derailment risks."
+          "idea": "لو مخروطية العجل زادت مع التآكل، بيظهر تذبذب جانبي عنيف (hunting instability) يهدد السلامة."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1974,7 +1974,7 @@ window.STUDY_DATA = {
             "To circulate cooling oil through the main traction transformer secondary windings"
           ],
           "ans": 1,
-          "idea": "TCMS serves as the central electronic brain of a modern EMU. Utilizing redundant communication backbones (Ethernet Train Backbone / Multifunction Vehicle Bus), TCMS orchestrates distributed traction and electro-pneumatic braking commands, supervises doors, HVAC, and converters, and executes real-time diagnostics to support predictive condition-based maintenance."
+          "idea": "نظام TCMS هو «عقل القطر»: شبكة اتصالات داخلية بتربط العربات وتراقب الأعطال وتتحكم في الجر والفرامل."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1987,7 +1987,7 @@ window.STUDY_DATA = {
             "Vacuum tube triode amplifiers"
           ],
           "ans": 1,
-          "idea": "Wide bandgap Silicon Carbide (SiC) power semiconductors (MOSFETs and Schottky barrier diodes) represent the cutting edge in modern traction converters. Compared to silicon IGBTs, SiC exhibits dramatically lower switching and conduction losses, operates at higher switching frequencies and temperatures, and reduces converter volume and cooling weight by 30–50%."
+          "idea": "شرائح SiC (كربيد السيليكون) هي الجيل الجديد بعد IGBT: فاقد حراري أقل وحجم ووزن أصغر بـ 30–50%."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -2000,7 +2000,7 @@ window.STUDY_DATA = {
             "E_k = 2,250 MJ (625.0 kWh) High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment Candidate Answer Recording Sheet Instructions: Mark your selected response (A, B, C, or D) clearly in the corresponding response box below. Q# Selected Option Q1 Score Q# Selected Option [ ] Q26 [ ] Q2 [ ] Q27 [ ] Q3 [ ] Q28 [ ] Q4 [ ] Q29 [ ] Q5 [ ] Q30 [ ] Q6 [ ] Q31 [ ] Q7 [ ] Q32 [ ] Q8 [ ] Q33 [ ] Q9 [ ] Q34 [ ] Q10 [ ] Q35 [ ] Q11 [ ] Q36 [ ] Q12 [ ] Q37 [ ] Q13 [ ] Q38 [ ] Q14 [ ] Q39 [ ] Q15 [ ] Q40 [ ] Q16 [ ] Q41 [ ] Q17 [ ] Q42 [ ] Q18 [ ] Q43 [ ] Q19 [ ] Q44 [ ] Q20 [ ] Q45 [ ] Q21 [ ] Q46 [ ] Q22 [ ] Q47 [ ] Q23 [ ] Q48 [ ] Q24 [ ] Q49 [ ] Q25 [ ] Q50 [ ] EXAMINER VERIFICATION & FINAL TALLY: Examiner Signature & Verification Stamp Score TOTAL SCORE: _______ / 50 Marks High-Speed Railway Engineering • Electric Traction & EMU Architecture —"
           ],
           "ans": 1,
-          "idea": "Commercial velocity v = 200 / 3.6 = 55.556 m/s. Base train mass m = 450 tonnes = 450,000 kg. Taking into account the rotating inertia factor of wheels, axles, gearboxes, and motor rotors (gamma = 1.06), the effective operational mass is m_eff = 1.06 × 450,000 = 477,000 kg. Kinetic energy E_k = 0.5 × m_eff × v² = 0.5 × 477,000 × (55.556)² = 736,111,111 J ≈ 736.1 MJ. In electrical energy units: E_k = 736.11 MJ / 3.6 MJ/kWh = 204.48 kWh ≈ 204.4 kWh."
+          "idea": "طاقة الحركة 736 ميجاجول؛ وبما إن 1 kWh = 3.6 MJ، فالمكافئ = 736 ÷ 3.6 = 204.4 kWh."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2009,11 +2009,11 @@ window.STUDY_DATA = {
           "options": [
             "1000 mm",
             "1435 mm",
-            "1520 mm Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions",
-            "1676 mm ✔"
+            "1520 mm",
+            "1676 mm"
           ],
           "ans": 1,
-          "idea": "Standard gauge across global high-speed networks is defined as 1435 mm between rail heads."
+          "idea": "المسافة الداخلية القياسية بين القضيبين عالميًا وفي السكك السريعة هي 1435 مم (Standard Gauge)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2023,10 +2023,10 @@ window.STUDY_DATA = {
             "To increase the vertical stiffness of the subgrade",
             "To tilt the train inward toward the curve center, reducing net lateral acceleration",
             "To eliminate rail temperature variation in welded rails",
-            "To widen the track gauge systematically during high-speed travel ✔"
+            "To widen the track gauge systematically during high-speed travel"
           ],
           "ans": 1,
-          "idea": "Cant elevates the outer rail, tilting the train body inward to neutralize lateral centrifugal force on curves."
+          "idea": "بنرفع القضيب الخارجي في الملف (Cant) عشان القطر يميل لجوه، فجزء من الوزن يعادل القوة الطاردة المركزية وميرميش الراكب لبره."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2036,10 +2036,10 @@ window.STUDY_DATA = {
             "h = 7.6 V / R",
             "h = 11.8 V² / R",
             "h = 9.81 V² / (2R)",
-            "h = 14.35 V / R² ✔"
+            "h = 14.35 V / R²"
           ],
           "ans": 1,
-          "idea": "Derived from h = G·v²/(g·R) for standard gauge G ≈ 1500 mm (rail centers), giving practical formula h = 11.8 V² / R."
+          "idea": "القانون العملي لـ standard gauge لما تحط V بـ km/h و R بالمتر هو h = 11.8 V² / R (بالمليمتر)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2049,10 +2049,10 @@ window.STUDY_DATA = {
             "12.5 mm",
             "27.5 mm",
             "47.5 mm",
-            "147.5 mm ✔"
+            "147.5 mm"
           ],
           "ans": 1,
-          "idea": "Solution: h_eq = 11.8 × (250)² / 5000 = 147.5 mm. Applied cant h = 120 mm. Cant deficiency I = 147.5 − 120 = 27.5 mm."
+          "idea": "نحسب h_eq = (11.8 × 250²) / 5000 = 147.5 مم. القطر واخد cant فعلي 120 مم بس، فنقص الـ cant هو 147.5 − 120 = 27.5 مم."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2062,10 +2062,10 @@ window.STUDY_DATA = {
             "0.08 m/s²",
             "0.18 m/s²",
             "0.35 m/s²",
-            "0.52 m/s² ✔"
+            "0.52 m/s²"
           ],
           "ans": 1,
-          "idea": "Solution: Lateral acceleration a = g · I / G = 9.81 × (0.0275 m) / 1.5 m = 0.18 m/s². Master Answer Key & Step-by-Step Solutions —"
+          "idea": "حوّل I للمتر (0.0275 م)، وبعدها a = g·I/G = (9.81 × 0.0275) / 1.5 = 0.18 م/ث² — دي العجلة الجانبية اللي يحس بيها الراكب."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2075,10 +2075,10 @@ window.STUDY_DATA = {
             "3500 m",
             "4720 m",
             "6424 m",
-            "7200 m ✔"
+            "7200 m"
           ],
           "ans": 1,
-          "idea": "Solution: Max cant + deficiency = X + I = 150 + 75 = 225 mm. Formula R = 11.8 V² / (X + I) = 11.8 × (300)² / 225 = 4720 m."
+          "idea": "مجموع الحد المسموح (h+I) = 150 + 75 = 225 مم. فعند 300 كم/س: R_min = (11.8 × 300²) / 225 = 4720 م."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2088,10 +2088,10 @@ window.STUDY_DATA = {
             "4720 m",
             "5500 m",
             "6424 m",
-            "8100 m ✔"
+            "8100 m"
           ],
           "ans": 2,
-          "idea": "Solution: R = 11.8 × (350)² / 225 = 11.8 × 122,500 / 225 = 6424 m. Radius grows quadratically with speed."
+          "idea": "نفس الحد 225 مم بس عند 350 كم/س: R_min = (11.8 × 350²) / 225 = 6424 م. لاحظ إن R بتكبر مع مربع السرعة V²!"
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2101,10 +2101,10 @@ window.STUDY_DATA = {
             "To decrease total track length in mountainous regions",
             "To allow curvature and cant to increase gradually, avoiding sudden lateral acceleration (jerk)",
             "To eliminate the need for ballast beneath sleepers",
-            "To reduce the height of tunnel portals ✔"
+            "To reduce the height of tunnel portals"
           ],
           "ans": 1,
-          "idea": "Transition spirals smoothly introduce curvature and cant from zero to full circular curve value, preventing lateral jerk."
+          "idea": "المنحنى الانتقالي (spiral) بيربط الخط المستقيم بالملف تدريجيًا عشان الرفع والميل يزيدوا واحدة واحدة ومنعملش خبطة جانبية (jerk)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2114,10 +2114,10 @@ window.STUDY_DATA = {
             "190 m",
             "240 m",
             "286 m (rounded to 300 m)",
-            "420 m ✔"
+            "420 m"
           ],
           "ans": 2,
-          "idea": "Solution: Speed v = 300 / 3.6 = 83.3 m/s. Ramp time t = 120 mm / (35 mm/s) = 3.43 s. Transition length L = v · t = 83.3 × 3.43 = 286 m."
+          "idea": "الزمن اللازم لرفع 120 مم بمعدل 35 مم/ث = 120/35 = 3.43 ث، فطول الانتقال L = v×t = 83.33 × 3.43 ≈ 286 م."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2127,10 +2127,10 @@ window.STUDY_DATA = {
             "Longitudinal level",
             "Cross-level and twist",
             "Versine alignment",
-            "Gauge divergence ✔"
+            "Gauge divergence"
           ],
           "ans": 1,
-          "idea": "Cross-level measures rail height difference; twist measures its rate of variation along track length."
+          "idea": "فرق الارتفاع بين القضيبين الشمال واليمين اسمه Cross-level، ومعدل تغيره على المسافة اسمه Twist."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2140,10 +2140,10 @@ window.STUDY_DATA = {
             "38 kg/m",
             "45 kg/m",
             "52 kg/m or 60 kg/m",
-            "90 kg/m ✔"
+            "90 kg/m"
           ],
           "ans": 2,
-          "idea": "60 kg/m rails are standard for HSR to deliver high bending stiffness and load carrying capacity."
+          "idea": "في الخطوط السريعة والأحمال التقيلة بنستخدم قضبان تقيلة بوزن 52 أو 60 كجم لكل متر طولي."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2153,10 +2153,10 @@ window.STUDY_DATA = {
             "To encourage rainwater drainage away from the track centerline",
             "To match the coned profile of railway wheels and optimize wheel-rail contact",
             "To simplify the installation of Pandrol clips",
-            "To decrease the total weight of the sleeper ✔"
+            "To decrease the total weight of the sleeper"
           ],
           "ans": 1,
-          "idea": "1:10 or 1:40 inward rail slope matches wheel tread conicity for self-centering vehicle stability."
+          "idea": "القضيب بيتثبت مايل لجوه بزاوية 1:40 عشان يطابق مخروطية العجل، فالتلامس يبقى مظبوط والعجل يركز نفسه في النص."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2166,10 +2166,10 @@ window.STUDY_DATA = {
             "R200 and R220",
             "R350HT, R370CrHT, and R400HT",
             "SS304 and SS316",
-            "ASTM A36 ✔"
+            "ASTM A36"
           ],
           "ans": 1,
-          "idea": "Head-hardened heat-treated rail steels provide elevated hardness and wear resistance against rolling contact fatigue."
+          "idea": "درجات الصلب المقوى للرأس (R350HT, R370CrHT, R400HT) بتستحمل التآكل والتعب الناتج عن دحرجة العجل (RCF)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2179,10 +2179,10 @@ window.STUDY_DATA = {
             "Eliminates rail expansion completely during summer",
             "Eliminates rail joints, reducing wheel impacts, dynamic noise, and maintenance costs",
             "Allows sleepers to be spaced 1.5 meters apart",
-            "Reduces total electrical resistance for traction power Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions ✔"
+            "Reduces total electrical resistance for traction power"
           ],
           "ans": 1,
-          "idea": "Flash-butt welded continuous rails eliminate mechanical rail joints, dramatically reducing impact forces and noise."
+          "idea": "القضبان الملحومة الطويلة (CWR/LWR) بتشيل الوصلات اللي كانت بتعمل «تك-تك»، فبتقلل الصدمات والصوت والصيانة."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2192,10 +2192,10 @@ window.STUDY_DATA = {
             "250 kN",
             "500 kN",
             "744 kN",
-            "1200 kN ✔"
+            "1200 kN"
           ],
           "ans": 2,
-          "idea": "Solution: Thermal axial stress in constrained CWR produces P = A·E·α·ΔT. For 60 kg/m rail at ΔT = 40 °C, axial force is 744 kN in one rail."
+          "idea": "القوة الحرارية F = E·A·α·ΔT. لما الحرارة تزيد 40°C في قضيب ممنوع من التمدد بتظهر قوة ضغط ضخمة ≈ 744 kN (خطر تقوس)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2205,10 +2205,10 @@ window.STUDY_DATA = {
             "They rigidly clamp the rail with zero flexibility",
             "They clamp the rail securely while providing controlled vertical elasticity and vibration absorption",
             "They act as primary structural electrical conductors",
-            "They automatically adjust the track cant in real time ✔"
+            "They automatically adjust the track cant in real time"
           ],
           "ans": 1,
-          "idea": "Elastic clips (e.g. Pandrol) maintain clamping force while absorbing dynamic wheel-rail shock and vibration."
+          "idea": "مشابك Pandrol المرنة بتمسك القضيب بإحكام في الفلنكة من غير ما تفك من الاهتزاز وتدي مرونة خفيفة تمتص الصدمة."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2218,10 +2218,10 @@ window.STUDY_DATA = {
             "They prevent heat transfer from wheels into concrete sleepers",
             "They keep the running rails electrically isolated from each other for signalling track circuits",
             "They prevent ballast from shifting under sleepers",
-            "They decrease aerodynamic drag beneath the train body ✔"
+            "They decrease aerodynamic drag beneath the train body"
           ],
           "ans": 1,
-          "idea": "Insulating pads and bushes maintain electrical isolation between rails required for signalling track circuit detection."
+          "idea": "الحشوات المطاطية والمثبتات العازلة بتمنع القضيبين يوصلوا كهرباء ببعض عشان دوائر السكة (track circuits) بتاعت الإشارات تشتغل صح."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2231,23 +2231,23 @@ window.STUDY_DATA = {
             "Timber sleepers",
             "Steel channel sleepers",
             "Prestressed concrete monoblock sleepers",
-            "Composite plastic sleepers ✔"
+            "Composite plastic sleepers"
           ],
           "ans": 2,
-          "idea": "Heavy prestressed concrete monoblock sleepers provide superior mass, dimensional stability, and service life."
+          "idea": "الفلنكات الخرسانية سابقة الإجهاد (monoblock) هي الاختيار الأساسي للخطوط السريعة عشان تقيلة وثابتة وعمرها طويل."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
           "type": "mcq",
           "q": "Q19. What is the typical sleeper spacing distance on high-speed ballasted tracks?",
           "options": [
-            "400 mm Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions",
+            "400 mm",
             "600 mm",
             "850 mm",
-            "1000 mm ✔"
+            "1000 mm"
           ],
           "ans": 1,
-          "idea": "Standard HSR sleeper spacing is approximately 600 mm (center to center)."
+          "idea": "المسافة القياسية بين كل فلنكة والتانية على الخطوط السريعة هي 600 مم (0.6 م)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2257,10 +2257,10 @@ window.STUDY_DATA = {
             "1200 sleepers",
             "1435 sleepers",
             "1667 sleepers",
-            "2000 sleepers ✔"
+            "2000 sleepers"
           ],
           "ans": 2,
-          "idea": "Solution: Sleepers/km = 1000 m / 0.6 m = 1666.67 ≈ 1667 sleepers per kilometer."
+          "idea": "في الكيلومتر الواحد (1000 م) لما المسافة بين الفلنكات 0.6 م: العدد = 1000 / 0.60 ≈ 1667 فلنكة/كم."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2270,10 +2270,10 @@ window.STUDY_DATA = {
             "5–15 mm",
             "30–60 mm",
             "80–120 mm",
-            "Sand and gravel mix ✔"
+            "Sand and gravel mix"
           ],
           "ans": 1,
-          "idea": "Railway ballast consists of hard angular crushed stone graded from 30 mm to 60 mm."
+          "idea": "مقاس زلط السكة القياسي بيكون 30–60 مم (زلط مكسر حوافه حادة عشان يتماسك ومايتزحلقش)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2283,10 +2283,10 @@ window.STUDY_DATA = {
             "100–150 mm",
             "200–250 mm",
             "300–350 mm",
-            "500–600 mm ✔"
+            "500–600 mm"
           ],
           "ans": 2,
-          "idea": "Standard high-speed ballast depth underneath sleepers is 300 mm to 350 mm."
+          "idea": "سمك طبقة الزلط تحت الفلنكة في الخطوط السريعة بيكون من 300 لـ 350 مم لتوزيع الحمل وتصريف المياه."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2296,10 +2296,10 @@ window.STUDY_DATA = {
             "1404 tonnes",
             "1850 tonnes",
             "2246 tonnes",
-            "3100 tonnes Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions ✔"
+            "3100 tonnes"
           ],
           "ans": 2,
-          "idea": "Solution: Bottom width = 3.4 + 2(1.75)(0.35) = 4.625 m. Area = 0.35 × (3.4 + 4.625)/2 = 1.40 m². Volume = 1404 m³/km. Mass = 1404 × 1.6 = 2246 t/km."
+          "idea": "مساحة مقطع الزلط × الكثافة (1.6 طن/م³) × 1000 م ≈ 2246 طن زلط لكل كيلومتر سكة."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2309,10 +2309,10 @@ window.STUDY_DATA = {
             "Ballast scouring",
             "Ballast flight (or ballast pick-up)",
             "Subgrade pumping",
-            "Tamping liquefaction ✔"
+            "Tamping liquefaction"
           ],
           "ans": 1,
-          "idea": "High-speed underfloor aerodynamic airflow can pick up loose ballast stones, threatening equipment and rails."
+          "idea": "تيار الهواء العنيف تحت القطر السريع ممكن يطير حبات الزلط وتخبط في بطن العربات؛ الظاهرة دي اسمها Ballast flight."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2322,10 +2322,10 @@ window.STUDY_DATA = {
             "Mounted directly on deep gravel trenches",
             "Fastened directly onto a reinforced concrete slab or mortar adjustment layer",
             "Suspended on steel girders above ground level",
-            "Embedded in asphalt paving ✔"
+            "Embedded in asphalt paving"
           ],
           "ans": 1,
-          "idea": "Slab track eliminates ballast by fixing rails via elastic fastenings directly to concrete slab structures."
+          "idea": "في البلاطة الخرسانية (Slab track) مفيش زلط؛ القضبان بتتثبت مباشرة فوق بلاطة خرسانة مسلحة أو طبقة مونة."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2335,10 +2335,10 @@ window.STUDY_DATA = {
             "India and Pakistan",
             "China, Japan, and Germany",
             "United Kingdom and Ireland",
-            "Australia and New Zealand ✔"
+            "Australia and New Zealand"
           ],
           "ans": 1,
-          "idea": "CRTS I/II/III (China), Shinkansen (Japan), and Rheda 2000 (Germany) are leading slab track deployments."
+          "idea": "الصين واليابان وألمانيا هم أشهر دول اعتمدت الـ Slab track على نطاق واسع في شبكات القطارات السريعة."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2348,10 +2348,10 @@ window.STUDY_DATA = {
             "Slab track lasts 15 years; ballasted track lasts 60 years",
             "Slab track lasts approximately 60 years; ballasted track lasts 30–50 years (with renewals)",
             "Both have an identical service life of 25 years",
-            "Ballasted track never requires renewal ✔"
+            "Ballasted track never requires renewal"
           ],
           "ans": 1,
-          "idea": "Slab track provides double the service life of ballasted track with minimal maintenance requirement."
+          "idea": "البلاطة الخرسانية عمرها الافتراضي حوالي 60 سنة مقارنة بـ 30–50 سنة للسكة الزلطية."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2359,12 +2359,12 @@ window.STUDY_DATA = {
           "q": "Q28. What is the major operational trade-off of slab track compared to ballasted track?",
           "options": [
             "Higher initial construction cost and difficult damage repair, balanced by low maintenance",
-            "Frequent tamping requirements but cheap initial cost Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions",
+            "Frequent tamping requirements but cheap initial cost",
             "Inability to support speeds above 200 km/h",
-            "Excessive vulnerability to ballast flight ✔"
+            "Excessive vulnerability to ballast flight"
           ],
           "ans": 0,
-          "idea": "Slab track costs more initially and is harder to repair if damaged, but offers low maintenance and zero ballast flight."
+          "idea": "عيوب الـ Slab track: تكلفة إنشاء عالية وصعوبة تصليح لو حصل تلف، لكن ميزتها صيانة دورية قليلة جدًا."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2374,10 +2374,10 @@ window.STUDY_DATA = {
             "Rail grinding",
             "Mechanical tamping",
             "Flash-butt welding",
-            "Ultrasonic testing ✔"
+            "Ultrasonic testing"
           ],
           "ans": 1,
-          "idea": "Tamping machines pack ballast under sleepers to correct track level, alignment, and cross-level deviations."
+          "idea": "الدك الميكانيكي (Mechanical tamping) بيرجع الزلط تحت الفلنكات عشان يظبط الاستقامة والميل العريض."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2387,10 +2387,10 @@ window.STUDY_DATA = {
             "Lower initial installation cost in confined spaces",
             "Eliminates ballast dust and maintenance access difficulties in enclosed tunnel environments",
             "Reduces train noise by 50 dB automatically",
-            "Prevents ground water from leaking into tunnels ✔"
+            "Prevents ground water from leaking into tunnels"
           ],
           "ans": 1,
-          "idea": "Tunnels lack space for heavy tamping machinery; slab track provides maintenance-free stability in tunnels."
+          "idea": "جوه الأنفاق الطويلة بنفضل البلاطة الخرسانية لأن مفيهاش غبار زلط وصيانتها شبه معدومة في مكان ضيق."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2400,10 +2400,10 @@ window.STUDY_DATA = {
             "N = sin α",
             "N = cot α (ratio of lead length to spread)",
             "N = tan (2α)",
-            "N = cosec α ✔"
+            "N = cosec α"
           ],
           "ans": 1,
-          "idea": "Turnout number N represents the cotangent of the crossing angle α (N = cot α)."
+          "idea": "رقم التحويلة N = cot α؛ كل ما زاوية التفريع α تصغر، الـ N يكبر والتحويلة تبقى أنعم وأأمن لسرعات أعلى."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2413,10 +2413,10 @@ window.STUDY_DATA = {
             "Shorter switch rails for quick switching",
             "Gentle turnout geometry allowing trains to diverge into yards/platforms at higher speeds with minimal lateral force",
             "Wooden switch ties to maximize flexibility",
-            "Single-point manual locking mechanisms ✔"
+            "Single-point manual locking mechanisms"
           ],
           "ans": 1,
-          "idea": "1:16 and 1:20 turnouts have long, gentle curves allowing fast diverging speeds into station approaches."
+          "idea": "التحويلات المنحنية (1:16 و 1:20) لفتها أوسع وأنعم، فبتسمح بدخول القطر للمحطات والأحواش بسرعة أعلى واهتزاز أقل."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2426,10 +2426,10 @@ window.STUDY_DATA = {
             "Rigid manganese steel frogs",
             "Movable-point frogs (swing-nose frogs)",
             "Spring-loaded check rails",
-            "Open flangeway expansion slots ✔"
+            "Open flangeway expansion slots"
           ],
           "ans": 1,
-          "idea": "Swing-nose (movable-point) frogs move to close the flangeway gap, providing a smooth continuous rail running surface."
+          "idea": "في التحويلات السريعة بنستعمل لسان متحرك (Swing-nose frog) عشان يقفل الفراغ اللي بيخبط فيه العجل ويمنع الصوت والاهتزاز."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2439,10 +2439,10 @@ window.STUDY_DATA = {
             "225 km/h",
             "350 km/h",
             "450 km/h (125 m/s)",
-            "600 km/h ✔"
+            "600 km/h"
           ],
           "ans": 2,
-          "idea": "Solution: Resonant speed v = n₀ · d / i = 5 Hz × 25 m / 1 = 125 m/s = 450 km/h."
+          "idea": "رنين الكوبري الأساسي (i=1): v = n₀·d = 5 × 25 = 125 م/ث = 450 كم/س (السرعة اللي لو القطر مشي بيها الكوبري يهتز بقوة)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2452,10 +2452,10 @@ window.STUDY_DATA = {
             "225 km/h (i=2) and 150 km/h (i=3)",
             "300 km/h (i=2) and 200 km/h (i=3)",
             "180 km/h (i=2) and 90 km/h (i=3)",
-            "350 km/h (i=2) and 175 km/h (i=3) ✔"
+            "350 km/h (i=2) and 175 km/h (i=3)"
           ],
           "ans": 0,
-          "idea": "Solution: i=2: v = 125/2 = 62.5 m/s = 225 km/h. i=3: v = 125/3 = 41.7 m/s = 150 km/h. Both lie in normal operating speeds."
+          "idea": "السرعات التوافقية للرنين: اقسم 450 على i؛ عند i=2 → 225 كم/س، وعند i=3 → 150 كم/س (مهم نبعد تشغيلنا عنهم!)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2465,10 +2465,10 @@ window.STUDY_DATA = {
             "5 mm",
             "16 mm (±8 mm movement)",
             "32 mm",
-            "64 mm ✔"
+            "64 mm"
           ],
           "ans": 1,
-          "idea": "Solution: ΔL = L · α · ΔT = 32,000 mm × 10×10⁻⁶ /°C × 50 °C = 16 mm total length change. Master Answer Key & Step-by-Step Solutions —"
+          "idea": "التمدد الحراري ΔL = L·α·ΔT = 32,000 × 10×10⁻⁶ × 50 = 16 مم (±8 مم في كل ناحية من الكوبري)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2478,10 +2478,10 @@ window.STUDY_DATA = {
             "Vacuum collapse inside passenger cars",
             "Compression wave propagation causing micro-pressure waves ('tunnel boom') at the exit portal",
             "Engine starvation due to lack of oxygen",
-            "Immediate derailment due to air cushions ✔"
+            "Immediate derailment due to air cushions"
           ],
           "ans": 1,
-          "idea": "Train entry creates steep pressure waves that propagate ahead and emerge from exit portals as noisy sonic booms."
+          "idea": "لما القطر السريع (فوق 250 كم/س) يخش نفق بيزق الهواء قدامه فتتكون موجة ضغط وتطلع صوت فرقعة (tunnel boom) عند المخرج."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2491,10 +2491,10 @@ window.STUDY_DATA = {
             "β = Tunnel Length / Train Length",
             "β = Train Cross-sectional Area (A_tr) / Tunnel Cross-sectional Area (A_t)",
             "β = Train Speed / Speed of Sound in Air",
-            "β = Air Density in Tunnel / Ambient Air Density ✔"
+            "β = Air Density in Tunnel / Ambient Air Density"
           ],
           "ans": 1,
-          "idea": "Blockage ratio β = A_tr / A_t indicates aerodynamic confinement inside the tunnel."
+          "idea": "نسبة الانسداد β = مساحة مقطع القطر (A_tr) ÷ مساحة مقطع النفق (A_t). كل ما النفق يضيق β تكبر والمشاكل تزيد."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2504,10 +2504,10 @@ window.STUDY_DATA = {
             "β₁ = 0.05, β₂ = 0.10",
             "β₁ = 0.112 (11.2%), β₂ = 0.160 (16.0%)",
             "β₁ = 0.25, β₂ = 0.40",
-            "β₁ = 0.50, β₂ = 0.75 ✔"
+            "β₁ = 0.50, β₂ = 0.75"
           ],
           "ans": 1,
-          "idea": "Solution: β₁ = 11.2 / 100 = 0.112; β₂ = 11.2 / 70 = 0.160. Higher β generates significantly stronger pressure pulses."
+          "idea": "اقسم 11.2 على 100 = 0.112 (11.2%)، وعلى 70 = 0.160 (16.0%). النفق الأضيق بيرفع نسبة الانسداد بوضوح."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2517,23 +2517,23 @@ window.STUDY_DATA = {
             "Installing sharper curves inside the tunnel",
             "Constructing portal hoods (flared entries) and enlarging the tunnel cross-section",
             "Reducing sleeper mass inside the tunnel",
-            "Using lighter rail sections ✔"
+            "Using lighter rail sections"
           ],
           "ans": 1,
-          "idea": "Portal hoods with relief openings and enlarged tunnel cross-sections reduce compression wave pressure gradient."
+          "idea": "لتقليل صوت الفرقعة بنعمل مداخل متدرجة (portal hoods)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
           "type": "mcq",
           "q": "Q41. What are the key structural features of modernized passenger coaches (e.g., ICF all-coiled anti-telescopic coaches)?",
           "options": [
-            "Rigid wooden bodies with leaf springs Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions",
+            "Rigid wooden bodies with leaf springs",
             "All-coiled spring suspension for ride comfort and anti-telescopic construction to prevent coach overriding in collisions",
             "Cast-iron wheels with mechanical handbrakes",
-            "Single-axle bogies with friction dampers ✔"
+            "Single-axle bogies with friction dampers"
           ],
           "ans": 1,
-          "idea": "Modern ICF/LHB coaches feature anti-telescopic structural design and all-coiled springs for safety and ride quality."
+          "idea": "عربات ICF الحديثة فيها سوست حلزونية (all-coiled) للراحة، وتصميم مانع للتداخل (anti-telescopic) يمنع العربات تركب فوق بعض في الحوادث."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2543,10 +2543,10 @@ window.STUDY_DATA = {
             "Lower line construction costs",
             "High power output, rapid acceleration, zero direct train emissions, and lower operating costs",
             "Ability to run without catenary infrastructure",
-            "Reduced wheel wear ✔"
+            "Reduced wheel wear"
           ],
           "ans": 1,
-          "idea": "Electric traction provides superior power-to-weight ratio, rapid acceleration, zero direct emissions, and lower fuel cost."
+          "idea": "الجر الكهربي أحسن من الديزل في الخطوط السريعة المزدحمة: قدرة أعلى، تسارع أسرع، بدون عادم مباشر، وتكلفة تشغيل أقل."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2556,10 +2556,10 @@ window.STUDY_DATA = {
             "Automatically calculate ticket fares based on train weight",
             "Continuously supervise train speed and automatically apply brakes if speed limits or signal authority are exceeded",
             "Control passenger air conditioning",
-            "Automatically align switches at yards ✔"
+            "Automatically align switches at yards"
           ],
           "ans": 1,
-          "idea": "ATP enforces speed profiles, automatically overriding driver inputs and braking if speed restrictions are exceeded."
+          "idea": "نظام ATP بيراقب سرعة القطر لحظة بلحظة ويفرمل تلقائيًا لو السواق عدّى السرعة المسموح بيها."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2569,10 +2569,10 @@ window.STUDY_DATA = {
             "CBTC",
             "ETCS / ERTMS",
             "AWS",
-            "PTCS ✔"
+            "PTCS"
           ],
           "ans": 1,
-          "idea": "European Train Control System / ERTMS is the international HSR standard for continuous train control."
+          "idea": "نظام ETCS/ERTMS هو المعيار الأوروبي للتحكم في القطارات السريعة."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2582,10 +2582,10 @@ window.STUDY_DATA = {
             "By replacing all electric signals with mechanical semaphore arms",
             "By using fail-safe software logic to prevent conflicting routes from being set simultaneously",
             "By automatically increasing train speed through curves",
-            "By eliminating signal maintenance technicians ✔"
+            "By eliminating signal maintenance technicians"
           ],
           "ans": 1,
-          "idea": "Computerized electronic interlocking uses fail-safe logic to prevent human error and conflicting signal routes."
+          "idea": "التشابك الإلكتروني (Electronic Interlocking) شغال بمنطق fail-safe يمنع فتح مسارين متعارضين على نفس السكة في نفس الوقت."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2595,10 +2595,10 @@ window.STUDY_DATA = {
             "Real-time tracking of freight trains/wagons to minimize idle time, optimize wagon allocation, and boost turnaround productivity",
             "Automatic weighing of passengers at station gates",
             "Controlling diesel locomotive engine combustion temperature",
-            "Designing track geometry curves ✔"
+            "Designing track geometry curves"
           ],
           "ans": 0,
-          "idea": "Freight MIS monitors train/wagon movement, reducing terminal idle times and accelerating wagon turnaround."
+          "idea": "نظام المعلومات الإدارية MIS بيتابع قطارات وعربات البضاعة لحظيًا عشان يقلل وقت التوقف الفاضي ويزود الاستفادة."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2608,10 +2608,10 @@ window.STUDY_DATA = {
             "Optical transit levels and measuring tapes",
             "Amsler track recording cars, Hallade track recorders, and portable accelerometers",
             "Manual shovel probes",
-            "Piezometer soil tubes ✔"
+            "Piezometer soil tubes"
           ],
           "ans": 1,
-          "idea": "Mechanized track monitoring uses specialized geometry recording cars and accelerometers for precise measurement."
+          "idea": "أجهزة قياس ومراقبة السكة التلاتة من المحاضرة: عربة Amsler، مسجل Hallade، ومقياس التسارع المحمول."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2621,10 +2621,10 @@ window.STUDY_DATA = {
             "Versine = c / (2R)",
             "Versine = c² / (8R)",
             "Versine = 8R / c²",
-            "Versine = R² / (4c) ✔"
+            "Versine = R² / (4c)"
           ],
           "ans": 1,
-          "idea": "Versine v measured at chord midpoint on curve radius R is calculated as v = c² / (8R)."
+          "idea": "السهم (Versine) لقياس دقة انحناء السكة على وتر طوله c هو c²/(8R)."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2634,10 +2634,10 @@ window.STUDY_DATA = {
             "Shift maintenance from reactive repairs to scheduled preventive and condition-based asset management",
             "Increase manual labor requirements by 50%",
             "Replace all physical track inspections with video games",
-            "Eliminate the need for track geometry records ✔"
+            "Eliminate the need for track geometry records"
           ],
           "ans": 0,
-          "idea": "Computerized asset management enables preventive, condition-based scheduling to optimize asset performance."
+          "idea": "استخدام الكمبيوتر وأنظمة الإدارة الحديثة في متابعة السكك الحديدية وصيانتها الوقائية."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2647,10 +2647,10 @@ window.STUDY_DATA = {
             "Heavy rails (60 kg/m) + CWR + Concrete sleepers + Elastic fastenings + Modern signaling (ATP/ETCS)",
             "Light rails + Jointed track + Wooden sleepers + Manual signaling",
             "Ballasted track + Sharp turnouts + Diesel traction + Mechanical interlocking",
-            "Jointed CWR + Steel sleepers + Mechanical tamping only ✔"
+            "Jointed CWR + Steel sleepers + Mechanical tamping only"
           ],
           "ans": 0,
-          "idea": "Integrated modern track structure combined with ATP/ETCS signaling delivers optimal safety, capacity, and minimal life-cycle cost. Master Answer Key & Step-by-Step Solutions —"
+          "idea": "أعلى سعة وأمان وراحة بتيجي من المنظومة كاملة: قضبان 60 كجم/م + CWR + فلنكات خرسانية + مثبتات مرنة + إشارات حديثة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2663,7 +2663,7 @@ window.STUDY_DATA = {
             "It is only applicable to steam locomotives operating on flat gradients"
           ],
           "ans": 0,
-          "idea": "The slope of the speed/time curve represents acceleration (positive slope) or retardation (negative slope), while the area between the curve and the time axis gives the distance traveled. Tractive effort and energy consumption can also be calculated from it."
+          "idea": "منحنى السرعة-الزمن أهم لأن ميله يديك التسارع/التباطؤ مباشرة والمساحة تحته تديك المسافة المقطوعة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2676,7 +2676,7 @@ window.STUDY_DATA = {
             "The speed maintained during the rheostatic acceleration period"
           ],
           "ans": 1,
-          "idea": "Crest speed (Vm) is the peak or maximum speed reached by a train during its operational run between two stations."
+          "idea": "أقصى سرعة (Crest speed V_m) هي أعلى سرعة بيوصلها القطر خلال الرحلة بين محطتين."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2689,7 +2689,7 @@ window.STUDY_DATA = {
             "Product of crest speed and braking retardation rate"
           ],
           "ans": 1,
-          "idea": "Average speed (Va) considers only the actual running time between stations (Va = D / t_run), explicitly excluding station stop durations."
+          "idea": "السرعة المتوسطة V_a = المسافة ÷ زمن السير الفعلي بس (من غير ما تحسب زمن الوقوف في المحطة)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2702,7 +2702,7 @@ window.STUDY_DATA = {
             "Schedule speed measures instantaneous speed at scheduled signals"
           ],
           "ans": 1,
-          "idea": "Schedule speed incorporates the station stop time into the denominator, so Vs = D / (t_run + t_stop). Consequently, schedule speed is always less than average speed."
+          "idea": "سرعة الجدول V_s = المسافة ÷ (زمن السير + زمن الوقوف في المحطة)؛ فعشان كده دايمًا أقل من V_a."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2715,7 +2715,7 @@ window.STUDY_DATA = {
             "Average speed increases to compensate for the longer stop"
           ],
           "ans": 1,
-          "idea": "Since average speed depends only on actual running time (which remains constant), Va is unchanged. However, longer stop duration increases total schedule time, reducing schedule speed."
+          "idea": "لو زمن الوقوف في المحطة زاد بنفس زمن السير، V_a تفضل ثابتة لكن V_s تقل لأن المقام كبر."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2728,7 +2728,7 @@ window.STUDY_DATA = {
             "Seven regions corresponding to transmission gear ratios"
           ],
           "ans": 2,
-          "idea": "The typical electric train speed/time curve comprises 5 parts: (1) Constant acceleration/rheostatic, (2) Acceleration on speed curve, (3) Free running, (4) Coasting, and (5) Braking."
+          "idea": "المنحنى النموذجي لقطارات الركاب فيه 5 مناطق: تسارع ثابت، تسارع على منحنى السرعة، سير حر، coasting، وفرملة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2741,7 +2741,7 @@ window.STUDY_DATA = {
             "The train coasts under pure kinetic inertia"
           ],
           "ans": 1,
-          "idea": "During notching-up (0 to t1), external starting resistance is gradually reduced so that armature current and tractive effort remain nearly constant, delivering uniform linear acceleration."
+          "idea": "من 0 لـ t1 (تسارع ثابت): بنفصل مقاومات البداية تدريجيًا عشان نحافظ على تيار وعزم ثابتين."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2754,7 +2754,7 @@ window.STUDY_DATA = {
             "Brakes are engaged to smooth out speed transitions"
           ],
           "ans": 0,
-          "idea": "After starting resistances are fully cut out at t1, full line voltage is across motors. As speed rises, back-EMF increases, motor current and torque fall, causing acceleration to decrease progressively until t2."
+          "idea": "من t1 لـ t2: الجهد الكامل مطبق على المواتير، والسرعة بتزيد بس العزم والتسارع بيقلوا تدريجيًا."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2767,7 +2767,7 @@ window.STUDY_DATA = {
             "Dynamic brakes generate maximum electrical power output"
           ],
           "ans": 1,
-          "idea": "During free running (t2 to t3), the train operates at constant speed Vm because tractive effort produced by traction motors exactly equals the resisting forces to motion."
+          "idea": "من t2 لـ t3 (السير الحر): القطر ماشي بسرعة ثابتة V_m وقوة المواتير بتساوي المقاومة بالظبط."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2780,7 +2780,7 @@ window.STUDY_DATA = {
             "Regenerative brakes absorb kinetic energy at a constant rate"
           ],
           "ans": 1,
-          "idea": "At t3, power to traction motors is cut off. The train coasts under stored kinetic energy, with speed gradually falling due to mechanical and wind resistance."
+          "idea": "من t3 لـ t4 (coasting): الكهرباء مفصولة والقطر بيكمل بقصوره الذاتي ضد الاحتكاك ومقاومة الهواء."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2793,7 +2793,7 @@ window.STUDY_DATA = {
             "It allows traction transformers to cool down between stations"
           ],
           "ans": 1,
-          "idea": "Coasting utilizes the train's momentum to cover distance without drawing electrical power from the catenary, thereby lowering the specific energy consumption."
+          "idea": "فترة الـ coasting ممتازة لقطارات الضواحي لأنها بتقطع مسافة من غير سحب كهرباء، فبتوفر طاقة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2806,7 +2806,7 @@ window.STUDY_DATA = {
             "Catenary supply voltage level"
           ],
           "ans": 1,
-          "idea": "At t4, brakes are applied to bring the train to rest at t5. Retardation is determined by allowable brake shoe/disc friction or electrical braking limits."
+          "idea": "من t4 لـ t5 (الفرملة): بنشغل الفرامل الميكانيكية أو الهوائية أو الكهربائية لحد ما القطر يقف."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2819,7 +2819,7 @@ window.STUDY_DATA = {
             "Dynamic uplift forces reduce wheel-rail contact area"
           ],
           "ans": 1,
-          "idea": "In addition to linear acceleration of the train body, rotating components (wheels, axles, armatures, gears) must undergo rotational acceleration, making the effective mass Me roughly 8% to 15% greater than stationary dead mass M."
+          "idea": "الكتلة الفعالة M_e أكبر من الكتلة الميتة M لأن الأجزاء الدوارة (العجل، المحاور، المواتير، التروس) بتحتاج طاقة دوران زيادة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2832,7 +2832,7 @@ window.STUDY_DATA = {
             "40% to 50%"
           ],
           "ans": 1,
-          "idea": "Standard railway mechanics empirical data establishes that effective accelerating mass Me is typically 8% to 15% higher than dead mass M."
+          "idea": "عادة M_e أكبر من M بنسبة 8% لـ 15% بسبب القصور الذاتي للدوران."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2845,7 +2845,7 @@ window.STUDY_DATA = {
             "Run time is assumed to be infinite"
           ],
           "ans": 1,
-          "idea": "The simplified trapezoidal speed/time curve replaces the complex 5-stage profile with constant acceleration alpha, constant crest speed Vm, and constant braking retardation beta."
+          "idea": "في تقريب شبه المنحرف بنفترض التسارع في البداية والفرملة في النهاية خطوط مستقيمة (معدلات ثابتة)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2858,7 +2858,7 @@ window.STUDY_DATA = {
             "For mountain railways operating exclusively on rack-and-pinion tracks"
           ],
           "ans": 1,
-          "idea": "Quadrilateral diagrams better approximate short suburban runs where the train rarely reaches free running, spending most of its run accelerating along the speed curve and coasting."
+          "idea": "الشكل الرباعي أنسب لقطارات المدن والضواحي (محطات قريبة) لأن فيه coasting بدل سير حر ثابت."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2871,7 +2871,7 @@ window.STUDY_DATA = {
             "RPM or rad/s^2"
           ],
           "ans": 0,
-          "idea": "In practical train movement derivations, acceleration alpha and retardation beta are expressed in km/h/s or converted to standard m/s^2 (where 1 km/h/s = 5/18 m/s^2 = 0.2778 m/s^2)."
+          "idea": "وحدة التسارع α والفرملة β بتبقى يا إما m/s² أو km/h/s."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2884,7 +2884,7 @@ window.STUDY_DATA = {
             "t1 = alpha / (2 * Vm)"
           ],
           "ans": 0,
-          "idea": "Since alpha = Vm / t1 (where Vm is in km/h and alpha is in km/h/s), the acceleration time is directly t1 = Vm / alpha seconds."
+          "idea": "زمن التسارع، بما إن التسارع ثابت من السكون: t1 = V_m / α."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2897,7 +2897,7 @@ window.STUDY_DATA = {
             "D = Vm^2 / (2 * alpha * beta)"
           ],
           "ans": 0,
-          "idea": "Integrating area of trapezium: D (in km) = (1/3600) * [ 0.5*Vm*t1 + Vm*t2 + 0.5*Vm*t3 ] = (Vm / 3600) * [ t - 0.5*Vm*(1/alpha + 1/beta) ]."
+          "idea": "مساحة شبه المنحرف بالكيلومتر (والسرعة بـ km/h والزمن بالثانية): D = (V_m/3600) · [t − 0.5·V_m·(1/α + 1/β)]."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2910,7 +2910,7 @@ window.STUDY_DATA = {
             "K = 1 / (alpha + beta)"
           ],
           "ans": 0,
-          "idea": "In trapezoidal calculations, K is defined as K = 0.5 * (1/alpha + 1/beta) or (alpha + beta) / (2 * alpha * beta), simplifying the quadratic equation for Vm."
+          "idea": "بنختصر الثابت K = 0.5 × (1/α + 1/β) عشان نسهل حسابات المسافة والسرعة القصوى."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2923,7 +2923,7 @@ window.STUDY_DATA = {
             "60.0 km/h"
           ],
           "ans": 0,
-          "idea": "Solution: Va = 36 km/h = 10 m/s. Actual run time t = 2000/10 = 200 s. Convert rates: alpha = 1.8*(5/18) = 0.5 m/s^2; beta = 3.6*(5/18) = 1.0 m/s^2. K = (0.5+1.0)/(2*0.5*1.0) = 1.5. Solve K*Vm^2 - t*Vm + D = 0 => 1.5*Vm^2 - 200*Vm + 2000 = 0 => Vm = 11 m/s = 39.6 km/h."
+          "idea": "D = 2000 م و T = 200 ث و K = 1.5. الحل الدقيق 10.89 م/ث (39.2 كم/س)، والسلايد والمفتاح بيقربوه لـ 11 م/ث (39.6 كم/س)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2936,7 +2936,7 @@ window.STUDY_DATA = {
             "300 seconds"
           ],
           "ans": 1,
-          "idea": "Solution: Distance D = 2 km = 2000 m. Average speed Va = 36 km/h = 10 m/s. Running time t = D / Va = 2000 / 10 = 200 seconds."
+          "idea": "زمن السير الفعلي t = D / V_a = 2000 / 10 = 200 ثانية."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2949,7 +2949,7 @@ window.STUDY_DATA = {
             "Divide by 3600"
           ],
           "ans": 0,
-          "idea": "1 km/h = 1000 m / 3600 s = 5/18 m/s. Therefore, 1 km/h/s = (5/18) m/s^2 = 0.2778 m/s^2."
+          "idea": "للتحويل من km/h/s إلى m/s² بنضرب في 5/18 (≈ 0.2778)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2962,7 +2962,7 @@ window.STUDY_DATA = {
             "2.0 m/s^2"
           ],
           "ans": 1,
-          "idea": "beta = 3.6 * (5/18) = 1.0 m/s^2."
+          "idea": "β = 3.6 × (5/18) = 1.0 m/s²."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2975,7 +2975,7 @@ window.STUDY_DATA = {
             "2.25"
           ],
           "ans": 2,
-          "idea": "K = (alpha + beta) / (2 * alpha * beta) = (0.5 + 1.0) / (2 * 0.5 * 1.0) = 1.5 / 1.0 = 1.5."
+          "idea": "K = 0.5 × (1/0.5 + 1/1.0) = 0.5 × (2 + 1) = 1.50."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2988,7 +2988,7 @@ window.STUDY_DATA = {
             "175 seconds"
           ],
           "ans": 1,
-          "idea": "Solution: Schedule speed Vs = 36 km/h = 10 m/s. Schedule total time = D / Vs = 1500 / 10 = 150 seconds. Actual running time t = Schedule time - Stop time = 150 - 25 = 125 seconds."
+          "idea": "الزمن الفعلي للسير = الزمن الكلي للجدول ناقص زمن الوقوف في المحطة = 125 ثانية."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3001,7 +3001,7 @@ window.STUDY_DATA = {
             "18.0 m/s (64.8 km/h)"
           ],
           "ans": 1,
-          "idea": "Solution: Va = D / t = 1500 / 125 = 12 m/s = 12 * 3.6 = 43.2 km/h."
+          "idea": "V_a = 1500 م ÷ 125 ث = 12.0 م/ث (×3.6 = 43.2 كم/س)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3014,7 +3014,7 @@ window.STUDY_DATA = {
             "20 m/s (72.0 km/h)"
           ],
           "ans": 1,
-          "idea": "Vm = 1.25 * Va = 1.25 * 12 = 15 m/s = 15 * 3.6 = 54 km/h."
+          "idea": "بما إن V_m / V_a = 1.25، إذن V_m = 1.25 × 12 = 15 م/ث (54.0 كم/س)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3027,7 +3027,7 @@ window.STUDY_DATA = {
             "2.50"
           ],
           "ans": 1,
-          "idea": "K = (1500 / 15^2) * (1.25 - 1) = (1500 / 225) * 0.25 = 6.667 * 0.25 = 1.667 (5/3)."
+          "idea": "بتعويض D=1500 و V_a=12 و V_m=15 في معادلة شبه المنحرف بيطلع K = 5/3 ≈ 1.67."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3040,7 +3040,7 @@ window.STUDY_DATA = {
             "3.0 km/h/s"
           ],
           "ans": 1,
-          "idea": "Solution: K = 0.5*(1/alpha + 1/beta) => 5/3 = 0.5*(1/alpha + 6/5) => 10/3 = 1/alpha + 1.2 => 1/alpha = 3.333 - 1.2 = 2.133 => alpha = 0.46875 m/s^2 = 0.47 * (18/5) = 1.7 km/h/s."
+          "idea": "من K = 0.5(1/α + 1/β) = 5/3 و β = 5/6 م/ث² بنجيب α ≈ 0.47 م/ث² = 1.7 كم/س/ث."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3053,7 +3053,7 @@ window.STUDY_DATA = {
             "50.2 km/h"
           ],
           "ans": 1,
-          "idea": "Solution: alpha = 0.5 m/s^2, beta = 1.0 m/s^2 => K = 1.5. Vm^2 = (D/K)*(Vm/Va - 1) = (1500/1.5)*(0.25) = 250 => Vm = 15.8 m/s. Va = 15.8/1.25 = 12.6 m/s. Actual time t = 1500/12.6 = 119 s. Schedule time = 119 + 21 = 140 s. Schedule speed Vs = 1500/140 = 10.7 m/s = 38.5 km/h."
+          "idea": "مسألة شاملة على شبه المنحرف: بتعوض D=1.5 كم وزمن الوقوف 21 ث والـ V_m/V_a=1.25 تطلع V_s = 38.5 كم/س."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3066,7 +3066,7 @@ window.STUDY_DATA = {
             "D = (V1 + V2) / (t1 + t2 + t3)"
           ],
           "ans": 0,
-          "idea": "The distance under a quadrilateral curve is the sum of triangle OAD (0.5*V1*t1), trapezium ABED (0.5*(V1+V2)*t2), and triangle BCE (0.5*V2*t3)."
+          "idea": "مساحة الشكل الرباعي = مثلث التسارع + شبه منحرف الـ coasting + مثلث الفرملة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3079,7 +3079,7 @@ window.STUDY_DATA = {
             "V1 is motor RPM and V2 is wheel linear velocity"
           ],
           "ans": 1,
-          "idea": "V1 is the speed at the completion of motor acceleration (point A), while V2 is the reduced speed at the end of coasting just before brakes are applied (point B)."
+          "idea": "V1 هي السرعة لحظة فصل الكهرباء بعد التسارع، و V2 هي السرعة لحظة بداية الفرملة بعد الـ coasting."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3092,7 +3092,7 @@ window.STUDY_DATA = {
             "2.5 km/h/s"
           ],
           "ans": 1,
-          "idea": "alpha = V1 / t1 = 45 km/h / 30 s = 1.5 km/h/s."
+          "idea": "α = ΔV / t1 = 45 / 30 = 1.5 كم/س/ث (≈ 0.417 م/ث²)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3105,7 +3105,7 @@ window.STUDY_DATA = {
             "25 seconds"
           ],
           "ans": 2,
-          "idea": "t3 = V2 / beta = 50 km/h / 2.5 km/h/s = 20 seconds."
+          "idea": "زمن التوقف t3 = V2 / β = 50 / 2.5 = 20 ثانية."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3118,7 +3118,7 @@ window.STUDY_DATA = {
             "Increases stop duration automatically"
           ],
           "ans": 1,
-          "idea": "Higher acceleration reaches crest speed faster, reducing time spent accelerating and thus shortening total run time, which elevates schedule speed."
+          "idea": "لما التسارع α يزيد، القطر يوصل لسرعته أسرع، فزمن الرحلة يقل وسرعة الجدول تزيد."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3131,7 +3131,7 @@ window.STUDY_DATA = {
             "Eliminates train resistance forces completely"
           ],
           "ans": 1,
-          "idea": "Kinetic energy stored in the train scales with Vm^2. Achieving a higher crest speed requires substantially more energy input from traction motors."
+          "idea": "كل ما تزود السرعة القصوى V_m استهلاك الطاقة بينفجر لأن طاقة الحركة بتتناسب مع V²."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3144,7 +3144,7 @@ window.STUDY_DATA = {
             "75 km/h"
           ],
           "ans": 1,
-          "idea": "Vm = alpha * t1 = 2.0 km/h/s * 25 s = 50 km/h."
+          "idea": "V_m = α × t1 = 2.0 × 25 = 50 كم/س."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3157,7 +3157,7 @@ window.STUDY_DATA = {
             "2000 m (2.0 km)"
           ],
           "ans": 1,
-          "idea": "Distance D = area of triangle = 0.5 * base * height = 0.5 * 100 s * 20 m/s = 1000 meters = 1.0 km."
+          "idea": "مساحة المثلث D = 0.5 × القاعدة × الارتفاع = 0.5 × 100 ث × 20 م/ث = 1000 م (1.0 كم)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3170,7 +3170,7 @@ window.STUDY_DATA = {
             "K is quadrupled"
           ],
           "ans": 2,
-          "idea": "If alpha' = 2*alpha and beta' = 2*beta, then K' = 0.5 * (1/(2*alpha) + 1/(2*beta)) = 0.5 * K, so K is halved."
+          "idea": "لو ضاعفنا α و β، المقامات هتقل للنص، فالثابت K ينزل للنص (K/2)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3183,7 +3183,7 @@ window.STUDY_DATA = {
             "The structural compressive yield strength of steel rails"
           ],
           "ans": 1,
-          "idea": "Tractive effort (T.E.) is the net propulsive force exerted at the contact rims between driving wheels and running rails to move the locomotive and trailing coaches."
+          "idea": "قوة الجر (T.E) هي القوة اللي القاطرة/الوحدة بتولدها عند حافة العجلات المحركة عشان تسحب القطر."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3196,7 +3196,7 @@ window.STUDY_DATA = {
             "T.E. = Fa * Fr / Fg"
           ],
           "ans": 0,
-          "idea": "On a level track (gradient Fg = 0), the total tractive effort required equals the linear acceleration force (Fa) plus total train resistance (Fr)."
+          "idea": "على أرض مستوية: قوة الجر = قوة التسارع + المقاومة (T.E. = F_a + F_r)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3209,7 +3209,7 @@ window.STUDY_DATA = {
             "T.E. = (Fa + Fr) / Fg"
           ],
           "ans": 1,
-          "idea": "When ascending a gradient, gravity opposes motion, adding a positive gravity force component Fg. Thus, T.E. = Fa + Fg + Fr."
+          "idea": "طالع مطلع: الجاذبية بتشدك لورا، فنجمعها: T.E. = F_a + F_g + F_r."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3222,7 +3222,7 @@ window.STUDY_DATA = {
             "T.E. = Fa * Fg + Fr"
           ],
           "ans": 0,
-          "idea": "On a descending gradient, gravity assists motion along the slope, reducing required tractive effort by Fg. Thus, T.E. = Fa - Fg + Fr."
+          "idea": "نازل منحدر: الجاذبية بتساعدك لقدام، فنطرحها: T.E. = F_a − F_g + F_r."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3235,7 +3235,7 @@ window.STUDY_DATA = {
             "Fa = M * g * a"
           ],
           "ans": 0,
-          "idea": "According to Newton's second law, linear acceleration force for dead mass M is Fa = M * a."
+          "idea": "قانون نيوتن التاني للحركة الخطية: F_a = M × a."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3248,7 +3248,7 @@ window.STUDY_DATA = {
             "Tare mass Mt"
           ],
           "ans": 1,
-          "idea": "Because rotating parts (wheels, axles, armatures, gears) require angular acceleration, effective mass Me must be used: Fa = Me * a."
+          "idea": "بنستخدم الكتلة الفعالة M_e مش الميتة M، لأن العجل والمواتير بتلف مع الحركة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3261,7 +3261,7 @@ window.STUDY_DATA = {
             "Fa = 3600 * Me * alpha"
           ],
           "ans": 1,
-          "idea": "Fa = (1000 * Me kg) * (1000 / 3600 m/s^2) * alpha = (1000000 / 3600) * Me * alpha = 277.78 * Me * alpha Newtons."
+          "idea": "الصيغة العملية الجاهزة: F_a = 277.8 × M_e × α (النتيجة بالنيوتن لو M_e بالطن و α بـ km/h/s)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3274,7 +3274,7 @@ window.STUDY_DATA = {
             "(1000 kg) / (9.81 m/s^2)"
           ],
           "ans": 0,
-          "idea": "Converting Me from tonnes to kg (x1000) and alpha from km/h/s to m/s^2 (x1000/3600) yields 1000 * 1000 / 3600 = 277.777... = 277.8."
+          "idea": "أصل الرقم 277.8 جاي من تحويل الطن لكجم (×1000) وتحويل km/h لمتر/ث (÷3.6): 1000 ÷ 3.6 = 277.8."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3287,7 +3287,7 @@ window.STUDY_DATA = {
             "Coupler draft gear springs"
           ],
           "ans": 1,
-          "idea": "All rotating assemblies—wheelsets, axles, motor rotors/armatures, and pinions/gears—possess rotational inertia that absorbs kinetic energy during acceleration."
+          "idea": "المكونات اللي بتزود M_e: العجلات، المحاور، موبينة المواتير، وتروس التخفيض."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3300,7 +3300,7 @@ window.STUDY_DATA = {
             "400 tonnes"
           ],
           "ans": 1,
-          "idea": "Me = M * 1.10 = 300 * 1.10 = 330 tonnes."
+          "idea": "M_e = 300 × 1.10 = 330 طن (+10% لقصور الدوران)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3313,7 +3313,7 @@ window.STUDY_DATA = {
             "180,000 N"
           ],
           "ans": 1,
-          "idea": "Fa = 277.8 * Me * alpha = 277.8 * 220 * 1.5 = 91,674 N = 91.67 kN."
+          "idea": "F_a = 277.8 × 220 × 1.5 = 91,674 N (≈ 91.7 kN)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3326,7 +3326,7 @@ window.STUDY_DATA = {
             "111.12 kN"
           ],
           "ans": 1,
-          "idea": "Fa = 277.8 * 100 * 2.0 = 55,560 N = 55.56 kN."
+          "idea": "F_a = 277.8 × 100 × 2.0 = 55,560 N (55.56 kN)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3339,7 +3339,7 @@ window.STUDY_DATA = {
             "T.E. = 2 * T / (eta * G * D)"
           ],
           "ans": 0,
-          "idea": "Derivation: Torque at pinion shaft T = F * (P/2) => F = 2T/P. Tractive effort at wheel rim T.E. = eta * F * (d / D) = eta * (2T/P) * (d/D) = 2 * eta * T * (d/P) / D = 2 * eta * T * (G / D)."
+          "idea": "قانون نقل العزم من الموتور للعجلة: T.E. = (2·η·T·G) / D."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3352,7 +3352,7 @@ window.STUDY_DATA = {
             "G = P * d / D"
           ],
           "ans": 0,
-          "idea": "Gear ratio G is defined as the ratio of axle gear wheel diameter (or teeth count) 'd' to motor pinion diameter (or teeth count) 'P'."
+          "idea": "نسبة التروس G = قطر الترس الكبير على المحور (d) ÷ قطر الترس الصغير على الموتور (P)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3365,7 +3365,7 @@ window.STUDY_DATA = {
             "F = 0.5 * T * P"
           ],
           "ans": 1,
-          "idea": "Torque T = Force * radius = F * (P / 2). Rearranging gives pinion tangential force F = 2T / P."
+          "idea": "بما إن العزم T = F × (P/2)، فقوة أسنان الترس الصغير F = 2T / P."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3378,7 +3378,7 @@ window.STUDY_DATA = {
             "Quadruples tractive effort"
           ],
           "ans": 1,
-          "idea": "Since T.E. = 2 * eta * T * (G / D), driving wheel diameter D is in the denominator. A larger wheel diameter reduces the rim tractive effort for a given motor torque."
+          "idea": "كل ما قطر العجلة D يكبر، قوة الجر تقل عكسيًا (T.E. ∝ 1/D) — زي نقل السرعة العالي في العربية."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3391,7 +3391,7 @@ window.STUDY_DATA = {
             "Eliminates mechanical gear losses"
           ],
           "ans": 1,
-          "idea": "A higher gear ratio G multiplies motor torque to the axle, proportionally increasing tractive effort T.E. at the wheel rim."
+          "idea": "كل ما نسبة التخفيض G تكبر، قوة الجر بتزيد طرديًا (T.E. ∝ G) مقابل سرعة أقل."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3404,7 +3404,7 @@ window.STUDY_DATA = {
             "21.6 kN"
           ],
           "ans": 1,
-          "idea": "T.E. = 2 * eta * T * (G / D) = 2 * 0.90 * 1500 * (4.0 / 1.0) = 1.8 * 1500 * 4 = 10,800 N = 10.8 kN."
+          "idea": "T.E. = (2 × 0.9 × 1500 × 4.0) / 1.0 = 10,800 N (10.8 kN)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3417,7 +3417,7 @@ window.STUDY_DATA = {
             "20.0 kN"
           ],
           "ans": 1,
-          "idea": "T.E.' = 2 * 0.90 * 1500 * (5.0 / 1.0) = 1.8 * 1500 * 5 = 13,500 N = 13.5 kN."
+          "idea": "لما G بقت 5 بدل 4: T.E. = (2 × 0.9 × 1500 × 5.0) / 1.0 = 13,500 N (13.5 kN)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3430,7 +3430,7 @@ window.STUDY_DATA = {
             "Track gauge width"
           ],
           "ans": 0,
-          "idea": "Torque required for angular acceleration is T_rot = I * alpha_rot, where I is the moment of inertia of the rotating wheelsets and motor armatures."
+          "idea": "في الحركة الدورانية، المقاومة للتسارع الزاوي هي عزم القصور الذاتي (Moment of inertia I)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3443,7 +3443,7 @@ window.STUDY_DATA = {
             "Track gauge width divided by rail height"
           ],
           "ans": 0,
-          "idea": "Percentage gradient (% G) expresses the vertical rise per 100 meters of track slope distance: % G = (BC / AC) * 100 = 100 * sin(theta)."
+          "idea": "الميل المئوي G% = الارتفاع الرأسي بالمتر لكل 100 متر مسافة على السكة (sin θ · 100)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3456,7 +3456,7 @@ window.STUDY_DATA = {
             "Fg = M * g / sin(theta)"
           ],
           "ans": 0,
-          "idea": "Resolving the weight vector W = Mg along the track incline yields Fg = Mg * sin(theta)."
+          "idea": "مركبة الوزن الموازية للقضيب هي F_g = W·sin θ = M·g·sin θ."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3469,7 +3469,7 @@ window.STUDY_DATA = {
             "Fg = 980 * M * G"
           ],
           "ans": 0,
-          "idea": "Since sin(theta) = G / 100, Fg = M * g * (G / 100) = (9.8 / 100) * M * G = 9.8 * 10^-2 * M * G Newtons."
+          "idea": "لو M بالكجم و G بالـ %: F_g = M × 9.8 × (G/100) = 9.8×10⁻² · M · G."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3482,7 +3482,7 @@ window.STUDY_DATA = {
             "Fg = 980 * M * G"
           ],
           "ans": 1,
-          "idea": "Substituting 1 tonne = 1000 kg: Fg = 9.8 * 10^-2 * (1000 * M) * G = 98 * M * G Newtons."
+          "idea": "لو M بالطن (×1000 كجم) و G بالـ %: F_g = 98 × M × G (بالنيوتن)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3495,7 +3495,7 @@ window.STUDY_DATA = {
             "58.8 kN"
           ],
           "ans": 1,
-          "idea": "Fg = 98 * M * G = 98 * 300 * 1.0 = 29,400 N = 29.4 kN."
+          "idea": "طالع مطلع +1%: F_g = 98 × 300 × 1.0 = 29,400 N (29.4 kN ضد الحركة)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3508,7 +3508,7 @@ window.STUDY_DATA = {
             "+156.8 kN"
           ],
           "ans": 1,
-          "idea": "On a descending gradient, gravity assists train motion: Fg = -98 * M * G = -98 * 400 * 2.0 = - 78,400 N = -78.4 kN."
+          "idea": "نازل منحدر −2%: F_g = −98 × 400 × 2.0 = −78,400 N (−78.4 kN تساعد الحركة)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3521,7 +3521,7 @@ window.STUDY_DATA = {
             "Catenary friction and pantograph drag"
           ],
           "ans": 0,
-          "idea": "Train resistance comprises mechanical resistance (friction between wheels, axle bearings, track elements) and wind/aerodynamic resistance."
+          "idea": "مقاومة القطر F_r نوعين: ميكانيكية (احتكاك وتدحرج) + مقاومة هواء (aerodynamic)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3534,7 +3534,7 @@ window.STUDY_DATA = {
             "Inversely proportional to axle load"
           ],
           "ans": 0,
-          "idea": "Mechanical resistance (bearing friction, track wave action) is largely independent of speed but scales linearly with train weight."
+          "idea": "المقاومة الميكانيكية شبه مستقلة عن السرعة بس بتزيد طرديًا مع وزن القطر."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3547,7 +3547,7 @@ window.STUDY_DATA = {
             "Varies as the cube of train speed (v^3)"
           ],
           "ans": 2,
-          "idea": "Aerodynamic resistance follows fluid drag mechanics, varying directly as the square of vehicle velocity relative to air (v^2)."
+          "idea": "مقاومة الهواء بتتناسب مع مربع السرعة (v²)! عشان كده بتبقى مرعبة في القطارات السريعة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3560,7 +3560,7 @@ window.STUDY_DATA = {
             "Fr = 277.8 * M * r Newtons"
           ],
           "ans": 0,
-          "idea": "Specific resistance r is force per unit mass. Total train resistance is simply Fr = M * r Newtons."
+          "idea": "لو r هي المقاومة النوعية بالنيوتن لكل طن: F_r = M × r (بالنيوتن)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3573,7 +3573,7 @@ window.STUDY_DATA = {
             "20.0 kN"
           ],
           "ans": 1,
-          "idea": "Fr = M * r = 250 tonnes * 40 N/tonne = 10,000 N = 10.0 kN."
+          "idea": "F_r = 250 × 40 = 10,000 N (10.0 kN)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3586,7 +3586,7 @@ window.STUDY_DATA = {
             "P = Ft * v / 3600 Watts"
           ],
           "ans": 0,
-          "idea": "Power is the rate of doing work: Power = Force * Velocity = Ft * v Watts."
+          "idea": "القدرة الميكانيكية عند المحاور: P = F_t × v (بالوات، مع F_t بالنيوتن و v بـ m/s)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3599,7 +3599,7 @@ window.STUDY_DATA = {
             "P_motor = eta / (Ft * v)"
           ],
           "ans": 1,
-          "idea": "Accounting for mechanical gear losses (eta < 1.0), motor output power must exceed axle output power: P_motor = (Ft * v) / eta."
+          "idea": "بسبب فقد التروس (كفاءة η)، قدرة الموتور المطلوبة أعلى: P_motor = (F_t · v) / η."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3612,7 +3612,7 @@ window.STUDY_DATA = {
             "2000 kW"
           ],
           "ans": 1,
-          "idea": "Power = Ft * v = 50,000 N * 20 m/s = 1,000,000 W = 1000 kW = 1.0 MW."
+          "idea": "P = 50,000 × 20 = 1,000,000 W = 1000 kW (1.0 MW)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3625,7 +3625,7 @@ window.STUDY_DATA = {
             "1200.0 kW"
           ],
           "ans": 1,
-          "idea": "P_motor = P_axle / eta = 1,000,000 W / 0.95 = 1,052,631.5 W = 1052.6 kW = 1.053 MW."
+          "idea": "P_motor = 1,000,000 ÷ 0.95 = 1,052,632 W ≈ 1052.6 kW."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3638,7 +3638,7 @@ window.STUDY_DATA = {
             "150.0 kN"
           ],
           "ans": 1,
-          "idea": "Solution: Fa = 277.8 * 220 * 1.0 = 61,116 N. Fg = 98 * 200 * 1.5 = 29,400 N. Fr = 200 * 50 = 10,000 N. Total T.E. = Fa + Fg + Fr = 61,116 + 29,400 + 10,000 = 100,516 N = 100.52 kN."
+          "idea": "نجمع التلاتة: F_a = 277.8×220×1.0 = 61,116 + F_g = 98×200×1.5 = 29,400 + F_r = 200×50 = 10,000 = 100,516 N (100.5 kN)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3651,7 +3651,7 @@ window.STUDY_DATA = {
             "88.5%"
           ],
           "ans": 1,
-          "idea": "Percentage Fa = (61,116 / 100,516) * 100 = 60.8%."
+          "idea": "نسبة التسارع = (61,116 ÷ 100,516) × 100 = 60.8% — أغلب القوة رايحة للتسارع!"
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3664,7 +3664,7 @@ window.STUDY_DATA = {
             "Motor efficiency drops to zero"
           ],
           "ans": 0,
-          "idea": "At constant crest speed Vm, acceleration alpha = 0, so Fa = 0. Tractive effort required reduces to matching train resistance Fr."
+          "idea": "لما القطر يثبت على أقصى سرعة V_m على أرض مستوية، F_a = 0 وقوة الجر تساوي المقاومة F_r فقط."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3677,7 +3677,7 @@ window.STUDY_DATA = {
             "Air brakes engage automatically"
           ],
           "ans": 1,
-          "idea": "If descending gravity force Fg exceeds train resistance Fr during coasting, net force is positive, causing natural acceleration down the grade."
+          "idea": "لو نازل منحدر وقوة الجاذبية F_g أكبر من المقاومة F_r، القطر بيتسارع لوحده من غير سحب كهرباء."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3690,7 +3690,7 @@ window.STUDY_DATA = {
             "Wheel tread conicity resistance"
           ],
           "ans": 1,
-          "idea": "Because aerodynamic resistance scales with v^2, wind drag dominates total train resistance at high speeds (over 80% of total resistance at 300 km/h)."
+          "idea": "فوق 300 كم/س، مقاومة الهواء (∝ v²) هي اللي بتسيطر على أغلب مقاومة القطر."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3703,7 +3703,7 @@ window.STUDY_DATA = {
             "E = Fg * r / eta"
           ],
           "ans": 0,
-          "idea": "Energy output is mechanical work done at driving axle rims: Energy = Power * time = Tractive Effort * Distance (E = Ft * D)."
+          "idea": "الطاقة الميكانيكية الخارجة من العجل = القوة × المسافة (E = T.E. × D)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3716,7 +3716,7 @@ window.STUDY_DATA = {
             "E = (Ft + Ft') / (t1 + t2)"
           ],
           "ans": 0,
-          "idea": "Energy output equals energy during acceleration period (Ft * area OAD = Ft * 0.5 * Vm * t1) plus energy during free running (Ft' * area ABED = Ft' * Vm * t2)."
+          "idea": "في شبه المنحرف الطاقة بتتسحب بس في التسارع (مثلث 0.5·V_m·t1) والسير الحر (مستطيل V_m·t2) — مفيش طاقة في الفرملة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3729,7 +3729,7 @@ window.STUDY_DATA = {
             "Battery standby storage capacity"
           ],
           "ans": 0,
-          "idea": "Energy consumption represents the total electrical energy drawn from the catenary power supply into the train's traction powertrain."
+          "idea": "استهلاك الطاقة (Energy Consumption) هو الطاقة الكلية المسحوبة من الشبكة للمواتير شاملة كل الفواقد."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3742,7 +3742,7 @@ window.STUDY_DATA = {
             "Energy Consumption = Output * 3600"
           ],
           "ans": 0,
-          "idea": "Electrical input energy exceeds mechanical axle output due to electrical motor losses (eta_motor) and mechanical gear losses (eta_gear)."
+          "idea": "الطاقة المسحوبة = الطاقة عند المحاور ÷ حاصل ضرب كفاءة الموتور والتروس."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3755,7 +3755,7 @@ window.STUDY_DATA = {
             "9.81 J"
           ],
           "ans": 2,
-          "idea": "1 Watt-hour = 1 Watt * 3600 seconds = 3600 Joules (3.6 kJ)."
+          "idea": "1 وات-ساعة (Wh) = 1 جول/ث × 3600 ث = 3600 جول."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3768,7 +3768,7 @@ window.STUDY_DATA = {
             "Transformer capacity per passenger car"
           ],
           "ans": 0,
-          "idea": "Specific energy output normalizes energy output by train mass (tonnes) and route distance (km), measured in Wh/(tonne·km)."
+          "idea": "الخَرج النوعي للطاقة (Specific Energy Output) هو طاقة العجل بالـ Wh مقسومة على (وزن القطر بالطن × المسافة بالكم)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3781,7 +3781,7 @@ window.STUDY_DATA = {
             "Kilowatts drawn per passenger seat"
           ],
           "ans": 0,
-          "idea": "Specific Energy Consumption (S.E.C.) measures total electrical energy input per unit train mass per unit distance traveled, expressed in Wh/(tonne·km)."
+          "idea": "الاستهلاك النوعي S.E.C هو الطاقة المسحوبة بالـ Wh لكل طن لكل كيلومتر — مقياس كفاءة الخط."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3794,7 +3794,7 @@ window.STUDY_DATA = {
             "Specific Energy Consumption = 1 / Specific Energy Output"
           ],
           "ans": 0,
-          "idea": "S.E.C. equals Specific Energy Output divided by overall efficiency eta of traction motors and reduction gearing."
+          "idea": "S.E.C = الخرج النوعي للطاقة ÷ الكفاءة الكلية η_overall."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3807,7 +3807,7 @@ window.STUDY_DATA = {
             "100 to 120 Wh/tonne.km"
           ],
           "ans": 1,
-          "idea": "Mainline services feature long inter-station runs and long free-running periods, resulting in a low S.E.C. of 20 to 30 Wh/(tonne·km)."
+          "idea": "قطارات السفر الرئيسية (وقوف قليل): S.E.C منخفض = 20 إلى 30 Wh/(t·km)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3820,7 +3820,7 @@ window.STUDY_DATA = {
             "150 to 200 Wh/tonne.km"
           ],
           "ans": 2,
-          "idea": "Urban and suburban services involve frequent starting, rapid acceleration, short inter-station distances, and frequent braking, elevating S.E.C. to 50–60 Wh/(tonne·km)."
+          "idea": "قطارات المدن والضواحي (وقوف متكرر): S.E.C عالي = 50 إلى 60 Wh/(t·km)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3833,7 +3833,7 @@ window.STUDY_DATA = {
             "Urban catenaries operate at higher AC voltages"
           ],
           "ans": 1,
-          "idea": "In suburban services, energy spent accelerating kinetic energy is repeatedly dissipated during frequent station stops rather than being maintained in long free-running periods."
+          "idea": "في المدن القطر بيقف ويتسارع كتير، وكل تسارع بيصرف طاقة ضخمة تروح في الفرملة، فـ S.E.C يتضاعف."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3846,7 +3846,7 @@ window.STUDY_DATA = {
             "Quadruples S.E.C."
           ],
           "ans": 1,
-          "idea": "Greater distance between stops allows longer coasting and free-running, spreading initial acceleration energy over more kilometers and lowering S.E.C."
+          "idea": "لما المسافة بين المحطات تطول، طاقة التسارع بتتوزع على كيلومترات أكتر، فـ S.E.C يقل."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3859,7 +3859,7 @@ window.STUDY_DATA = {
             "Cause motor overheating and shutdown"
           ],
           "ans": 0,
-          "idea": "Higher acceleration and braking rates reach target speeds faster, allowing a lower crest speed Vm and longer coasting period for the same schedule time, which reduces S.E.C."
+          "idea": "التسارع والفرملة الأسرع بيسمحوا بسرعة قصوى أقل و coasting أطول لنفس سرعة الجدول → يقللوا S.E.C."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3872,7 +3872,7 @@ window.STUDY_DATA = {
             "Eliminates train mechanical resistance"
           ],
           "ans": 1,
-          "idea": "Ascending gradients require additional tractive effort Fg = 98 * M * G to lift train mass, directly increasing electrical energy input and S.E.C."
+          "idea": "طلوع المطلع بيحتاج شغل زيادة ضد الجاذبية، فبيرفع استهلاك الطاقة النوعي S.E.C."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3885,7 +3885,7 @@ window.STUDY_DATA = {
             "Low starting current with zero starting torque"
           ],
           "ans": 0,
-          "idea": "Traction motors must deliver exceptionally high starting torque to overcome static train inertia, starting resistance, and initial acceleration demands."
+          "idea": "أهم صفة كهربائية لموتور القطر: عزم بداية عالي جدًا عشان يقوم قطر تقيل من السكون."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3898,7 +3898,7 @@ window.STUDY_DATA = {
             "Synchronous fixed-frequency characteristic"
           ],
           "ans": 1,
-          "idea": "A series speed-torque characteristic automatically develops heavy torque at low starting speeds and reduces torque as train momentum builds, matching railway kinematic requirements."
+          "idea": "الخاصية المثالية هي Series characteristic: عزم جبار عند السرعة القليلة وبيقل كل ما السرعة تعلى."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3911,7 +3911,7 @@ window.STUDY_DATA = {
             "Catenary dropper auto-tensioning"
           ],
           "ans": 1,
-          "idea": "Regenerative braking allows traction motors to act as generators during braking, feeding electrical energy back to the catenary grid to reduce net S.E.C."
+          "idea": "القدرة على التحويل لمولد أثناء الفرملة (Dynamic/Regenerative braking) بتوفر طاقة وتحمي تيل الفرامل."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3924,7 +3924,7 @@ window.STUDY_DATA = {
             "Unlimited weight and maximum external dimensions"
           ],
           "ans": 0,
-          "idea": "Traction motors are mounted on bogies or axle frames subjected to severe dynamic impact shocks and vibrations, requiring rugged mechanical construction, minimal weight, and compact envelopes."
+          "idea": "ميكانيكيًا لازم الموتور يكون صلب جدًا (rugged) عشان يستحمل اهتزاز القضبان المستمر."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3937,7 +3937,7 @@ window.STUDY_DATA = {
             "Constant high-temperature steam injection"
           ],
           "ans": 0,
-          "idea": "Under-chassis traction motors operate in harsh environmental conditions, requiring robust sealing against dust, moisture, rain, snow, and flying ballast stones."
+          "idea": "لأنه راكب تحت العربة في البوجي، لازم يكون محمي تمامًا من التراب والمياه وزلط السكة."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3950,7 +3950,7 @@ window.STUDY_DATA = {
             "Using light rails with low starting tractive effort and unballasted subgrades"
           ],
           "ans": 0,
-          "idea": "Combining high-efficiency traction drives, regenerative braking energy recovery, optimized speed-time coasting profiles, rapid acceleration, and aerodynamic streamlining minimizes specific energy consumption while maximizing railway throughput."
+          "idea": "أقل S.E.C يتحقق بجمع: مواتير AC/PMSM عالية الكفاءة + فرامل استرجاعية + coasting + جسم انسيابي."
         }
       ]
     },
