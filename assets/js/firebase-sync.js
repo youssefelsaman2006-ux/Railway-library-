@@ -1,8 +1,7 @@
-/* Railway Study Library — Free Google Sign-In & Smart Cloud Sync (Firebase Spark Plan)
- * Zero backend server required. Compatible with GitHub Pages.
- * Each student's data is stored privately under Firestore document: users/{uid}
- * Smart per-key merge ensures a new phone (with only theme/recent data) NEVER overwrites
- * exam progress from your computer.
+/* Railway Study Library — Real-Time Cloud Sync & Modern Sign-In (Firebase Spark Plan, $0)
+ * Syncs progress, academy, quizzes, notes, flashcards, AND AI Assistant chats in real time
+ * across PC and mobile using Firestore onSnapshot + smart per-chat merging.
+ * Compatible with GitHub Pages (zero backend required).
  */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
@@ -11,6 +10,10 @@ import {
   signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile,
   signOut,
   onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -34,44 +37,42 @@ const firebaseConfig = {
 
 const SYNC_KEYS = [
   'rsl_theme_v1',
-  'rsl_branch_v1',
-  'railway_lib_progress_v1',
   'rsl_progress_v1',
+  'railway_lib_progress_v1',
   'rsl_exam_scores_v1',
   'rsl_quiz_scores_v1',
   'rsl_exam_history_v1',
-  'rsl_wrong_qs_v1',
   'rsl_bookmarks_v1',
   'rsl_notes_v1',
   'rsl_positions_v1',
   'rsl_flashcards_v1',
   'rsl_fc_state_v1',
+  'rsl_wrong_qs_v1',
   'rsl_recent_v1',
-  'rsl_academy_v1'
+  'rsl_branch_v1',
+  'rsl_academy_v1',
+  'rsl_ai_chats_v1',
+  'rsl_ai_deleted_chats_v1',
+  'rsl_ai_ideas_v1',
+  'rsl_ai_idea_auto_v1'
 ];
 
-const URGENT_KEYS = new Set([
-  'railway_lib_progress_v1',
-  'rsl_exam_scores_v1',
-  'rsl_quiz_scores_v1',
-  'rsl_exam_history_v1',
-  'rsl_wrong_qs_v1',
-  'rsl_fc_state_v1',
-  'rsl_academy_v1'
-]);
+const LAST_TS_KEY = 'rsl_last_local_change';
+const MAX_CHATS = 30;
+const MAX_SYNC_MSG_LEN = 24;
 
 let app, auth, db;
 let currentUser = null;
-let pushTimer = null;
-let hasPendingLocalPush = false;
-let isApplyingRemote = false;
-let isPulling = false;
-let lastSyncError = '';
-let lastPullAt = 0;
-let lastPushedTs = 0;
-let lastAppliedRemoteTs = 0;
-let lastAcademySnapshot = '';
 let unsubSnapshot = null;
+let pushTimer = null;
+let isApplyingRemote = false;
+let lastPushedHash = '';
+let lastSyncTime = 0;
+
+function safeParse(raw) {
+  if (raw === null || raw === undefined) return undefined;
+  try { return JSON.parse(raw); } catch { return raw; }
+}
 
 function readLocalBag() {
   const bag = {};
@@ -79,486 +80,212 @@ function readLocalBag() {
     try {
       const raw = localStorage.getItem(k);
       if (raw !== null) {
-        try { bag[k] = JSON.parse(raw); } catch { bag[k] = raw; }
+        const val = safeParse(raw);
+        if (val !== undefined) bag[k] = val;
       }
     } catch {}
   }
   return bag;
 }
 
+function hasData(bag) {
+  return Object.keys(bag || {}).some((k) => {
+    const v = bag[k];
+    if (Array.isArray(v)) return v.length > 0;
+    if (v && typeof v === 'object') return Object.keys(v).length > 0;
+    return Boolean(v);
+  });
+}
+
+function mergeObjectsDeep(a, b) {
+  const out = Object.assign({}, a || {});
+  if (!b || typeof b !== 'object') return out;
+  for (const k of Object.keys(b)) {
+    const va = out[k];
+    const vb = b[k];
+    if (vb === undefined || vb === null) continue;
+    if (va && vb && typeof va === 'object' && typeof vb === 'object' && !Array.isArray(va) && !Array.isArray(vb)) {
+      out[k] = mergeObjectsDeep(va, vb);
+    } else {
+      out[k] = vb;
+    }
+  }
+  return out;
+}
+
+function mergeAiChats(localChats, remoteChats, localDel, remoteDel) {
+  const deleted = {};
+  const addDel = (map) => {
+    if (!map || typeof map !== 'object') return;
+    for (const [id, ts] of Object.entries(map)) {
+      const n = Number(ts) || 0;
+      if (!deleted[id] || n > deleted[id]) deleted[id] = n;
+    }
+  };
+  addDel(localDel);
+  addDel(remoteDel);
+
+  const byId = new Map();
+  const ingest = (list) => {
+    if (!Array.isArray(list)) return;
+    for (const c of list) {
+      if (!c || !c.id) continue;
+      const upd = Number(c.updatedAt) || Number(c.createdAt) || 0;
+      if (deleted[c.id] && deleted[c.id] >= upd) continue;
+      const prev = byId.get(c.id);
+      if (!prev) {
+        byId.set(c.id, Object.assign({}, c, {
+          messages: Array.isArray(c.messages) ? c.messages.slice(-MAX_SYNC_MSG_LEN) : []
+        }));
+      } else {
+        const prevUpd = Number(prev.updatedAt) || Number(prev.createdAt) || 0;
+        const prevLen = Array.isArray(prev.messages) ? prev.messages.length : 0;
+        const curLen = Array.isArray(c.messages) ? c.messages.length : 0;
+        if (upd > prevUpd || (upd === prevUpd && curLen > prevLen)) {
+          byId.set(c.id, Object.assign({}, c, {
+            messages: Array.isArray(c.messages) ? c.messages.slice(-MAX_SYNC_MSG_LEN) : []
+          }));
+        }
+      }
+    }
+  };
+  ingest(localChats);
+  ingest(remoteChats);
+
+  const merged = Array.from(byId.values())
+    .sort((x, y) => (Number(y.updatedAt) || 0) - (Number(x.updatedAt) || 0))
+    .slice(0, MAX_CHATS);
+
+  // Keep only recent deletion tombstones (30 days)
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const cleanDel = {};
+  for (const [id, ts] of Object.entries(deleted)) {
+    if (ts >= cutoff) cleanDel[id] = ts;
+  }
+  return { chats: merged, deleted: cleanDel };
+}
+
+function mergeBags(localBag, remoteBag) {
+  const L = localBag || {};
+  const R = remoteBag || {};
+  const out = {};
+
+  for (const k of SYNC_KEYS) {
+    if (k === 'rsl_ai_chats_v1' || k === 'rsl_ai_deleted_chats_v1') continue;
+    const lv = L[k];
+    const rv = R[k];
+    if (lv === undefined && rv === undefined) continue;
+    if (rv === undefined) { out[k] = lv; continue; }
+    if (lv === undefined) { out[k] = rv; continue; }
+
+    if (k === 'rsl_academy_v1' || k === 'rsl_progress_v1' || k === 'railway_lib_progress_v1' ||
+        k === 'rsl_ai_ideas_v1' || k === 'rsl_positions_v1' || k === 'rsl_fc_state_v1') {
+      out[k] = mergeObjectsDeep(lv, rv);
+      // Merge formulasDone if array exists
+      if (k === 'rsl_academy_v1' && (Array.isArray(lv.formulasDone) || Array.isArray(rv.formulasDone))) {
+        out[k].formulasDone = Array.from(new Set([...(lv.formulasDone || []), ...(rv.formulasDone || [])]));
+      }
+    } else if (k === 'rsl_flashcards_v1' || k === 'rsl_bookmarks_v1' || k === 'rsl_wrong_qs_v1') {
+      if (Array.isArray(lv) && Array.isArray(rv)) {
+        const seen = new Set();
+        const combined = [];
+        for (const item of [...rv, ...lv]) {
+          const sig = typeof item === 'string' ? item : JSON.stringify(item && item.id ? item.id : item);
+          if (!seen.has(sig)) { seen.add(sig); combined.push(item); }
+        }
+        out[k] = combined;
+      } else {
+        out[k] = rv;
+      }
+    } else if (k === 'rsl_notes_v1') {
+      const lEmpty = !lv || (typeof lv === 'object' && Object.keys(lv).length === 0);
+      const rEmpty = !rv || (typeof rv === 'object' && Object.keys(rv).length === 0);
+      if (lEmpty && !rEmpty) out[k] = rv;
+      else if (rEmpty && !lEmpty) out[k] = lv;
+      else out[k] = mergeObjectsDeep(lv, rv);
+    } else if (k === 'rsl_exam_scores_v1' || k === 'rsl_quiz_scores_v1') {
+      const merged = Object.assign({}, lv || {});
+      for (const [sk, sv] of Object.entries(rv || {})) {
+        const prev = merged[sk];
+        if (!prev || (Number(sv && sv.best) || 0) >= (Number(prev && prev.best) || 0)) {
+          merged[sk] = sv;
+        }
+      }
+      out[k] = merged;
+    } else if (k === 'rsl_exam_history_v1' || k === 'rsl_recent_v1') {
+      if (Array.isArray(lv) && Array.isArray(rv)) {
+        const seen = new Set();
+        out[k] = [...rv, ...lv].filter((it) => {
+          const sig = JSON.stringify(it);
+          if (seen.has(sig)) return false;
+          seen.add(sig);
+          return true;
+        }).slice(0, 60);
+      } else {
+        out[k] = rv;
+      }
+    } else {
+      out[k] = rv;
+    }
+  }
+
+  // Keep rsl_progress_v1 and railway_lib_progress_v1 synced together
+  if (out.rsl_progress_v1 || out.railway_lib_progress_v1) {
+    const unified = mergeObjectsDeep(out.railway_lib_progress_v1 || {}, out.rsl_progress_v1 || {});
+    out.rsl_progress_v1 = unified;
+    out.railway_lib_progress_v1 = unified;
+  }
+
+  // Smart per-chat merge for AI Assistant
+  const chatRes = mergeAiChats(
+    L.rsl_ai_chats_v1,
+    R.rsl_ai_chats_v1,
+    L.rsl_ai_deleted_chats_v1,
+    R.rsl_ai_deleted_chats_v1
+  );
+  if (chatRes.chats.length || Object.keys(chatRes.deleted).length) {
+    out.rsl_ai_chats_v1 = chatRes.chats;
+    out.rsl_ai_deleted_chats_v1 = chatRes.deleted;
+  }
+
+  return out;
+}
+
 function writeLocalBag(bag) {
-  if (!bag || typeof bag !== 'object') return;
+  if (!bag || typeof bag !== 'object') return false;
+  let changed = false;
   isApplyingRemote = true;
   try {
     for (const k of SYNC_KEYS) {
-      if (bag[k] !== undefined && bag[k] !== null) {
-        const val = typeof bag[k] === 'string' ? bag[k] : JSON.stringify(bag[k]);
-        localStorage.setItem(k, val);
+      if (bag[k] === undefined || bag[k] === null) continue;
+      const nextVal = typeof bag[k] === 'string' ? bag[k] : JSON.stringify(bag[k]);
+      const prevVal = localStorage.getItem(k);
+      if (prevVal !== nextVal) {
+        localStorage.setItem(k, nextVal);
+        changed = true;
       }
-    }
-    if (bag.rsl_academy_v1 && typeof bag.rsl_academy_v1 === 'object') {
-      lastAcademySnapshot = stripStudySeconds(bag.rsl_academy_v1);
     }
     if (bag.rsl_theme_v1 === 'dark' || bag.rsl_theme_v1 === 'light') {
       document.documentElement.setAttribute('data-theme', bag.rsl_theme_v1);
-      const tbtn = document.getElementById('rsl-theme-btn');
-      if (tbtn) tbtn.textContent = bag.rsl_theme_v1 === 'dark' ? '☀️ فاتح' : '🌙 داكن';
     }
   } catch {}
   finally {
     isApplyingRemote = false;
   }
+  return changed;
 }
 
-function isPlainObj(v) {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-}
-
-function stripStudySeconds(obj) {
-  if (!isPlainObj(obj)) return '';
+function notifyUiUpdated(keys) {
   try {
-    const copy = { ...obj };
-    delete copy.studySeconds;
-    return JSON.stringify(copy);
-  } catch {
-    return '';
-  }
-}
-
-function isStudySecondsOnlyTick(rawVal) {
-  try {
-    const parsed = typeof rawVal === 'string' ? JSON.parse(rawVal) : rawVal;
-    if (!isPlainObj(parsed)) return false;
-    const next = stripStudySeconds(parsed);
-    const same = Boolean(lastAcademySnapshot) && next === lastAcademySnapshot;
-    lastAcademySnapshot = next;
-    return same;
-  } catch {
-    return false;
-  }
-}
-
-function mergeNestedProgress(localMap, remoteMap, remoteWins) {
-  const l = isPlainObj(localMap) ? localMap : {};
-  const r = isPlainObj(remoteMap) ? remoteMap : {};
-  const out = {};
-  for (const sid of new Set([...Object.keys(l), ...Object.keys(r)])) {
-    const a = l[sid];
-    const b = r[sid];
-    if (isPlainObj(a) || isPlainObj(b)) {
-      const ma = isPlainObj(a) ? a : {};
-      const mb = isPlainObj(b) ? b : {};
-      const items = {};
-      for (const iid of new Set([...Object.keys(ma), ...Object.keys(mb)])) {
-        const av = ma[iid];
-        const bv = mb[iid];
-        if (av === undefined) items[iid] = bv;
-        else if (bv === undefined) items[iid] = av;
-        else items[iid] = remoteWins ? bv : av;
-      }
-      out[sid] = items;
-    } else {
-      out[sid] = remoteWins ? (b !== undefined ? b : a) : (a !== undefined ? a : b);
-    }
-  }
-  return out;
-}
-
-function mergeTimedMap(localMap, remoteMap) {
-  const l = isPlainObj(localMap) ? localMap : {};
-  const r = isPlainObj(remoteMap) ? remoteMap : {};
-  const out = {};
-  for (const id of new Set([...Object.keys(l), ...Object.keys(r)])) {
-    const a = l[id];
-    const b = r[id];
-    if (!a) { out[id] = b; continue; }
-    if (!b) { out[id] = a; continue; }
-    const aTime = Number(a.at || a.ts || 0);
-    const bTime = Number(b.at || b.ts || 0);
-    if (bTime > aTime) out[id] = b;
-    else if (aTime > bTime) out[id] = a;
-    else out[id] = (b.ok && !a.ok) ? b : a;
-  }
-  return out;
-}
-
-function mergeAcademy(localA, remoteA, localTs, remoteTs, trustRemoteDeletes) {
-  const l = isPlainObj(localA) ? localA : null;
-  const r = isPlainObj(remoteA) ? remoteA : null;
-  if (!l && !r) return null;
-  const lSafe = l || {};
-  const rSafe = r || {};
-  const remoteWins = !l || (Boolean(r) && remoteTs >= localTs);
-  const out = {
-    v: 1,
-    examAttempts: [],
-    weakStats: {},
-    faultsDone: {},
-    seqDone: {},
-    formulasDone: {},
-    occStats: {},
-    vocabStatus: {},
-    planner: [],
-    recent: [],
-    activityDays: [],
-    studySeconds: 0,
-    dailyDoneDate: ''
-  };
-
-  // examAttempts: union & deduplicate, sorted chronologically, keep latest 40
-  {
-    const la = Array.isArray(lSafe.examAttempts) ? lSafe.examAttempts : [];
-    const ra = Array.isArray(rSafe.examAttempts) ? rSafe.examAttempts : [];
-    const seen = new Set();
-    const combined = [];
-    for (const item of [...ra, ...la]) {
-      if (!item || typeof item !== 'object') continue;
-      const key = `${item.ts || 0}|${item.subj || ''}|${item.total || 0}|${item.score || 0}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      combined.push(item);
-    }
-    combined.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
-    out.examAttempts = combined.slice(-40);
-  }
-
-  // weakStats: keep max seen/wrong per topic (idempotent)
-  {
-    const lw = isPlainObj(lSafe.weakStats) ? lSafe.weakStats : {};
-    const rw = isPlainObj(rSafe.weakStats) ? rSafe.weakStats : {};
-    for (const k of new Set([...Object.keys(lw), ...Object.keys(rw)])) {
-      const a = isPlainObj(lw[k]) ? lw[k] : {};
-      const b = isPlainObj(rw[k]) ? rw[k] : {};
-      const wrong = Math.max(Number(a.wrong) || 0, Number(b.wrong) || 0);
-      const seen = Math.max(Number(a.seen) || 0, Number(b.seen) || 0, wrong);
-      out.weakStats[k] = { wrong, seen };
-    }
-  }
-
-  // faultsDone, seqDone, formulasDone (also fold legacy formulaDone typo)
-  out.faultsDone = mergeTimedMap(lSafe.faultsDone, rSafe.faultsDone);
-  out.seqDone = mergeTimedMap(lSafe.seqDone, rSafe.seqDone);
-  const localFm = { ...(isPlainObj(lSafe.formulaDone) ? lSafe.formulaDone : {}), ...(isPlainObj(lSafe.formulasDone) ? lSafe.formulasDone : {}) };
-  const remoteFm = { ...(isPlainObj(rSafe.formulaDone) ? rSafe.formulaDone : {}), ...(isPlainObj(rSafe.formulasDone) ? rSafe.formulasDone : {}) };
-  out.formulasDone = mergeTimedMap(localFm, remoteFm);
-
-  // occStats: max ok/bad/ts per deck
-  {
-    const lo = isPlainObj(lSafe.occStats) ? lSafe.occStats : {};
-    const ro = isPlainObj(rSafe.occStats) ? rSafe.occStats : {};
-    for (const k of new Set([...Object.keys(lo), ...Object.keys(ro)])) {
-      const a = isPlainObj(lo[k]) ? lo[k] : {};
-      const b = isPlainObj(ro[k]) ? ro[k] : {};
-      out.occStats[k] = {
-        ok: Math.max(Number(a.ok) || 0, Number(b.ok) || 0),
-        bad: Math.max(Number(a.bad) || 0, Number(b.bad) || 0),
-        ts: Math.max(Number(a.ts) || 0, Number(b.ts) || 0)
-      };
-    }
-  }
-
-  // vocabStatus: merge per term; newer bag wins if both differ
-  {
-    const lv = isPlainObj(lSafe.vocabStatus) ? lSafe.vocabStatus : {};
-    const rv = isPlainObj(rSafe.vocabStatus) ? rSafe.vocabStatus : {};
-    for (const term of new Set([...Object.keys(lv), ...Object.keys(rv)])) {
-      const a = lv[term];
-      const b = rv[term];
-      if (!a) out.vocabStatus[term] = b;
-      else if (!b) out.vocabStatus[term] = a;
-      else if (a === b) out.vocabStatus[term] = a;
-      else out.vocabStatus[term] = remoteWins ? b : a;
-    }
-  }
-
-  // planner: trust remote deletes on live snapshot with no pending local edits; else union by id
-  {
-    const lp = Array.isArray(lSafe.planner) ? lSafe.planner : [];
-    const rp = Array.isArray(rSafe.planner) ? rSafe.planner : [];
-    if (trustRemoteDeletes && remoteTs > localTs) {
-      out.planner = rp.filter(Boolean);
-    } else {
-      const map = new Map();
-      const first = remoteWins ? lp : rp;
-      const second = remoteWins ? rp : lp;
-      for (const item of first) {
-        if (!item || typeof item !== 'object') continue;
-        const key = item.id || `${item.subject || ''}|${item.topic || ''}`;
-        map.set(key, item);
-      }
-      for (const item of second) {
-        if (!item || typeof item !== 'object') continue;
-        const key = item.id || `${item.subject || ''}|${item.topic || ''}`;
-        map.set(key, { ...(map.get(key) || {}), ...item });
-      }
-      out.planner = Array.from(map.values());
-    }
-  }
-
-  // recent: union & deduplicate, newest first, max 12
-  {
-    const lr = Array.isArray(lSafe.recent) ? lSafe.recent : [];
-    const rr = Array.isArray(rSafe.recent) ? rSafe.recent : [];
-    const seen = new Set();
-    const combined = [];
-    for (const it of [...rr, ...lr]) {
-      if (!it || typeof it !== 'object') continue;
-      const key = `${it.ts || 0}|${it.tool || ''}|${it.label || ''}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      combined.push(it);
-    }
-    combined.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
-    out.recent = combined.slice(0, 12);
-  }
-
-  // activityDays: union, sorted ascending, keep last 180
-  {
-    const ld = Array.isArray(lSafe.activityDays) ? lSafe.activityDays : [];
-    const rd = Array.isArray(rSafe.activityDays) ? rSafe.activityDays : [];
-    out.activityDays = Array.from(new Set([...ld, ...rd].filter((x) => typeof x === 'string' && x))).sort().slice(-180);
-  }
-
-  // studySeconds & dailyDoneDate
-  out.studySeconds = Math.max(Number(lSafe.studySeconds) || 0, Number(rSafe.studySeconds) || 0);
-  const ldDate = typeof lSafe.dailyDoneDate === 'string' ? lSafe.dailyDoneDate : '';
-  const rdDate = typeof rSafe.dailyDoneDate === 'string' ? rSafe.dailyDoneDate : '';
-  out.dailyDoneDate = rdDate > ldDate ? rdDate : ldDate;
-
-  return out;
-}
-
-// Merge remote and local bags per key so NO progress is ever wiped out
-function mergeBags(localBag, remoteBag, localTs, remoteTs, options) {
-  const opts = options || {};
-  const trustRemoteDeletes = Boolean(opts.trustRemoteDeletes);
-  const remoteWins = remoteTs >= localTs;
-  const out = {};
-
-  // Theme & branch: prefer newer timestamp
-  for (const k of ['rsl_theme_v1', 'rsl_branch_v1']) {
-    if (localBag[k] || remoteBag[k]) {
-      out[k] = remoteWins ? (remoteBag[k] || localBag[k]) : (localBag[k] || remoteBag[k]);
-    }
-  }
-
-  // Subject file completion progress (deep per-subject & per-item merge)
-  if (isPlainObj(localBag.railway_lib_progress_v1) || isPlainObj(remoteBag.railway_lib_progress_v1)) {
-    out.railway_lib_progress_v1 = mergeNestedProgress(localBag.railway_lib_progress_v1, remoteBag.railway_lib_progress_v1, remoteWins);
-  }
-  if (isPlainObj(localBag.rsl_progress_v1) || isPlainObj(remoteBag.rsl_progress_v1)) {
-    out.rsl_progress_v1 = mergeNestedProgress(localBag.rsl_progress_v1, remoteBag.rsl_progress_v1, remoteWins);
-  }
-  // One-time migration if only legacy rsl_progress_v1 has data
-  if (!isPlainObj(out.railway_lib_progress_v1) || !Object.keys(out.railway_lib_progress_v1).length) {
-    if (isPlainObj(out.rsl_progress_v1) && Object.keys(out.rsl_progress_v1).length) {
-      out.railway_lib_progress_v1 = mergeNestedProgress({}, out.rsl_progress_v1, true);
-    }
-  }
-
-  // Exam scores: keep higher bestPct & attempts per subject
-  if (isPlainObj(localBag.rsl_exam_scores_v1) || isPlainObj(remoteBag.rsl_exam_scores_v1)) {
-    const l = isPlainObj(localBag.rsl_exam_scores_v1) ? localBag.rsl_exam_scores_v1 : {};
-    const r = isPlainObj(remoteBag.rsl_exam_scores_v1) ? remoteBag.rsl_exam_scores_v1 : {};
-    const m = {};
-    for (const sid of new Set([...Object.keys(l), ...Object.keys(r)])) {
-      const a = l[sid];
-      const b = r[sid];
-      if (!a) { m[sid] = b; continue; }
-      if (!b) { m[sid] = a; continue; }
-      const aTime = Date.parse(a.updatedAt || '') || 0;
-      const bTime = Date.parse(b.updatedAt || '') || 0;
-      const newer = bTime >= aTime ? b : a;
-      m[sid] = {
-        ...newer,
-        bestPct: Math.max(a.bestPct || 0, b.bestPct || 0),
-        attempts: Math.max(a.attempts || 0, b.attempts || 0)
-      };
-    }
-    out.rsl_exam_scores_v1 = m;
-  }
-
-  // Quiz scores: keep higher best & attempts per quiz key
-  if (isPlainObj(localBag.rsl_quiz_scores_v1) || isPlainObj(remoteBag.rsl_quiz_scores_v1)) {
-    const l = isPlainObj(localBag.rsl_quiz_scores_v1) ? localBag.rsl_quiz_scores_v1 : {};
-    const r = isPlainObj(remoteBag.rsl_quiz_scores_v1) ? remoteBag.rsl_quiz_scores_v1 : {};
-    const m = {};
-    for (const qk of new Set([...Object.keys(l), ...Object.keys(r)])) {
-      const a = l[qk];
-      const b = r[qk];
-      if (!a) { m[qk] = b; continue; }
-      if (!b) { m[qk] = a; continue; }
-      const newer = (b.ts || 0) >= (a.ts || 0) ? b : a;
-      m[qk] = {
-        ...newer,
-        best: Math.max(a.best || 0, b.best || 0),
-        attempts: Math.max(a.attempts || 0, b.attempts || 0)
-      };
-    }
-    out.rsl_quiz_scores_v1 = m;
-  }
-
-  // Exam history: union & deduplicate, newest first
-  if (Array.isArray(localBag.rsl_exam_history_v1) || Array.isArray(remoteBag.rsl_exam_history_v1)) {
-    const l = Array.isArray(localBag.rsl_exam_history_v1) ? localBag.rsl_exam_history_v1 : [];
-    const r = Array.isArray(remoteBag.rsl_exam_history_v1) ? remoteBag.rsl_exam_history_v1 : [];
-    const seen = new Set();
-    const combined = [];
-    for (const item of [...r, ...l]) {
-      if (!item) continue;
-      const key = `${item.ts || item.date || ''}|${item.subjectId || ''}|${item.correct || 0}|${item.total || 0}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      combined.push(item);
-    }
-    combined.sort((a, b) => (Date.parse(b.date || b.ts || '') || Number(b.ts || 0) || 0) - (Date.parse(a.date || a.ts || '') || Number(a.ts || 0) || 0));
-    out.rsl_exam_history_v1 = combined.slice(0, 60);
-  }
-
-  // Saved wrong questions per subject
-  if (isPlainObj(localBag.rsl_wrong_qs_v1) || isPlainObj(remoteBag.rsl_wrong_qs_v1)) {
-    const l = isPlainObj(localBag.rsl_wrong_qs_v1) ? localBag.rsl_wrong_qs_v1 : {};
-    const r = isPlainObj(remoteBag.rsl_wrong_qs_v1) ? remoteBag.rsl_wrong_qs_v1 : {};
-    const m = {};
-    for (const sid of new Set([...Object.keys(l), ...Object.keys(r)])) {
-      const a = Array.isArray(l[sid]) ? l[sid] : [];
-      const b = Array.isArray(r[sid]) ? r[sid] : [];
-      if (trustRemoteDeletes && remoteTs > localTs && Array.isArray(r[sid])) {
-        m[sid] = Array.from(new Set(b));
-      } else {
-        m[sid] = Array.from(new Set([...b, ...a]));
-      }
-    }
-    out.rsl_wrong_qs_v1 = m;
-  }
-
-  // Notes (string): never let an empty string on a new phone wipe real notes
-  if (localBag.rsl_notes_v1 !== undefined || remoteBag.rsl_notes_v1 !== undefined) {
-    const ln = typeof localBag.rsl_notes_v1 === 'string' ? localBag.rsl_notes_v1 : '';
-    const rn = typeof remoteBag.rsl_notes_v1 === 'string' ? remoteBag.rsl_notes_v1 : '';
-    if (trustRemoteDeletes && remoteTs > localTs && remoteBag.rsl_notes_v1 !== undefined) {
-      out.rsl_notes_v1 = rn;
-    } else if (ln.trim() && !rn.trim()) {
-      out.rsl_notes_v1 = ln;
-    } else if (rn.trim() && !ln.trim()) {
-      out.rsl_notes_v1 = rn;
-    } else {
-      out.rsl_notes_v1 = remoteWins ? rn : ln;
-    }
-  }
-
-  // Reading positions: shallow merge per URL favoring newer bag
-  if (isPlainObj(localBag.rsl_positions_v1) || isPlainObj(remoteBag.rsl_positions_v1)) {
-    const l = isPlainObj(localBag.rsl_positions_v1) ? localBag.rsl_positions_v1 : {};
-    const r = isPlainObj(remoteBag.rsl_positions_v1) ? remoteBag.rsl_positions_v1 : {};
-    out.rsl_positions_v1 = remoteWins ? { ...l, ...r } : { ...r, ...l };
-  }
-
-  // Custom flashcards (ARRAY, not object!)
-  if (Array.isArray(localBag.rsl_flashcards_v1) || Array.isArray(remoteBag.rsl_flashcards_v1)) {
-    const l = Array.isArray(localBag.rsl_flashcards_v1) ? localBag.rsl_flashcards_v1 : [];
-    const r = Array.isArray(remoteBag.rsl_flashcards_v1) ? remoteBag.rsl_flashcards_v1 : [];
-    if (trustRemoteDeletes && remoteTs > localTs) {
-      out.rsl_flashcards_v1 = r;
-    } else {
-      const map = new Map();
-      for (const c of [...r, ...l]) {
-        if (!c || typeof c !== 'object') continue;
-        const key = c.id || `${c.front || ''}|${c.back || ''}`;
-        const prev = map.get(key);
-        if (!prev) map.set(key, c);
-        else map.set(key, (Number(c.due) || 0) >= (Number(prev.due) || 0) ? c : prev);
-      }
-      out.rsl_flashcards_v1 = Array.from(map.values());
-    }
-  }
-
-  // Built-in flashcard spaced-review state
-  if (isPlainObj(localBag.rsl_fc_state_v1) || isPlainObj(remoteBag.rsl_fc_state_v1)) {
-    const l = isPlainObj(localBag.rsl_fc_state_v1) ? localBag.rsl_fc_state_v1 : {};
-    const r = isPlainObj(remoteBag.rsl_fc_state_v1) ? remoteBag.rsl_fc_state_v1 : {};
-    if (trustRemoteDeletes && remoteTs > localTs) {
-      out.rsl_fc_state_v1 = r;
-    } else {
-      const m = {};
-      for (const cid of new Set([...Object.keys(l), ...Object.keys(r)])) {
-        m[cid] = Math.max(Number(l[cid]) || 0, Number(r[cid]) || 0);
-      }
-      out.rsl_fc_state_v1 = m;
-    }
-  }
-
-  // Bookmarks: union (trust remote deletes on live snapshot)
-  if (Array.isArray(localBag.rsl_bookmarks_v1) || Array.isArray(remoteBag.rsl_bookmarks_v1)) {
-    const l = Array.isArray(localBag.rsl_bookmarks_v1) ? localBag.rsl_bookmarks_v1 : [];
-    const r = Array.isArray(remoteBag.rsl_bookmarks_v1) ? remoteBag.rsl_bookmarks_v1 : [];
-    if (trustRemoteDeletes && remoteTs > localTs) {
-      out.rsl_bookmarks_v1 = r;
-    } else {
-      const seen = new Set();
-      const res = [];
-      for (const b of [...r, ...l]) {
-        const key = typeof b === 'string' ? b : (b && (b.pdfUrl || b.url || b.title)) || JSON.stringify(b);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        res.push(b);
-      }
-      out.rsl_bookmarks_v1 = res;
-    }
-  }
-
-  // Recent files: union, newest ts first, max 12
-  if (Array.isArray(localBag.rsl_recent_v1) || Array.isArray(remoteBag.rsl_recent_v1)) {
-    const l = Array.isArray(localBag.rsl_recent_v1) ? localBag.rsl_recent_v1 : [];
-    const r = Array.isArray(remoteBag.rsl_recent_v1) ? remoteBag.rsl_recent_v1 : [];
-    const map = new Map();
-    for (const it of (remoteWins ? [...l, ...r] : [...r, ...l])) {
-      if (!it) continue;
-      const key = typeof it === 'string' ? it : (it.pdfUrl || it.url || it.title || JSON.stringify(it));
-      const prev = map.get(key);
-      if (!prev || (Number(it.ts) || 0) >= (Number(prev.ts) || 0)) {
-        map.set(key, it);
-      }
-    }
-    const res = Array.from(map.values()).sort((a, b) => (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0));
-    out.rsl_recent_v1 = res.slice(0, 12);
-  }
-
-  // Railway Academy progress (full deep smart merge!)
-  const mergedAcademy = mergeAcademy(localBag.rsl_academy_v1, remoteBag.rsl_academy_v1, localTs, remoteTs, trustRemoteDeletes);
-  if (mergedAcademy) {
-    out.rsl_academy_v1 = mergedAcademy;
-  }
-
-  return out;
-}
-
-function refreshAllUI() {
-  try {
-    if (typeof window.RSL_REFRESH_PROGRESS === 'function') window.RSL_REFRESH_PROGRESS();
-    else if (typeof window.RSL_RENDER_EVAL === 'function') window.RSL_RENDER_EVAL();
-    if (window.RSL_FEATURES && typeof window.RSL_FEATURES.renderDashboard === 'function') {
-      window.RSL_FEATURES.renderDashboard();
-    }
-    if (window.RSL_ACADEMY && typeof window.RSL_ACADEMY.refresh === 'function') {
-      window.RSL_ACADEMY.refresh();
-    }
-    window.dispatchEvent(new CustomEvent('rsl:remote-sync'));
+    window.dispatchEvent(new CustomEvent('rsl-sync-updated', { detail: { keys: keys || SYNC_KEYS, ts: Date.now() } }));
   } catch {}
+  if (window.RSL_FEATURES && typeof window.RSL_FEATURES.renderDashboard === 'function') {
+    try { window.RSL_FEATURES.renderDashboard(); } catch {}
+  }
 }
 
-function describeSyncError(errCode) {
-  const s = String(errCode || '');
-  if (s.includes('permission-denied')) {
-    return 'صلاحيات Firestore مانعة الحفظ/القراءة (permission-denied). راجع Rules في Cloud Firestore.';
-  }
-  if (s.includes('unavailable') || s.includes('offline')) {
-    return 'مفيش اتصال بـ Firebase حالياً — البيانات محفوظة محلياً وهتتزامن أول ما النت يرجع.';
-  }
-  if (s.includes('unauthenticated')) {
-    return 'جلسة الدخول انتهت — سجّل خروج وادخل بحساب Google تاني.';
-  }
-  return s;
+function bagHash(bag) {
+  try { return JSON.stringify(bag); } catch { return String(Date.now()); }
 }
 
 function updateAuthButton(user, statusText) {
@@ -571,249 +298,477 @@ function updateAuthButton(user, statusText) {
   }
   btn.disabled = false;
   if (user) {
-    const shortName = (user.displayName || user.email || 'حسابي').split(' ')[0];
-    if (lastSyncError) {
-      btn.textContent = `⚠️ ${shortName} (مشكلة مزامنة)`;
-      btn.title = `المزامنة فشلت: ${describeSyncError(lastSyncError)}`;
-    } else {
-      btn.innerHTML = `<svg class="tb-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span>${shortName} (خروج)</span>`;
-      btn.title = `متزامن بحساب: ${user.email || ''} — اضغط لتسجيل الخروج`;
-    }
+    const shortName = (user.displayName || (user.email ? user.email.split('@')[0] : 'حسابي')).split(' ')[0];
+    btn.textContent = `☁️ ${shortName}`;
+    btn.title = `متزامن لحظيًا بحساب: ${user.email || ''} — اضغط لإدارة الحساب أو المزامنة`;
   } else {
-    btn.textContent = '🔐 دخول بـ Google';
-    btn.title = 'تسجيل الدخول بحساب جوجل لمزامنة تقدمك بين كل أجهزتك';
+    btn.textContent = 'تسجيل دخول لحفظ تقدمك';
+    btn.title = 'تسجيل الدخول بـ Google أو الإيميل لحفظ ومزامنة تقدمك ومحادثاتك بين كل الأجهزة';
   }
 }
 
-function bagsEqual(a, b) {
-  try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; }
+function fmtSyncTime(ts) {
+  if (!ts) return '—';
+  const diff = Math.round((Date.now() - ts) / 1000);
+  if (diff < 10) return 'الآن';
+  if (diff < 60) return `منذ ${diff} ث`;
+  return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 }
 
-function applyRemoteDoc(remote, options) {
-  const remoteBag = (remote && isPlainObj(remote.data)) ? remote.data : {};
-  const remoteTs = Number(remote && remote.updatedAt) || 0;
-  const localBag = readLocalBag();
-  const localTs = parseInt(localStorage.getItem('rsl_last_local_change') || '0', 10) || 0;
-  const merged = mergeBags(localBag, remoteBag, localTs, remoteTs, options);
-  const changedLocal = !bagsEqual(localBag, merged);
-  const changedRemote = !bagsEqual(remoteBag, merged);
-  if (changedLocal) {
-    writeLocalBag(merged);
-    refreshAllUI();
-  }
-  if (remoteTs > lastAppliedRemoteTs) lastAppliedRemoteTs = remoteTs;
-  return { merged, changedLocal, changedRemote };
-}
+/* ---------------- Firestore Push & Real-Time onSnapshot ---------------- */
+async function pushNow(userOverride, bagOverride) {
+  const user = userOverride || currentUser;
+  if (!db || !user || isApplyingRemote) return;
+  const bag = bagOverride || readLocalBag();
+  if (!hasData(bag)) return;
+  const hash = bagHash(bag);
+  if (!bagOverride && hash === lastPushedHash) return;
 
-async function pullAndMerge(user, force) {
-  if (!db || !user || isPulling) return;
-  const now = Date.now();
-  if (!force && now - lastPullAt < 2500) return;
-  isPulling = true;
-  lastPullAt = now;
+  // Guard Firestore 1MB doc limit by trimming oldest chat messages only if huge
+  let payload = bag;
+  try {
+    if (new Blob([JSON.stringify(bag)]).size > 850000 && Array.isArray(bag.rsl_ai_chats_v1)) {
+      payload = Object.assign({}, bag, {
+        rsl_ai_chats_v1: bag.rsl_ai_chats_v1.slice(0, 15).map((c) => Object.assign({}, c, {
+          messages: Array.isArray(c.messages) ? c.messages.slice(-14) : []
+        }))
+      });
+    }
+  } catch {}
+
   try {
     const ref = doc(db, 'users', user.uid);
-    const snap = await getDoc(ref);
-    lastSyncError = '';
-    if (snap.exists()) {
-      const { merged, changedRemote } = applyRemoteDoc(snap.data() || {}, { trustRemoteDeletes: false });
-      // Only push back if the merged state has data missing from Firestore (saves writes & avoids echo loops)
-      if (changedRemote) {
-        await pushNow(user, merged);
-      } else {
-        updateAuthButton(currentUser);
-      }
-    } else {
-      const localBag = readLocalBag();
-      if (Object.keys(localBag).length) {
-        await pushNow(user, localBag);
-      } else {
-        updateAuthButton(currentUser);
-      }
-    }
+    const now = Date.now();
+    await setDoc(ref, {
+      data: payload,
+      updatedAt: now,
+      email: user.email || '',
+      displayName: user.displayName || ''
+    }, { merge: true });
+    lastPushedHash = bagHash(payload);
+    lastSyncTime = now;
+    try { localStorage.setItem(LAST_TS_KEY, String(now)); } catch {}
+    refreshAccountStatusLine();
   } catch (err) {
-    lastSyncError = (err && (err.code || err.message)) || String(err);
-    console.warn('[RSL Sync] pull error:', lastSyncError);
-    updateAuthButton(currentUser);
-  } finally {
-    isPulling = false;
+    console.warn('[RSL Sync] push error:', err && err.message ? err.message : err);
   }
+}
+
+function schedulePush(delay = 350) {
+  if (!currentUser || isApplyingRemote) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => pushNow(currentUser), delay);
 }
 
 function attachRealtimeListener(user) {
-  if (unsubSnapshot) { try { unsubSnapshot(); } catch {} unsubSnapshot = null; }
+  if (unsubSnapshot) {
+    try { unsubSnapshot(); } catch {}
+    unsubSnapshot = null;
+  }
   if (!db || !user) return;
-  try {
-    const ref = doc(db, 'users', user.uid);
-    unsubSnapshot = onSnapshot(ref, (snap) => {
-      if (!currentUser || currentUser.uid !== user.uid) return;
-      if (snap.metadata && snap.metadata.hasPendingWrites) return;
-      if (!snap.exists()) return;
-      const remote = snap.data() || {};
-      const remoteTs = Number(remote.updatedAt) || 0;
-      // Ignore our own write echoed back from Firestore
-      if (remoteTs && (remoteTs === lastPushedTs || remoteTs <= lastAppliedRemoteTs)) return;
-      lastSyncError = '';
-      applyRemoteDoc(remote, { trustRemoteDeletes: !hasPendingLocalPush });
-      updateAuthButton(currentUser);
-    }, (err) => {
-      lastSyncError = (err && (err.code || err.message)) || String(err);
-      console.warn('[RSL Sync] snapshot error:', lastSyncError);
-      updateAuthButton(currentUser);
-    });
-  } catch (err) {
-    console.warn('[RSL Sync] attach listener error:', err);
-  }
-}
-
-async function pushNow(user, bagOverride) {
-  if (!db || !user) return;
-  clearTimeout(pushTimer);
-  pushTimer = null;
-  hasPendingLocalPush = false;
-  try {
-    const ref = doc(db, 'users', user.uid);
-    const bag = JSON.parse(JSON.stringify(bagOverride || readLocalBag()));
-    const ts = Date.now();
-    lastPushedTs = ts;
-    await setDoc(ref, {
-      email: user.email || '',
-      displayName: user.displayName || '',
-      updatedAt: ts,
-      data: bag
-    }, { mergeFields: ['email', 'displayName', 'updatedAt', 'data'] });
-    lastAppliedRemoteTs = Math.max(lastAppliedRemoteTs, ts);
-    lastSyncError = '';
-    try { localStorage.setItem('rsl_last_local_change', String(ts)); } catch {}
-    updateAuthButton(currentUser);
-  } catch (err) {
-    hasPendingLocalPush = true;
-    lastSyncError = (err && (err.code || err.message)) || String(err);
-    console.warn('[RSL Sync] push error:', lastSyncError);
-    updateAuthButton(currentUser);
-  }
-}
-
-function schedulePush(delayMs) {
-  if (!currentUser || isApplyingRemote) return;
-  hasPendingLocalPush = true;
-  try { localStorage.setItem('rsl_last_local_change', String(Date.now())); } catch {}
-  clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => {
-    if (currentUser) pushNow(currentUser);
-  }, typeof delayMs === 'number' ? delayMs : 1500);
-}
-
-// Intercept localStorage.setItem so ANY change in app.js, features.js, or academy.js auto-syncs
-const origSetItem = Storage.prototype.setItem;
-Storage.prototype.setItem = function (key, value) {
-  origSetItem.apply(this, arguments);
-  if (this === window.localStorage && SYNC_KEYS.includes(key) && !isApplyingRemote) {
-    if (key === 'rsl_academy_v1' && isStudySecondsOnlyTick(value)) {
-      schedulePush(20000);
-    } else {
-      schedulePush(URGENT_KEYS.has(key) ? 400 : 1500);
-    }
-  }
-};
-
-function ensureAuthButton() {
-  if (document.getElementById('rsl-auth-btn')) return;
-  const bar = document.querySelector('.topbar-actions');
-  if (!bar) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.id = 'rsl-auth-btn';
-  btn.className = 'tool-pill';
-  btn.textContent = '🔐 دخول بـ Google';
-  bar.insertBefore(btn, bar.firstChild);
-
-  btn.addEventListener('click', async () => {
-    if (!auth) return;
-    if (currentUser) {
-      if (lastSyncError) {
-        alert('حصلت مشكلة في المزامنة مع Firebase:\n' + describeSyncError(lastSyncError) + '\n\n(' + lastSyncError + ')');
-        await pullAndMerge(currentUser, true);
-        return;
-      }
-      if (confirm('تعمل تسجيل خروج؟ (بياناتك محفوظة على حسابك في جوجل وموجودة محلياً هنا)')) {
-        await signOut(auth);
-      }
+  const ref = doc(db, 'users', user.uid);
+  unsubSnapshot = onSnapshot(ref, (snap) => {
+    if (!snap.exists()) {
+      pushNow(user);
       return;
     }
+    const remote = snap.data() || {};
+    const remoteBag = remote.data || {};
+    const localBag = readLocalBag();
+    const merged = mergeBags(localBag, remoteBag);
+    const changed = writeLocalBag(merged);
+    lastSyncTime = Date.now();
+    refreshAccountStatusLine();
+
+    if (changed) {
+      notifyUiUpdated(SYNC_KEYS);
+    }
+
+    // If local had newer chats or progress not yet in cloud, push the merged state right back
+    const rHash = bagHash(remoteBag);
+    const mHash = bagHash(merged);
+    lastPushedHash = rHash;
+    if (mHash !== rHash) {
+      schedulePush(250);
+    }
+  }, (err) => {
+    console.warn('[RSL Sync] snapshot error:', err && err.message ? err.message : err);
+  });
+}
+
+async function pullOnceNow() {
+  if (!db || !currentUser) return;
+  try {
+    const snap = await getDoc(doc(db, 'users', currentUser.uid));
+    const localBag = readLocalBag();
+    if (snap.exists()) {
+      const remoteBag = (snap.data() || {}).data || {};
+      const merged = mergeBags(localBag, remoteBag);
+      const changed = writeLocalBag(merged);
+      lastSyncTime = Date.now();
+      if (changed) notifyUiUpdated(SYNC_KEYS);
+      if (bagHash(merged) !== bagHash(remoteBag)) await pushNow(currentUser, merged);
+    } else {
+      await pushNow(currentUser, localBag);
+    }
+    refreshAccountStatusLine();
+  } catch (err) {
+    console.warn('[RSL Sync] pullOnce error:', err && err.message ? err.message : err);
+  }
+}
+
+/* ---------------- Hook localStorage.setItem for Instant Auto-Sync ---------------- */
+(function hookLocalStorage() {
+  const origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) {
+    origSet.call(this, key, value);
+    if (this === window.localStorage && !isApplyingRemote && SYNC_KEYS.includes(key)) {
+      try { origSet.call(this, LAST_TS_KEY, String(Date.now())); } catch {}
+      schedulePush(key === 'rsl_ai_chats_v1' || key === 'rsl_ai_deleted_chats_v1' ? 200 : 700);
+    }
+  };
+})();
+
+window.addEventListener('rsl-ai-chats-changed', () => {
+  if (!isApplyingRemote) schedulePush(150);
+});
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && currentUser) pullOnceNow();
+});
+window.addEventListener('focus', () => {
+  if (currentUser) pullOnceNow();
+});
+window.addEventListener('online', () => {
+  if (currentUser) pullOnceNow();
+});
+
+/* ---------------- Modern Sign-In & Account Modal UI ---------------- */
+function injectAuthStyles() {
+  if (document.getElementById('rsl-auth-modal-css')) return;
+  const st = document.createElement('style');
+  st.id = 'rsl-auth-modal-css';
+  st.textContent = `
+    .rsl-auth-overlay {
+      position: fixed; inset: 0; z-index: 99999;
+      background: rgba(10, 12, 16, 0.62); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+      direction: rtl; font-family: inherit;
+    }
+    .rsl-auth-overlay.open { display: flex; }
+    .rsl-auth-card {
+      width: 100%; max-width: 410px;
+      background: var(--surface, #ffffff); color: var(--ink, #141619);
+      border: 1px solid var(--border, rgba(20,22,25,0.12));
+      border-radius: 22px; padding: 24px 22px 20px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.28);
+      position: relative; animation: rslAuthPop 0.18s ease-out;
+    }
+    [data-theme="dark"] .rsl-auth-card {
+      background: #17191f; color: #f1f3f5;
+      border-color: rgba(255,255,255,0.12);
+    }
+    @keyframes rslAuthPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .rsl-auth-close {
+      position: absolute; top: 14px; left: 14px;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid rgba(128,128,128,0.25); background: transparent;
+      color: inherit; font-size: 18px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .rsl-auth-title { margin: 0 0 4px; font-size: 1.22rem; font-weight: 700; }
+    .rsl-auth-sub { margin: 0 0 18px; font-size: 0.85rem; opacity: 0.72; line-height: 1.5; }
+    .rsl-auth-google {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid rgba(128,128,128,0.28);
+      background: #fff; color: #1f2328; font-family: inherit;
+      font-size: 0.92rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    [data-theme="dark"] .rsl-auth-google { background: #232732; color: #f5f7fa; border-color: rgba(255,255,255,0.16); }
+    .rsl-auth-google:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .rsl-auth-divider {
+      display: flex; align-items: center; gap: 10px; margin: 16px 0;
+      font-size: 0.78rem; opacity: 0.6;
+    }
+    .rsl-auth-divider::before, .rsl-auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: currentColor; opacity: 0.25;
+    }
+    .rsl-auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 4px; border-radius: 11px; margin-bottom: 12px;
+      background: rgba(128,128,128,0.12);
+    }
+    .rsl-auth-tab {
+      border: 0; background: transparent; color: inherit;
+      padding: 7px; border-radius: 8px; font-family: inherit;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer; opacity: 0.7;
+    }
+    .rsl-auth-tab.active { background: var(--surface, #fff); opacity: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    [data-theme="dark"] .rsl-auth-tab.active { background: #2c3140; }
+    .rsl-auth-input {
+      width: 100%; box-sizing: border-box; margin-bottom: 9px;
+      padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 0.9rem;
+      border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit;
+      direction: ltr; text-align: left;
+    }
+    .rsl-auth-submit {
+      width: 100%; padding: 11px; border-radius: 12px; border: 0;
+      background: #141619; color: #fff; font-family: inherit;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer; margin-top: 4px;
+    }
+    [data-theme="dark"] .rsl-auth-submit { background: #f1f3f5; color: #141619; }
+    .rsl-auth-link {
+      background: transparent; border: 0; color: inherit; opacity: 0.72;
+      font-family: inherit; font-size: 0.79rem; cursor: pointer;
+      text-decoration: underline; padding: 6px 0 0; display: block; margin-inline: auto;
+    }
+    .rsl-auth-msg {
+      margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+      font-size: 0.81rem; line-height: 1.5; display: none;
+    }
+    .rsl-auth-msg.err { display: block; background: rgba(220,38,38,0.12); color: #b91c1c; }
+    [data-theme="dark"] .rsl-auth-msg.err { color: #fca5a5; }
+    .rsl-auth-msg.ok { display: block; background: rgba(22,163,74,0.13); color: #15803d; }
+    [data-theme="dark"] .rsl-auth-msg.ok { color: #86efac; }
+    .rsl-acct-box {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 12px; border-radius: 14px; background: rgba(128,128,128,0.08);
+      font-size: 0.86rem; margin-bottom: 14px;
+    }
+    .rsl-acct-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rsl-acct-btn {
+      padding: 10px; border-radius: 11px; border: 1px solid rgba(128,128,128,0.28);
+      background: transparent; color: inherit; font-family: inherit;
+      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .rsl-acct-btn.danger { color: #dc2626; border-color: rgba(220,38,38,0.35); }
+  `;
+  document.head.appendChild(st);
+}
+
+let authModalMode = 'login'; // 'login' | 'signup'
+
+function setAuthMsg(text, kind) {
+  const el = document.getElementById('rsl-auth-msg');
+  if (!el) return;
+  if (!text) { el.style.display = 'none'; el.className = 'rsl-auth-msg'; return; }
+  el.textContent = text;
+  el.className = `rsl-auth-msg ${kind || 'err'}`;
+  el.style.display = 'block';
+}
+
+function mapAuthError(err) {
+  const code = (err && err.code) || '';
+  if (code.includes('operation-not-allowed')) {
+    return 'خيار الإيميل وكلمة السر محتاج يتفعّل مرة واحدة من Firebase Console ← Authentication ← Sign-in method ← Email/Password ← Enable.';
+  }
+  if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
+    return 'الإيميل أو كلمة السر غير صحيحة.';
+  }
+  if (code.includes('email-already-in-use')) {
+    return 'الإيميل ده مسجّل قبل كده — اختار «تسجيل دخول».';
+  }
+  if (code.includes('weak-password')) {
+    return 'كلمة السر لازم تكون 6 حروف أو أرقام على الأقل.';
+  }
+  if (code.includes('invalid-email')) {
+    return 'اكتب إيميل صحيح.';
+  }
+  if (code.includes('popup-closed-by-user')) {
+    return 'تم إلغاء نافذة تسجيل الدخول.';
+  }
+  return (err && err.message) || 'حصل خطأ أثناء تسجيل الدخول، جرب تاني.';
+}
+
+function refreshAccountStatusLine() {
+  const st = document.getElementById('rsl-acct-sync-status');
+  if (st) st.textContent = `آخر مزامنة: ${fmtSyncTime(lastSyncTime)} (فورية بين كل أجهزتك)`;
+}
+
+function buildModalInner() {
+  if (currentUser) {
+    return `
+      <button type="button" class="rsl-auth-close" id="rsl-auth-close" aria-label="إغلاق">×</button>
+      <h3 class="rsl-auth-title">حسابك والمزامنة السحابية</h3>
+      <p class="rsl-auth-sub">كل تقدمك، علاماتك، ومحادثات المساعد الذكي متزامنة لحظيًا بين الموبايل والكمبيوتر.</p>
+      <div class="rsl-acct-box">
+        <div><strong>الاسم:</strong> ${currentUser.displayName || 'طالب السكك الحديدية'}</div>
+        <div style="direction:ltr;text-align:right;"><strong>Email:</strong> ${currentUser.email || '—'}</div>
+        <div id="rsl-acct-sync-status" style="color:#16a34a;font-weight:600;">آخر مزامنة: ${fmtSyncTime(lastSyncTime)} (فورية بين كل أجهزتك)</div>
+      </div>
+      <div class="rsl-acct-actions">
+        <button type="button" class="rsl-acct-btn" id="rsl-sync-now-btn">مزامنة الآن ↻</button>
+        <button type="button" class="rsl-acct-btn danger" id="rsl-signout-btn">تسجيل خروج</button>
+      </div>
+      <div class="rsl-auth-msg" id="rsl-auth-msg"></div>
+    `;
+  }
+  return `
+    <button type="button" class="rsl-auth-close" id="rsl-auth-close" aria-label="إغلاق">×</button>
+    <h3 class="rsl-auth-title">تسجيل دخول لحفظ تقدمك</h3>
+    <p class="rsl-auth-sub">سجّل دخولك عشان تلاقي تقدمك ومحادثات المساعد الذكي شغالة لحظيًا على الموبايل والكمبيوتر زي Gemini بالظبط.</p>
+    <button type="button" class="rsl-auth-google" id="rsl-google-btn">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.9 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.1-11.3-7.6l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C37 39.1 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      <span>المتابعة بحساب Google</span>
+    </button>
+    <div class="rsl-auth-divider">أو باستخدام الإيميل</div>
+    <div class="rsl-auth-tabs">
+      <button type="button" class="rsl-auth-tab ${authModalMode === 'login' ? 'active' : ''}" data-auth-tab="login">تسجيل دخول</button>
+      <button type="button" class="rsl-auth-tab ${authModalMode === 'signup' ? 'active' : ''}" data-auth-tab="signup">حساب جديد</button>
+    </div>
+    <form id="rsl-email-form">
+      ${authModalMode === 'signup' ? `<input class="rsl-auth-input" id="rsl-auth-name" type="text" placeholder="الاسم (اختياري)" style="direction:rtl;text-align:right;" />` : ''}
+      <input class="rsl-auth-input" id="rsl-auth-email" type="email" placeholder="example@gmail.com" required autocomplete="email" />
+      <input class="rsl-auth-input" id="rsl-auth-pass" type="password" placeholder="كلمة السر (6 أحرف على الأقل)" required minlength="6" autocomplete="${authModalMode === 'signup' ? 'new-password' : 'current-password'}" />
+      <button type="submit" class="rsl-auth-submit">${authModalMode === 'signup' ? 'إنشاء حساب وحفظ التقدم' : 'دخول'}</button>
+    </form>
+    ${authModalMode === 'login' ? `<button type="button" class="rsl-auth-link" id="rsl-forgot-btn">نسيت كلمة السر؟</button>` : ''}
+    <div class="rsl-auth-msg" id="rsl-auth-msg"></div>
+  `;
+}
+
+function renderAuthModal() {
+  injectAuthStyles();
+  let overlay = document.getElementById('rsl-auth-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'rsl-auth-overlay';
+    overlay.className = 'rsl-auth-overlay';
+    overlay.innerHTML = '<div class="rsl-auth-card" id="rsl-auth-card"></div>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeAuthModal();
+    });
+  }
+  const card = document.getElementById('rsl-auth-card');
+  card.innerHTML = buildModalInner();
+
+  card.querySelector('#rsl-auth-close')?.addEventListener('click', closeAuthModal);
+
+  if (currentUser) {
+    card.querySelector('#rsl-sync-now-btn')?.addEventListener('click', async () => {
+      setAuthMsg('جاري المزامنة…', 'ok');
+      await pullOnceNow();
+      await pushNow(currentUser);
+      setAuthMsg('تمت المزامنة بنجاح ✓', 'ok');
+    });
+    card.querySelector('#rsl-signout-btn')?.addEventListener('click', async () => {
+      try {
+        if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+        await signOut(auth);
+        closeAuthModal();
+      } catch (e) { setAuthMsg(mapAuthError(e), 'err'); }
+    });
+    return;
+  }
+
+  card.querySelectorAll('[data-auth-tab]').forEach((b) => {
+    b.addEventListener('click', () => {
+      authModalMode = b.dataset.authTab;
+      renderAuthModal();
+    });
+  });
+
+  card.querySelector('#rsl-google-btn')?.addEventListener('click', async () => {
+    setAuthMsg('', '');
     const provider = new GoogleAuthProvider();
-    updateAuthButton(null, 'جارٍ الدخول...');
     try {
       await signInWithPopup(auth, provider);
+      closeAuthModal();
     } catch (err) {
-      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
         await signInWithRedirect(auth, provider);
       } else {
-        updateAuthButton(null);
-        alert('تعذّر تسجيل الدخول بـ Google: ' + (err && err.message ? err.message : err));
+        setAuthMsg(mapAuthError(err), 'err');
       }
+    }
+  });
+
+  card.querySelector('#rsl-email-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = (card.querySelector('#rsl-auth-email')?.value || '').trim();
+    const pass = card.querySelector('#rsl-auth-pass')?.value || '';
+    const name = (card.querySelector('#rsl-auth-name')?.value || '').trim();
+    setAuthMsg('', '');
+    try {
+      if (authModalMode === 'signup') {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        if (name && cred.user) {
+          try { await updateProfile(cred.user, { displayName: name }); } catch {}
+        }
+      } else {
+        await signInWithEmailAndPassword(auth, email, pass);
+      }
+      closeAuthModal();
+    } catch (err) {
+      setAuthMsg(mapAuthError(err), 'err');
+    }
+  });
+
+  card.querySelector('#rsl-forgot-btn')?.addEventListener('click', async () => {
+    const email = (card.querySelector('#rsl-auth-email')?.value || '').trim();
+    if (!email) { setAuthMsg('اكتب إيميلك الأول وبعدين اضغط «نسيت كلمة السر؟».', 'err'); return; }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setAuthMsg('بعتنالك لينك إعادة تعيين كلمة السر على إيميلك ✓', 'ok');
+    } catch (err) {
+      setAuthMsg(mapAuthError(err), 'err');
     }
   });
 }
 
-function init() {
-  ensureAuthButton();
+function openAuthModal() {
+  renderAuthModal();
+  document.getElementById('rsl-auth-overlay')?.classList.add('open');
+}
+function closeAuthModal() {
+  document.getElementById('rsl-auth-overlay')?.classList.remove('open');
+}
+
+/* ---------------- Initialize Firebase ---------------- */
+function initFirebase() {
   try {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
-    getRedirectResult(auth).catch(() => {});
-
-    // Seed academy snapshot baseline so first studySeconds tick isn't treated as a fresh action
-    try {
-      const rawAca = localStorage.getItem('rsl_academy_v1');
-      if (rawAca) lastAcademySnapshot = stripStudySeconds(JSON.parse(rawAca));
-    } catch {}
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user || null;
-      if (!currentUser && unsubSnapshot) {
-        try { unsubSnapshot(); } catch {}
-        unsubSnapshot = null;
-        lastAppliedRemoteTs = 0;
-        lastPushedTs = 0;
-      }
-      updateAuthButton(currentUser);
-      if (currentUser) {
-        await pullAndMerge(currentUser, true);
-        attachRealtimeListener(currentUser);
-        updateAuthButton(currentUser);
-      }
-    });
   } catch (err) {
-    console.warn('[RSL Sync] init error:', err && err.message ? err.message : err);
+    console.warn('[RSL Sync] init failed:', err);
+    return;
   }
-}
 
-window.RSL_SYNC = {
-  syncNow: () => currentUser ? pullAndMerge(currentUser, true) : Promise.resolve(),
-  getStatus: () => ({
-    signedIn: Boolean(currentUser),
-    email: currentUser ? currentUser.email : '',
-    lastError: lastSyncError,
-    lastAppliedRemoteTs
-  })
-};
+  getRedirectResult(auth).catch(() => {});
+
+  const btn = document.getElementById('rsl-auth-btn');
+  if (btn) {
+    btn.addEventListener('click', () => openAuthModal());
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user || null;
+    updateAuthButton(currentUser);
+    if (currentUser) {
+      attachRealtimeListener(currentUser);
+    } else if (unsubSnapshot) {
+      try { unsubSnapshot(); } catch {}
+      unsubSnapshot = null;
+    }
+  });
+
+  window.RSL_SYNC = {
+    pushNow: () => pushNow(currentUser),
+    pullNow: () => pullOnceNow(),
+    openAuthModal,
+    getUser: () => currentUser,
+    isSignedIn: () => Boolean(currentUser)
+  };
+}
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', initFirebase);
 } else {
-  init();
+  initFirebase();
 }
-
-window.addEventListener('online', () => {
-  if (currentUser) pullAndMerge(currentUser, true);
-});
-window.addEventListener('visibilitychange', () => {
-  if (!currentUser) return;
-  if (document.visibilityState === 'hidden') {
-    if (pushTimer) pushNow(currentUser);
-  } else if (document.visibilityState === 'visible') {
-    pullAndMerge(currentUser, false);
-  }
-});

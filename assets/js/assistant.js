@@ -625,9 +625,20 @@
     } catch { return []; }
   }
 
+  const DELETED_CHATS_KEY = 'rsl_ai_deleted_chats_v1';
+  function markChatDeleted(id) {
+    if (!id) return;
+    try {
+      const map = JSON.parse(window.localStorage.getItem(DELETED_CHATS_KEY) || '{}') || {};
+      map[id] = Date.now();
+      window.localStorage.setItem(DELETED_CHATS_KEY, JSON.stringify(map));
+      window.dispatchEvent(new CustomEvent('rsl-ai-chats-changed', { detail: { deletedId: id } }));
+    } catch {}
+  }
   function saveChats(list) {
     try {
       window.localStorage.setItem(CHATS_KEY, JSON.stringify(list.slice(0, MAX_SAVED_CHATS)));
+      window.dispatchEvent(new CustomEvent('rsl-ai-chats-changed', { detail: { key: CHATS_KEY } }));
     } catch {}
   }
 
@@ -2405,6 +2416,24 @@
       renderChatList();
     }
 
+
+    window.addEventListener('rsl-sync-updated', () => {
+      try {
+        const fresh = loadChats();
+        savedChats.splice(0, savedChats.length, ...fresh);
+        renderChatList();
+        if (activeChatId && !activeAbort) {
+          const updated = savedChats.find((c) => c.id === activeChatId);
+          if (updated && Array.isArray(updated.messages) && updated.messages.length > activeMessages.length) {
+            openSavedChat(activeChatId);
+          } else if (!updated && activeMessages.length) {
+            // Deleted on another device
+            startNewChat();
+          }
+        }
+      } catch {}
+    });
+
     function startNewChat() {
       if (activeAbort) {
         try { activeAbort.abort(); } catch {}
@@ -2470,6 +2499,7 @@
       if (delBtn) {
         e.stopPropagation();
         const id = delBtn.dataset.chatDel;
+        markChatDeleted(id);
         const idx = savedChats.findIndex((c) => c.id === id);
         if (idx >= 0) savedChats.splice(idx, 1);
         saveChats(savedChats);
