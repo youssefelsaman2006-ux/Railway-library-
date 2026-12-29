@@ -19,19 +19,8 @@ window.STUDY_DATA = {
       },
       {
         "subjectId": "modernization",
-        "title": "Modernization of Railways & HSR (شعبة كهرباء)",
-        "ar": "تحديث السكك الحديدية — شعبة كهرباء (نفس معاد الديزل)",
-        "day": "الأربعاء",
-        "dateLabel": "30 ديسمبر 2026",
-        "timeLabel": "10:00 ص – 12:00 م",
-        "hall": "H1A + 101",
-        "start": "2026-12-30T10:00:00+02:00",
-        "end": "2026-12-30T12:00:00+02:00"
-      },
-      {
-        "subjectId": "diesel-injection",
-        "title": "Diesel Injection Pumps & Injectors (شعبة ميكانيكا)",
-        "ar": "مضخات وحاقنات الديزل — شعبة ميكانيكا (نفس معاد المودرنزيشن)",
+        "title": "Modernization of Railways & HSR",
+        "ar": "تحديث السكك الحديدية",
         "day": "الأربعاء",
         "dateLabel": "30 ديسمبر 2026",
         "timeLabel": "10:00 ص – 12:00 م",
@@ -1150,12 +1139,12 @@ window.STUDY_DATA = {
       "id": "modernization",
       "title": "تحديث السكك الحديدية",
       "enTitle": "Modernization of Railways & HSR",
-      "code": "RAL551 • شعبة كهرباء • الأربعاء 30 ديسمبر 2026",
+      "code": "RAL551 • الأربعاء 30 ديسمبر 2026",
       "color": "#0f8b75",
       "colorDark": "#095c4e",
       "colorSoft": "rgba(15, 139, 117, 0.10)",
       "status": "drive",
-      "badge": "شعبة كهرباء • أوفلاين + 30 سؤال",
+      "badge": "أوفلاين + امتحان 30 سؤال",
       "subtitle": "كل الملخصات والمحاضرات وبنوك الأسئلة محفوظة جوه الموقع وتفتح فورًا أوفلاين، مع ملخص القوانين وامتحان تفاعلي من 30 سؤال.",
       "iconType": "modernization",
       "examDate": "2026-12-30T10:00:00+02:00",
@@ -1374,7 +1363,7 @@ window.STUDY_DATA = {
             "Group 1 represents high-speed passenger trainsets, while Group 2 represents heavy-haul freight locomotives"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Railway motive power is standardly divided into two overarching operational categories: Group 1 encompasses selfcontained traction vehicles where the prime mover and energy generation occur directly onboard (e.g., steam locomotives, diesel-electric locomotives, and gas turbines)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1387,7 +1376,7 @@ window.STUDY_DATA = {
             "Total zero capital acquisition cost and unlimited motive power operating lifetime"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Diesel-electric locomotives achieve significant operational superiority over steam traction: electric traction motors produce maximum tractive effort at stall, yielding rapid starting acceleration; overall thermal efficiency is markedly superior (25–30% compared to 5–10% for steam); and vehicle availability reaches approximately 90% of working days because diesel engines require no coaling, ash removal, or prolonged boiler inspections."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1400,7 +1389,7 @@ window.STUDY_DATA = {
             "Running rails are electrically non-conductive in autonomous diesel territory"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "True regenerative braking requires an external electrical network capable of absorbing, transferring, and consuming the kinetic energy returned by decelerating traction motors. Because autonomous diesel-electric locomotives are self-contained without catenary grid interconnections, generated dynamic braking power cannot be fed back into a wider power system; instead, it is dissipated as heat across roof-mounted resistor grids (dynamic rheostatic braking)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1413,7 +1402,7 @@ window.STUDY_DATA = {
             "Maintenance cost remains identical due to continuous overhead contact wire friction"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "According to technical lecture evaluations, the maintenance cost of an electric locomotive is approximately 50% that of a comparable steam locomotive. Electric traction completely eliminates high-maintenance mechanical reciprocating linkages, boilers, fireboxes, boiler washouts, and coal/water replenishment facilities."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1426,7 +1415,7 @@ window.STUDY_DATA = {
             "A steam locomotive starts instantly, while electric locomotives require overnight battery charging High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "A conventional steam locomotive requires approximately 2 hours of pre-service boiler firing to raise operational steam pressure from cold shutdown. In contrast, an electric locomotive is available almost instantaneously once the pantograph is raised and the high-speed vacuum circuit breaker is closed, drastically reducing terminal dwell times and crew pre-trip hours."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1439,7 +1428,7 @@ window.STUDY_DATA = {
             "Regenerative braking saves over 80% of total propulsion power"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "In electrified railway networks with reversible traction substations or concurrent traffic, modern regenerative electric braking recovers kinetic energy and feeds it directly into the catenary line for use by nearby accelerating trains, achieving documented systemic energy savings of up to 20% to 40% across commercial networks."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1452,7 +1441,7 @@ window.STUDY_DATA = {
             "Complete inability to operate trains across steep mountain track gradients"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The primary operational and economic disadvantages of railway electrification include high initial capital investment for overhead lines and substations, electromagnetic interference with trackside telecommunication cables from harmonic currents, network-wide traffic paralysis during grid outages, and stray DC ground return currents causing electrolytic corrosion of buried metallic infrastructure."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1465,7 +1454,7 @@ window.STUDY_DATA = {
             "3000 V DC with dual pantograph collection"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Trolleybuses operate standardly at 600 V DC. Because rubber-tired road vehicles lack conductive steel wheels and grounded rails to complete the circuit, two separate insulated overhead contact wires (one positive, one negative) must be suspended along the route."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1478,7 +1467,7 @@ window.STUDY_DATA = {
             "11 kV or 15 kV DC"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Urban street tramways and light rail systems worldwide standardly utilize 600 V or 750 V DC. Power is supplied via an overhead contact trolley wire (positive), and the grounded steel running rails serve as the negative return conductor."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1491,7 +1480,7 @@ window.STUDY_DATA = {
             "50 kV DC"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "To transmit higher megawatt power levels over longer distances while keeping current levels and resistive catenary I²R losses manageable, mainline DC railway networks universally adopt 1500 V DC (e.g., France, Netherlands, Japan) or 3000 V DC (e.g., Italy, Spain, Poland, Russia)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1504,7 +1493,7 @@ window.STUDY_DATA = {
             "Inherent constant-speed governor characteristics regardless of axle tractive loading High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "DC series motors produce starting torque proportional to the square of armature current (T ∝ I²), making them ideally suited for suburban rail requiring high starting acceleration and rapid speed recovery. They also produce no inductive reactance and minimize communication line interference."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1517,7 +1506,7 @@ window.STUDY_DATA = {
             "Standard 50 Hz power is physically incapable of transmitting along copper catenary wires"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Early AC electrification adopted low frequencies (16 2/3 Hz or 25 Hz) primarily because AC commutator motors suffer severe brush sparking and commutation difficulties at 50 Hz. Furthermore, lower frequency dramatically reduces line inductive reactance (X_L = 2πfL), cuts voltage drops across long feeding sections, raises the system power factor, and lowers telecommunication interference."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1530,7 +1519,7 @@ window.STUDY_DATA = {
             "Conversion of 600 V DC into high-frequency pulses for linear induction motors"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The Hungarian Kando system was an innovative composite architecture that collected 16 kV, 50 Hz single-phase AC directly from an overhead catenary and fed an onboard rotary phase converter that supplied variable-frequency multi-phase AC (starting at ~9 Hz) to drive rugged, brushless three-phase induction traction motors."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1543,7 +1532,7 @@ window.STUDY_DATA = {
             "Three pantographs contacting a single copper trolley wire simultaneously"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Three-phase AC railway systems (such as early Italian lines at 3.3 kV, 16 2/3 Hz) supplied two phases via two mechanically and electrically isolated overhead contact wires contacted by double pantographs, while the bonded steel running rails served as the third phase return conductor."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1556,7 +1545,7 @@ window.STUDY_DATA = {
             "High vulnerability to aerodynamic drag during low-speed shunting"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The primary operational bottleneck of two-wire three-phase AC electrification is the mechanical and electrical complexity of the overhead catenary. At junctions, turnouts, and crossovers, keeping two energized conductors of different phases insulated from each other without risking catastrophic phase-to-phase short circuits or pantograph entanglement is exceptionally difficult."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1569,7 +1558,7 @@ window.STUDY_DATA = {
             "To decouple the booster transformer during line switching surges"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Droppers are vertical flexible or semi-rigid wires that suspend the lower grooved contact wire from the upper sagged catenary supporting cable at designed intervals, ensuring that the contact wire remains perfectly level and parallel to the track surface under dynamic pantograph uplift forces."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1582,7 +1571,7 @@ window.STUDY_DATA = {
             "To maintain mechanical tension on catenary droppers during thermal expansion High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Booster transformers have a 1:1 transformation ratio with their primary winding connected in series with the catenary and secondary winding connected in series with a dedicated return conductor. By electromagnetic induction, they force equal return current through the return conductor rather than through the earth or running rails, neutralizing loop induction and eliminating telephone line hum."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1595,7 +1584,7 @@ window.STUDY_DATA = {
             "Overhead Contact Wire → Circuit Breaker → Pantograph → Smoothing Choke → Rectifier → Tap Changer → Motors"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The standard power conditioning sequence in an AC locomotive begins at the overhead wire, passes through the pantograph and vacuum circuit breaker, is regulated via an on-load tap changer, stepped down across the main transformer, rectified from AC to DC, filtered by a smoothing reactor choke, and fed into the DC traction motors."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1608,7 +1597,7 @@ window.STUDY_DATA = {
             "To switch transformer winding taps during acceleration"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "After AC voltage is rectified into DC, a pronounced alternating ripple voltage component remains. The smoothing choke (a series inductor) provides high inductive reactance to harmonic frequencies, smoothing current ripples, preventing torque pulsations, and protecting motor commutators from flashover and overheating."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1621,7 +1610,7 @@ window.STUDY_DATA = {
             "By varying the excitation frequency of onboard synchronous converters"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Prior to modern solid-state gate-controlled inverters, classic DC traction systems controlled motor starting and speed by inserting starting resistor banks in series to limit inrush current, progressively cutting out resistance notches, and switching motor circuits from series connection (dividing line voltage) to parallel connection (full line voltage)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1634,7 +1623,7 @@ window.STUDY_DATA = {
             "Concentrated power cars create severe aerodynamic vacuum tunnels that derail trailing coaches"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Operating at 300–350 km/h requires huge propulsion power (8–10+ MW). In concentrated power trains, heavy locomotives concentrate enormous weight on a few axles, exceeding track structural limits. Distributed EMU trainsets spread power across many axles, maintaining axle loads below 17 tonnes, maximizing adhesion utilization, reducing track dynamic forces, and providing operational redundancy if one converter fails."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1647,7 +1636,7 @@ window.STUDY_DATA = {
             "4 Metric tonnes axle load and 4 Track braking shoes per bogie High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "In international rolling stock terminology, 'M' designates Motor cars (vehicles equipped with electric traction motors and power converters) and 'T' designates Trailer cars (unpowered coaches carrying passengers, auxiliary gear, or driving cabs). A 4M4T consist is an 8-car trainset containing 4 powered motor cars and 4 unpowered trailer cars."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1660,7 +1649,7 @@ window.STUDY_DATA = {
             "EMU trainsets have less passenger space because traction motors are mounted inside the passenger saloons"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Concentrated locomotive-hauled trains dedicate 40 to 60 meters of train length to non-revenue power cars. In distributed EMUs, main transformers, converters, inverters, and cooling units are mounted underfloor and on the roof, converting 100% of the train body length into usable revenue-earning passenger seating."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1673,7 +1662,7 @@ window.STUDY_DATA = {
             "The pantographs automatically retract, requiring diesel locomotive rescue"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "In an 8-car 4M4T EMU, each motor car operates as an autonomous traction unit. If an inverter or traction motor fails, that specific motor car is electrically isolated while the remaining 3 motor cars deliver 75% of total rated traction power, enabling the train to maintain schedule and prevent mainline line blockages."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1686,7 +1675,7 @@ window.STUDY_DATA = {
             "Exclusively on the central trailer cars (T4 and T5)"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "In high-speed EMU trainsets (e.g. T1–M2–M3–T4–T5–M6–M7–T8), pantographs are mounted on intermediate motor cars (such as M3 and M6) directly adjacent to the main step-down transformers. This optimizes high-voltage AC cabling runs, isolates aerodynamic noise from passenger end cabs, and provides optimal pantograph spacing to avoid dynamic catenary wave interference."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1699,7 +1688,7 @@ window.STUDY_DATA = {
             "Dining galleys, passenger sleeper berths, and luggage freight compartments"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The leading driving trailer car of a high-speed EMU features an aerodynamically contoured nose cone engineered to suppress micro-pressure tunnel sonic boom waves, an ergonomic driver control console, collision energy management crash buffers, and an automatic multi-function coupler hidden beneath retractable nose flaps."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1712,7 +1701,7 @@ window.STUDY_DATA = {
             "To allow the trainset to float during catastrophic coastal track inundations"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "When a high-speed train enters a tunnel at speeds exceeding 250–300 km/h, violent aerodynamic piston compression shock waves propagate through the tunnel. High-speed car bodies are hermetically sealed and equipped with fast-acting pressure protection ventilation valves that close automatically to shield passengers from painful tympanic pressure drops."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1725,7 +1714,7 @@ window.STUDY_DATA = {
             "64 total axles, 16 powered axles (25%), and 12.0 MW total installed power High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Step-by-step calculation: Total cars = 8; Total axles = 8 cars × 4 axles/car = 32 axles. Powered cars = 4 motor cars (4M); Powered axles = 4 cars × 4 powered axles = 16 axles. Percentage of powered axles = 16 / 32 = 50.0%. Total installed power = 4 motor cars × (4 motors × 600 kW) = 4 × 2,400 kW = 9,600 kW = 9.6 MW. Step-by-Step Mathematical Derivation:\n• Total Axles = 8 × 4 = 32 axles\n• Powered Axles = 4 × 4 = 16 axles\n• Powered Percentage = (16 / 32) × 100% = 50."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1738,7 +1727,7 @@ window.STUDY_DATA = {
             "35.0 kW/tonne"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Specific power rating is the quotient of total installed traction power divided by gross train mass: P_spec = P_total / M_gross = 9,600 kW / 450 tonnes = 21.33 kW/tonne. This high power-to-weight ratio is typical of 300+ km/h high-speed trainsets, enabling swift acceleration up to cruising speed. Step-by-Step Mathematical Derivation:\n• Given: P_total = 9.6 MW = 9,600 kW; M_gross = 450 tonnes\n• Formula: P_spec = P_total / M_gross\n• Evaluation: P_spec = 9,600 kW / 450 t = 21.333 kW/tonne ≈ 21.3 kW/tonne"
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1751,7 +1740,7 @@ window.STUDY_DATA = {
             "Axle load = 19.1 t; limit exceeded; equipment mass must be reduced by 8.4 tonnes"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Passenger mass = 80 passengers × 70 kg = 5,600 kg = 5.6 tonnes. Gross operational car mass = Tare mass + Passenger mass =\n66.0 t + 5.6 t = 71.6 tonnes. Actual axle load across 4 axles = 71.6 t / 4 = 17.90 tonnes/axle. Because 17.9 t exceeds the 17.0 t allowable limit, the maximum allowed gross car mass is 4 × 17.0 t = 68.0 tonnes. Therefore, vehicle equipment mass must be reduced by 71.6 t − 68.0 t = 3.6 tonnes. Step-by-Step Mathematical Derivation:\n• Passenger Mass = 80 × 0.070 t = 5."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1764,7 +1753,7 @@ window.STUDY_DATA = {
             "v = sqrt(g * R / T)"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The mechanical velocity of a transverse disturbance wave propagating along a tensioned conductor wire is governed by classical wave mechanics: v = sqrt(T / mu), where T is the mechanical tensile force applied by the tensioning pulley system (in Newtons) and mu is the linear mass density of the contact wire (in kg/m). Step-by-Step Mathematical Derivation:\n• Governing Equation: v_wave = √(T / μ)\n• Units: T in Newtons (N = kg·m/s²), μ in kg/m\n• Dimensional Consistency: √((kg·m/s²) / (kg/m)) = √(m²/s²) = m/s"
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1777,7 +1766,7 @@ window.STUDY_DATA = {
             "Operating speed must remain strictly below 40% of wave speed under all conditions"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "If a train approaches the mechanical wave speed of the catenary wire, the pantograph catches up with its own generated contact wave, causing standing wave resonance, severe contact uplift force variations, continuous destructive arcing, pantograph bouncing, and catastrophic wire groove melting. International standards enforce a maximum operating speed cap of V_train ≤ 0.70 × v_wave."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1790,7 +1779,7 @@ window.STUDY_DATA = {
             "Wave speed = 180.3 m/s (649 km/h); Maximum operating speed = 454 km/h High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Given T = 20,000 N and mu = 1.1 kg/m: Wave velocity v = sqrt(20,000 / 1.1) = sqrt(18,181.82) = 134.84 m/s. In km/h: v =\n134.84 × 3.6 = 485.42 km/h. Applying the 70% engineering design threshold: V_max = 0.70 × 485.42 km/h = 339.79 km/h ≈ 340 km/h. Step-by-Step Mathematical Derivation:\n• Step 1: v_wave = √(20,000 N / 1.1 kg/m) = √18,181.82 = 134.84 m/s\n• Step 2: v_wave (km/h) = 134.84 × 3.6 = 485.42 km/h ≈ 485 km/h\n• Step 3: V_max = 0.70 × v_wave = 0.70 × 485.42 = 339.8 km/h ≈ 340 km/h"
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1803,7 +1792,7 @@ window.STUDY_DATA = {
             "Reduce the pantograph static uplift force to zero Newtons"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Because permissible train speed is directly bounded by 0.70 × sqrt(T / mu), elevating maximum line speed requires raising the wave propagation velocity v. This is accomplished by increasing mechanical tensile force T (e.g., from 20 kN to 25 kN) or switching to higher-strength, lower-mass contact wire alloys (such as copper-tin CuSn or copper-magnesium CuMg) that reduce linear mass density mu."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1816,7 +1805,7 @@ window.STUDY_DATA = {
             "465.8 km/h"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Given T = 25,000 N and mu = 1.2 kg/m: Wave speed v = sqrt(25,000 / 1.2) = sqrt(20,833.33) = 144.34 m/s. In km/h: v = 144.34 × 3.6 = 519.61 km/h. Applying the 70% operating safety rule: V_max = 0.70 × 519.61 km/h = 363.73 km/h ≈ 363.7 km/h. Step-by-Step Mathematical Derivation:\n• Step 1: v_wave = √(25,000 N / 1.2 kg/m) = √20,833.33 = 144.34 m/s\n• Step 2: v_wave (km/h) = 144.34 × 3.6 = 519.61 km/h\n• Step 3: V_max = 0.70 × 519.61 km/h = 363.73 km/h ≈ 363.7 km/h"
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1829,7 +1818,7 @@ window.STUDY_DATA = {
             "eta = 0.965 (96.5%)"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Total powertrain efficiency is the product of the efficiencies of all series electrical and mechanical conversion stages: eta = eta_transformer × eta_converter × eta_motor × eta_gearbox = 0.97 × 0.98 × 0.95 × 0.98 = 0.8850086 ≈ 0.885 (88.5%). Step-by-Step Mathematical Derivation:\n• Given: η_t = 0.97, η_c = 0.98, η_m = 0.95, η_g = 0.98\n• Formula: η_total = η_t × η_c × η_m × η_g\n• Calculation: η_total = 0.97 × 0.98 × 0.95 × 0.98 = 0.9506 × 0.9310 = 0.88501 ≈ 88.5%"
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1842,7 +1831,7 @@ window.STUDY_DATA = {
             "P_pan = 11.50 MW; Catenary current I = 470 A"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Pantograph input power P_pan = P_wheel / eta_total = 8.0 MW / 0.88501 = 9.0395 MW ≈ 9.04 MW. In a single-phase AC system with line voltage V = 25 kV and power factor cos phi = 0.98, the continuous drawn current is: I = P_pan / (V_line × cos phi) = 9,039,500 W / (25,000 V × 0.98) = 9,039,500 / 24,500 = 368.96 A ≈ 369 A. Step-by-Step Mathematical Derivation:\n• Step 1: P_pan = P_wheel / η_total = 8.0 MW / 0.88501 = 9.0395 MW ≈ 9."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1855,7 +1844,7 @@ window.STUDY_DATA = {
             "It dissipates excess braking kinetic energy as heat inside the coach"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The Four-Quadrant Rectifier (4QS) utilizes active IGBT/SiC pulse-width modulation to convert catenary AC into DC link voltage. It operates across all four voltage-current quadrants, drawing sinusoidal input currents at near-unity power factor, and reverses energy flow seamlessly during regenerative braking to feed braking power back into the catenary grid."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1868,7 +1857,7 @@ window.STUDY_DATA = {
             "To adjust pantograph static uplift force dynamically High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "In a modern AC-DC-AC traction converter, the intermediate DC link capacitor bank acts as an energy reservoir that decouples the single-phase 100 Hz pulsating input rectifier from the three-phase variable-frequency motor inverter, absorbing highfrequency harmonic ripples and maintaining a stiff DC link voltage."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1881,7 +1870,7 @@ window.STUDY_DATA = {
             "Region 1: Diesel prime mover limit; Region 2: Hydraulic torque limit; Region 3: Track cant limit"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "The tractive effort vs speed curve (F-v curve) consists of three regions: Region 1 (0 to base speed v1) is Constant Tractive Effort limited by wheel-rail adhesion coefficient and inverter current limits. Region 2 (v1 to v2) is Constant Power where full inverter voltage is reached, flux is weakened, and tractive effort decays inversely with speed (F = P/v)."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1894,7 +1883,7 @@ window.STUDY_DATA = {
             "Induction motors are restricted exclusively to urban light-rail tramways"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Three-phase induction (asynchronous) motors completely eliminated high-wear mechanical commutators and carbon brushes, delivering high reliability, lower maintenance, and high power density. Modern Permanent-Magnet Synchronous Motors (PMSM) go further by eliminating rotor copper losses, providing 2–4% higher energy efficiency and compact packaging suited for high-speed bogies."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1907,7 +1896,7 @@ window.STUDY_DATA = {
             "Both suspension stages use identical pneumatic air springs mounted directly to the wheel axles"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "A two-stage high-speed bogie suspension divides vibration isolation into two regimes: Primary suspension (steel coil springs, chevron rubber blocks, and hydraulic dampers) connects the wheel axle boxes to the bogie frame, damping high-frequency track shock and controlling axle guidance."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1920,7 +1909,7 @@ window.STUDY_DATA = {
             "To conduct electric return current from the bogie frame to the axle brush"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "At high speeds (300+ km/h), conical wheel treads naturally produce self-excited lateral and yaw hunting oscillations. Horizontal yaw dampers mounted longitudinally between the bogie frame and vehicle body provide crucial viscous damping that elevates the critical hunting speed well above commercial operating velocities, preventing violent vibrations and derailment."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1933,7 +1922,7 @@ window.STUDY_DATA = {
             "Elimination of primary coil suspension springs in favor of rigid steel blocks"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Conventional bogies utilize a heavy intermediate cast or fabricated crossbeam (bolster). Modern high-speed EMUs adopt bolsterless bogies, where pneumatic secondary air springs rest directly on the bogie frame side sills. This eliminates the bolster and associated wear components, reducing bogie weight by 15–20% and simplifying maintenance."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1946,7 +1935,7 @@ window.STUDY_DATA = {
             "The bogie frame can rotate 360 degrees to steer through sharp tramway turnouts"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "In an articulated trainset (such as the French TGV and AGV), each bogie is positioned directly under the articulated coupling connecting two adjacent car bodies. This design prevents jackknifing during derailments, reduces total bogie count (saving tare weight), and eliminates wide aerodynamic inter-car turbulence gaps."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1959,7 +1948,7 @@ window.STUDY_DATA = {
             "High lateral wind pressure causing permanent aerodynamic deformation of the wheel web"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "A wheel flat occurs when wheelset slide protection fails during heavy braking, causing the locked wheel to skid along the rail. The intense friction grinds a localized chord flat onto the wheel tread. When the wheel rotates, this flat spot impacts the rail once per revolution, generating destructive dynamic wheel-rail impact forces and loud acoustic noise, necessitating underfloor wheel-lathe reprofiling."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1972,7 +1961,7 @@ window.STUDY_DATA = {
             "Instantaneous failure of auxiliary inverter cooling fans"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Equivalent conicity characterizes the geometric kinematic steering of conical wheel profiles on rails. As wheel treads wear hollow, equivalent conicity increases significantly. According to Klingel's formula and lateral stability theory, higher conicity drastically reduces the vehicle's critical hunting speed; if the critical speed drops into the commercial operating range, severe hunting instability ensues, creating derailment risks."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1985,7 +1974,7 @@ window.STUDY_DATA = {
             "To circulate cooling oil through the main traction transformer secondary windings"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "TCMS serves as the central electronic brain of a modern EMU. Utilizing redundant communication backbones (Ethernet Train Backbone / Multifunction Vehicle Bus), TCMS orchestrates distributed traction and electro-pneumatic braking commands, supervises doors, HVAC, and converters, and executes real-time diagnostics to support predictive condition-based maintenance."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -1998,7 +1987,7 @@ window.STUDY_DATA = {
             "Vacuum tube triode amplifiers"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Wide bandgap Silicon Carbide (SiC) power semiconductors (MOSFETs and Schottky barrier diodes) represent the cutting edge in modern traction converters. Compared to silicon IGBTs, SiC exhibits dramatically lower switching and conduction losses, operates at higher switching frequencies and temperatures, and reduces converter volume and cooling weight by 30–50%."
         },
         {
           "sheet": "QB: Midterm Exam (50)",
@@ -2011,7 +2000,7 @@ window.STUDY_DATA = {
             "E_k = 2,250 MJ (625.0 kWh) High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment Candidate Answer Recording Sheet Instructions: Mark your selected response (A, B, C, or D) clearly in the corresponding response box below. Q# Selected Option Q1 Score Q# Selected Option [ ] Q26 [ ] Q2 [ ] Q27 [ ] Q3 [ ] Q28 [ ] Q4 [ ] Q29 [ ] Q5 [ ] Q30 [ ] Q6 [ ] Q31 [ ] Q7 [ ] Q32 [ ] Q8 [ ] Q33 [ ] Q9 [ ] Q34 [ ] Q10 [ ] Q35 [ ] Q11 [ ] Q36 [ ] Q12 [ ] Q37 [ ] Q13 [ ] Q38 [ ] Q14 [ ] Q39 [ ] Q15 [ ] Q40 [ ] Q16 [ ] Q41 [ ] Q17 [ ] Q42 [ ] Q18 [ ] Q43 [ ] Q19 [ ] Q44 [ ] Q20 [ ] Q45 [ ] Q21 [ ] Q46 [ ] Q22 [ ] Q47 [ ] Q23 [ ] Q48 [ ] Q24 [ ] Q49 [ ] Q25 [ ] Q50 [ ] EXAMINER VERIFICATION & FINAL TALLY: Examiner Signature & Verification Stamp Score TOTAL SCORE: _______ / 50 Marks High-Speed Railway Engineering • Electric Traction & EMU Architecture —"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة الميدترم (Modernization Midterm QB)."
+          "idea": "Commercial velocity v = 200 / 3.6 = 55.556 m/s. Base train mass m = 450 tonnes = 450,000 kg. Taking into account the rotating inertia factor of wheels, axles, gearboxes, and motor rotors (gamma = 1.06), the effective operational mass is m_eff = 1.06 × 450,000 = 477,000 kg. Kinetic energy E_k = 0.5 × m_eff × v² = 0.5 × 477,000 × (55.556)² = 736,111,111 J ≈ 736.1 MJ. In electrical energy units: E_k = 736.11 MJ / 3.6 MJ/kWh = 204.48 kWh ≈ 204.4 kWh."
         },
         {
           "sheet": "QB 1: Track Geometry (50)",
@@ -2674,7 +2663,7 @@ window.STUDY_DATA = {
             "It is only applicable to steam locomotives operating on flat gradients"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "The slope of the speed/time curve represents acceleration (positive slope) or retardation (negative slope), while the area between the curve and the time axis gives the distance traveled. Tractive effort and energy consumption can also be calculated from it."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2687,7 +2676,7 @@ window.STUDY_DATA = {
             "The speed maintained during the rheostatic acceleration period"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Crest speed (Vm) is the peak or maximum speed reached by a train during its operational run between two stations."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2700,7 +2689,7 @@ window.STUDY_DATA = {
             "Product of crest speed and braking retardation rate"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Average speed (Va) considers only the actual running time between stations (Va = D / t_run), explicitly excluding station stop durations."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2713,7 +2702,7 @@ window.STUDY_DATA = {
             "Schedule speed measures instantaneous speed at scheduled signals"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Schedule speed incorporates the station stop time into the denominator, so Vs = D / (t_run + t_stop). Consequently, schedule speed is always less than average speed."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2726,7 +2715,7 @@ window.STUDY_DATA = {
             "Average speed increases to compensate for the longer stop"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Since average speed depends only on actual running time (which remains constant), Va is unchanged. However, longer stop duration increases total schedule time, reducing schedule speed."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2739,7 +2728,7 @@ window.STUDY_DATA = {
             "Seven regions corresponding to transmission gear ratios"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "The typical electric train speed/time curve comprises 5 parts: (1) Constant acceleration/rheostatic, (2) Acceleration on speed curve, (3) Free running, (4) Coasting, and (5) Braking."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2752,7 +2741,7 @@ window.STUDY_DATA = {
             "The train coasts under pure kinetic inertia"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "During notching-up (0 to t1), external starting resistance is gradually reduced so that armature current and tractive effort remain nearly constant, delivering uniform linear acceleration."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2765,7 +2754,7 @@ window.STUDY_DATA = {
             "Brakes are engaged to smooth out speed transitions"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "After starting resistances are fully cut out at t1, full line voltage is across motors. As speed rises, back-EMF increases, motor current and torque fall, causing acceleration to decrease progressively until t2."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2778,7 +2767,7 @@ window.STUDY_DATA = {
             "Dynamic brakes generate maximum electrical power output"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "During free running (t2 to t3), the train operates at constant speed Vm because tractive effort produced by traction motors exactly equals the resisting forces to motion."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2791,7 +2780,7 @@ window.STUDY_DATA = {
             "Regenerative brakes absorb kinetic energy at a constant rate"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "At t3, power to traction motors is cut off. The train coasts under stored kinetic energy, with speed gradually falling due to mechanical and wind resistance."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2804,7 +2793,7 @@ window.STUDY_DATA = {
             "It allows traction transformers to cool down between stations"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Coasting utilizes the train's momentum to cover distance without drawing electrical power from the catenary, thereby lowering the specific energy consumption."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2817,7 +2806,7 @@ window.STUDY_DATA = {
             "Catenary supply voltage level"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "At t4, brakes are applied to bring the train to rest at t5. Retardation is determined by allowable brake shoe/disc friction or electrical braking limits."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2830,7 +2819,7 @@ window.STUDY_DATA = {
             "Dynamic uplift forces reduce wheel-rail contact area"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "In addition to linear acceleration of the train body, rotating components (wheels, axles, armatures, gears) must undergo rotational acceleration, making the effective mass Me roughly 8% to 15% greater than stationary dead mass M."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2843,7 +2832,7 @@ window.STUDY_DATA = {
             "40% to 50%"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Standard railway mechanics empirical data establishes that effective accelerating mass Me is typically 8% to 15% higher than dead mass M."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2856,7 +2845,7 @@ window.STUDY_DATA = {
             "Run time is assumed to be infinite"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "The simplified trapezoidal speed/time curve replaces the complex 5-stage profile with constant acceleration alpha, constant crest speed Vm, and constant braking retardation beta."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2869,7 +2858,7 @@ window.STUDY_DATA = {
             "For mountain railways operating exclusively on rack-and-pinion tracks"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Quadrilateral diagrams better approximate short suburban runs where the train rarely reaches free running, spending most of its run accelerating along the speed curve and coasting."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2882,7 +2871,7 @@ window.STUDY_DATA = {
             "RPM or rad/s^2"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "In practical train movement derivations, acceleration alpha and retardation beta are expressed in km/h/s or converted to standard m/s^2 (where 1 km/h/s = 5/18 m/s^2 = 0.2778 m/s^2)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2895,7 +2884,7 @@ window.STUDY_DATA = {
             "t1 = alpha / (2 * Vm)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Since alpha = Vm / t1 (where Vm is in km/h and alpha is in km/h/s), the acceleration time is directly t1 = Vm / alpha seconds."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2908,7 +2897,7 @@ window.STUDY_DATA = {
             "D = Vm^2 / (2 * alpha * beta)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Integrating area of trapezium: D (in km) = (1/3600) * [ 0.5*Vm*t1 + Vm*t2 + 0.5*Vm*t3 ] = (Vm / 3600) * [ t - 0.5*Vm*(1/alpha + 1/beta) ]."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2921,7 +2910,7 @@ window.STUDY_DATA = {
             "K = 1 / (alpha + beta)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "In trapezoidal calculations, K is defined as K = 0.5 * (1/alpha + 1/beta) or (alpha + beta) / (2 * alpha * beta), simplifying the quadratic equation for Vm."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2934,7 +2923,7 @@ window.STUDY_DATA = {
             "60.0 km/h"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Solution: Va = 36 km/h = 10 m/s. Actual run time t = 2000/10 = 200 s. Convert rates: alpha = 1.8*(5/18) = 0.5 m/s^2; beta = 3.6*(5/18) = 1.0 m/s^2. K = (0.5+1.0)/(2*0.5*1.0) = 1.5. Solve K*Vm^2 - t*Vm + D = 0 => 1.5*Vm^2 - 200*Vm + 2000 = 0 => Vm = 11 m/s = 39.6 km/h."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2947,7 +2936,7 @@ window.STUDY_DATA = {
             "300 seconds"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Solution: Distance D = 2 km = 2000 m. Average speed Va = 36 km/h = 10 m/s. Running time t = D / Va = 2000 / 10 = 200 seconds."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2960,7 +2949,7 @@ window.STUDY_DATA = {
             "Divide by 3600"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "1 km/h = 1000 m / 3600 s = 5/18 m/s. Therefore, 1 km/h/s = (5/18) m/s^2 = 0.2778 m/s^2."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2973,7 +2962,7 @@ window.STUDY_DATA = {
             "2.0 m/s^2"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "beta = 3.6 * (5/18) = 1.0 m/s^2."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2986,7 +2975,7 @@ window.STUDY_DATA = {
             "2.25"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "K = (alpha + beta) / (2 * alpha * beta) = (0.5 + 1.0) / (2 * 0.5 * 1.0) = 1.5 / 1.0 = 1.5."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -2999,7 +2988,7 @@ window.STUDY_DATA = {
             "175 seconds"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Solution: Schedule speed Vs = 36 km/h = 10 m/s. Schedule total time = D / Vs = 1500 / 10 = 150 seconds. Actual running time t = Schedule time - Stop time = 150 - 25 = 125 seconds."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3012,7 +3001,7 @@ window.STUDY_DATA = {
             "18.0 m/s (64.8 km/h)"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Solution: Va = D / t = 1500 / 125 = 12 m/s = 12 * 3.6 = 43.2 km/h."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3025,7 +3014,7 @@ window.STUDY_DATA = {
             "20 m/s (72.0 km/h)"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Vm = 1.25 * Va = 1.25 * 12 = 15 m/s = 15 * 3.6 = 54 km/h."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3038,7 +3027,7 @@ window.STUDY_DATA = {
             "2.50"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "K = (1500 / 15^2) * (1.25 - 1) = (1500 / 225) * 0.25 = 6.667 * 0.25 = 1.667 (5/3)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3051,7 +3040,7 @@ window.STUDY_DATA = {
             "3.0 km/h/s"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Solution: K = 0.5*(1/alpha + 1/beta) => 5/3 = 0.5*(1/alpha + 6/5) => 10/3 = 1/alpha + 1.2 => 1/alpha = 3.333 - 1.2 = 2.133 => alpha = 0.46875 m/s^2 = 0.47 * (18/5) = 1.7 km/h/s."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3064,7 +3053,7 @@ window.STUDY_DATA = {
             "50.2 km/h"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Solution: alpha = 0.5 m/s^2, beta = 1.0 m/s^2 => K = 1.5. Vm^2 = (D/K)*(Vm/Va - 1) = (1500/1.5)*(0.25) = 250 => Vm = 15.8 m/s. Va = 15.8/1.25 = 12.6 m/s. Actual time t = 1500/12.6 = 119 s. Schedule time = 119 + 21 = 140 s. Schedule speed Vs = 1500/140 = 10.7 m/s = 38.5 km/h."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3077,7 +3066,7 @@ window.STUDY_DATA = {
             "D = (V1 + V2) / (t1 + t2 + t3)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "The distance under a quadrilateral curve is the sum of triangle OAD (0.5*V1*t1), trapezium ABED (0.5*(V1+V2)*t2), and triangle BCE (0.5*V2*t3)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3090,7 +3079,7 @@ window.STUDY_DATA = {
             "V1 is motor RPM and V2 is wheel linear velocity"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "V1 is the speed at the completion of motor acceleration (point A), while V2 is the reduced speed at the end of coasting just before brakes are applied (point B)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3103,7 +3092,7 @@ window.STUDY_DATA = {
             "2.5 km/h/s"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "alpha = V1 / t1 = 45 km/h / 30 s = 1.5 km/h/s."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3116,7 +3105,7 @@ window.STUDY_DATA = {
             "25 seconds"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "t3 = V2 / beta = 50 km/h / 2.5 km/h/s = 20 seconds."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3129,7 +3118,7 @@ window.STUDY_DATA = {
             "Increases stop duration automatically"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Higher acceleration reaches crest speed faster, reducing time spent accelerating and thus shortening total run time, which elevates schedule speed."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3142,7 +3131,7 @@ window.STUDY_DATA = {
             "Eliminates train resistance forces completely"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Kinetic energy stored in the train scales with Vm^2. Achieving a higher crest speed requires substantially more energy input from traction motors."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3155,7 +3144,7 @@ window.STUDY_DATA = {
             "75 km/h"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Vm = alpha * t1 = 2.0 km/h/s * 25 s = 50 km/h."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3168,7 +3157,7 @@ window.STUDY_DATA = {
             "2000 m (2.0 km)"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Distance D = area of triangle = 0.5 * base * height = 0.5 * 100 s * 20 m/s = 1000 meters = 1.0 km."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3181,7 +3170,7 @@ window.STUDY_DATA = {
             "K is quadrupled"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "If alpha' = 2*alpha and beta' = 2*beta, then K' = 0.5 * (1/(2*alpha) + 1/(2*beta)) = 0.5 * K, so K is halved."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3194,7 +3183,7 @@ window.STUDY_DATA = {
             "The structural compressive yield strength of steel rails"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Tractive effort (T.E.) is the net propulsive force exerted at the contact rims between driving wheels and running rails to move the locomotive and trailing coaches."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3207,7 +3196,7 @@ window.STUDY_DATA = {
             "T.E. = Fa * Fr / Fg"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "On a level track (gradient Fg = 0), the total tractive effort required equals the linear acceleration force (Fa) plus total train resistance (Fr)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3220,7 +3209,7 @@ window.STUDY_DATA = {
             "T.E. = (Fa + Fr) / Fg"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "When ascending a gradient, gravity opposes motion, adding a positive gravity force component Fg. Thus, T.E. = Fa + Fg + Fr."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3233,7 +3222,7 @@ window.STUDY_DATA = {
             "T.E. = Fa * Fg + Fr"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "On a descending gradient, gravity assists motion along the slope, reducing required tractive effort by Fg. Thus, T.E. = Fa - Fg + Fr."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3246,7 +3235,7 @@ window.STUDY_DATA = {
             "Fa = M * g * a"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "According to Newton's second law, linear acceleration force for dead mass M is Fa = M * a."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3259,7 +3248,7 @@ window.STUDY_DATA = {
             "Tare mass Mt"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Because rotating parts (wheels, axles, armatures, gears) require angular acceleration, effective mass Me must be used: Fa = Me * a."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3272,7 +3261,7 @@ window.STUDY_DATA = {
             "Fa = 3600 * Me * alpha"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Fa = (1000 * Me kg) * (1000 / 3600 m/s^2) * alpha = (1000000 / 3600) * Me * alpha = 277.78 * Me * alpha Newtons."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3285,7 +3274,7 @@ window.STUDY_DATA = {
             "(1000 kg) / (9.81 m/s^2)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Converting Me from tonnes to kg (x1000) and alpha from km/h/s to m/s^2 (x1000/3600) yields 1000 * 1000 / 3600 = 277.777... = 277.8."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3298,7 +3287,7 @@ window.STUDY_DATA = {
             "Coupler draft gear springs"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "All rotating assemblies—wheelsets, axles, motor rotors/armatures, and pinions/gears—possess rotational inertia that absorbs kinetic energy during acceleration."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3311,7 +3300,7 @@ window.STUDY_DATA = {
             "400 tonnes"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Me = M * 1.10 = 300 * 1.10 = 330 tonnes."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3324,7 +3313,7 @@ window.STUDY_DATA = {
             "180,000 N"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Fa = 277.8 * Me * alpha = 277.8 * 220 * 1.5 = 91,674 N = 91.67 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3337,7 +3326,7 @@ window.STUDY_DATA = {
             "111.12 kN"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Fa = 277.8 * 100 * 2.0 = 55,560 N = 55.56 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3350,7 +3339,7 @@ window.STUDY_DATA = {
             "T.E. = 2 * T / (eta * G * D)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Derivation: Torque at pinion shaft T = F * (P/2) => F = 2T/P. Tractive effort at wheel rim T.E. = eta * F * (d / D) = eta * (2T/P) * (d/D) = 2 * eta * T * (d/P) / D = 2 * eta * T * (G / D)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3363,7 +3352,7 @@ window.STUDY_DATA = {
             "G = P * d / D"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Gear ratio G is defined as the ratio of axle gear wheel diameter (or teeth count) 'd' to motor pinion diameter (or teeth count) 'P'."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3376,7 +3365,7 @@ window.STUDY_DATA = {
             "F = 0.5 * T * P"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Torque T = Force * radius = F * (P / 2). Rearranging gives pinion tangential force F = 2T / P."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3389,7 +3378,7 @@ window.STUDY_DATA = {
             "Quadruples tractive effort"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Since T.E. = 2 * eta * T * (G / D), driving wheel diameter D is in the denominator. A larger wheel diameter reduces the rim tractive effort for a given motor torque."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3402,7 +3391,7 @@ window.STUDY_DATA = {
             "Eliminates mechanical gear losses"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "A higher gear ratio G multiplies motor torque to the axle, proportionally increasing tractive effort T.E. at the wheel rim."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3415,7 +3404,7 @@ window.STUDY_DATA = {
             "21.6 kN"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "T.E. = 2 * eta * T * (G / D) = 2 * 0.90 * 1500 * (4.0 / 1.0) = 1.8 * 1500 * 4 = 10,800 N = 10.8 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3428,7 +3417,7 @@ window.STUDY_DATA = {
             "20.0 kN"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "T.E.' = 2 * 0.90 * 1500 * (5.0 / 1.0) = 1.8 * 1500 * 5 = 13,500 N = 13.5 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3441,7 +3430,7 @@ window.STUDY_DATA = {
             "Track gauge width"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Torque required for angular acceleration is T_rot = I * alpha_rot, where I is the moment of inertia of the rotating wheelsets and motor armatures."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3454,7 +3443,7 @@ window.STUDY_DATA = {
             "Track gauge width divided by rail height"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Percentage gradient (% G) expresses the vertical rise per 100 meters of track slope distance: % G = (BC / AC) * 100 = 100 * sin(theta)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3467,7 +3456,7 @@ window.STUDY_DATA = {
             "Fg = M * g / sin(theta)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Resolving the weight vector W = Mg along the track incline yields Fg = Mg * sin(theta)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3480,7 +3469,7 @@ window.STUDY_DATA = {
             "Fg = 980 * M * G"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Since sin(theta) = G / 100, Fg = M * g * (G / 100) = (9.8 / 100) * M * G = 9.8 * 10^-2 * M * G Newtons."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3493,7 +3482,7 @@ window.STUDY_DATA = {
             "Fg = 980 * M * G"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Substituting 1 tonne = 1000 kg: Fg = 9.8 * 10^-2 * (1000 * M) * G = 98 * M * G Newtons."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3506,7 +3495,7 @@ window.STUDY_DATA = {
             "58.8 kN"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Fg = 98 * M * G = 98 * 300 * 1.0 = 29,400 N = 29.4 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3519,7 +3508,7 @@ window.STUDY_DATA = {
             "+156.8 kN"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "On a descending gradient, gravity assists train motion: Fg = -98 * M * G = -98 * 400 * 2.0 = - 78,400 N = -78.4 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3532,7 +3521,7 @@ window.STUDY_DATA = {
             "Catenary friction and pantograph drag"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Train resistance comprises mechanical resistance (friction between wheels, axle bearings, track elements) and wind/aerodynamic resistance."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3545,7 +3534,7 @@ window.STUDY_DATA = {
             "Inversely proportional to axle load"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Mechanical resistance (bearing friction, track wave action) is largely independent of speed but scales linearly with train weight."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3558,7 +3547,7 @@ window.STUDY_DATA = {
             "Varies as the cube of train speed (v^3)"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Aerodynamic resistance follows fluid drag mechanics, varying directly as the square of vehicle velocity relative to air (v^2)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3571,7 +3560,7 @@ window.STUDY_DATA = {
             "Fr = 277.8 * M * r Newtons"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Specific resistance r is force per unit mass. Total train resistance is simply Fr = M * r Newtons."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3584,7 +3573,7 @@ window.STUDY_DATA = {
             "20.0 kN"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Fr = M * r = 250 tonnes * 40 N/tonne = 10,000 N = 10.0 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3597,7 +3586,7 @@ window.STUDY_DATA = {
             "P = Ft * v / 3600 Watts"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Power is the rate of doing work: Power = Force * Velocity = Ft * v Watts."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3610,7 +3599,7 @@ window.STUDY_DATA = {
             "P_motor = eta / (Ft * v)"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Accounting for mechanical gear losses (eta < 1.0), motor output power must exceed axle output power: P_motor = (Ft * v) / eta."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3623,7 +3612,7 @@ window.STUDY_DATA = {
             "2000 kW"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Power = Ft * v = 50,000 N * 20 m/s = 1,000,000 W = 1000 kW = 1.0 MW."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3636,7 +3625,7 @@ window.STUDY_DATA = {
             "1200.0 kW"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "P_motor = P_axle / eta = 1,000,000 W / 0.95 = 1,052,631.5 W = 1052.6 kW = 1.053 MW."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3649,7 +3638,7 @@ window.STUDY_DATA = {
             "150.0 kN"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Solution: Fa = 277.8 * 220 * 1.0 = 61,116 N. Fg = 98 * 200 * 1.5 = 29,400 N. Fr = 200 * 50 = 10,000 N. Total T.E. = Fa + Fg + Fr = 61,116 + 29,400 + 10,000 = 100,516 N = 100.52 kN."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3662,7 +3651,7 @@ window.STUDY_DATA = {
             "88.5%"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Percentage Fa = (61,116 / 100,516) * 100 = 60.8%."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3675,7 +3664,7 @@ window.STUDY_DATA = {
             "Motor efficiency drops to zero"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "At constant crest speed Vm, acceleration alpha = 0, so Fa = 0. Tractive effort required reduces to matching train resistance Fr."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3688,7 +3677,7 @@ window.STUDY_DATA = {
             "Air brakes engage automatically"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "If descending gravity force Fg exceeds train resistance Fr during coasting, net force is positive, causing natural acceleration down the grade."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3701,7 +3690,7 @@ window.STUDY_DATA = {
             "Wheel tread conicity resistance"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Because aerodynamic resistance scales with v^2, wind drag dominates total train resistance at high speeds (over 80% of total resistance at 300 km/h)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3714,7 +3703,7 @@ window.STUDY_DATA = {
             "E = Fg * r / eta"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Energy output is mechanical work done at driving axle rims: Energy = Power * time = Tractive Effort * Distance (E = Ft * D)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3727,7 +3716,7 @@ window.STUDY_DATA = {
             "E = (Ft + Ft') / (t1 + t2)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Energy output equals energy during acceleration period (Ft * area OAD = Ft * 0.5 * Vm * t1) plus energy during free running (Ft' * area ABED = Ft' * Vm * t2)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3740,7 +3729,7 @@ window.STUDY_DATA = {
             "Battery standby storage capacity"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Energy consumption represents the total electrical energy drawn from the catenary power supply into the train's traction powertrain."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3753,7 +3742,7 @@ window.STUDY_DATA = {
             "Energy Consumption = Output * 3600"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Electrical input energy exceeds mechanical axle output due to electrical motor losses (eta_motor) and mechanical gear losses (eta_gear)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3766,7 +3755,7 @@ window.STUDY_DATA = {
             "9.81 J"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "1 Watt-hour = 1 Watt * 3600 seconds = 3600 Joules (3.6 kJ)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3779,7 +3768,7 @@ window.STUDY_DATA = {
             "Transformer capacity per passenger car"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Specific energy output normalizes energy output by train mass (tonnes) and route distance (km), measured in Wh/(tonne·km)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3792,7 +3781,7 @@ window.STUDY_DATA = {
             "Kilowatts drawn per passenger seat"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Specific Energy Consumption (S.E.C.) measures total electrical energy input per unit train mass per unit distance traveled, expressed in Wh/(tonne·km)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3805,7 +3794,7 @@ window.STUDY_DATA = {
             "Specific Energy Consumption = 1 / Specific Energy Output"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "S.E.C. equals Specific Energy Output divided by overall efficiency eta of traction motors and reduction gearing."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3818,7 +3807,7 @@ window.STUDY_DATA = {
             "100 to 120 Wh/tonne.km"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Mainline services feature long inter-station runs and long free-running periods, resulting in a low S.E.C. of 20 to 30 Wh/(tonne·km)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3831,7 +3820,7 @@ window.STUDY_DATA = {
             "150 to 200 Wh/tonne.km"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Urban and suburban services involve frequent starting, rapid acceleration, short inter-station distances, and frequent braking, elevating S.E.C. to 50–60 Wh/(tonne·km)."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3844,7 +3833,7 @@ window.STUDY_DATA = {
             "Urban catenaries operate at higher AC voltages"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "In suburban services, energy spent accelerating kinetic energy is repeatedly dissipated during frequent station stops rather than being maintained in long free-running periods."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3857,7 +3846,7 @@ window.STUDY_DATA = {
             "Quadruples S.E.C."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Greater distance between stops allows longer coasting and free-running, spreading initial acceleration energy over more kilometers and lowering S.E.C."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3870,7 +3859,7 @@ window.STUDY_DATA = {
             "Cause motor overheating and shutdown"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Higher acceleration and braking rates reach target speeds faster, allowing a lower crest speed Vm and longer coasting period for the same schedule time, which reduces S.E.C."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3883,7 +3872,7 @@ window.STUDY_DATA = {
             "Eliminates train mechanical resistance"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Ascending gradients require additional tractive effort Fg = 98 * M * G to lift train mass, directly increasing electrical energy input and S.E.C."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3896,7 +3885,7 @@ window.STUDY_DATA = {
             "Low starting current with zero starting torque"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Traction motors must deliver exceptionally high starting torque to overcome static train inertia, starting resistance, and initial acceleration demands."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3909,7 +3898,7 @@ window.STUDY_DATA = {
             "Synchronous fixed-frequency characteristic"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "A series speed-torque characteristic automatically develops heavy torque at low starting speeds and reduces torque as train momentum builds, matching railway kinematic requirements."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3922,7 +3911,7 @@ window.STUDY_DATA = {
             "Catenary dropper auto-tensioning"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Regenerative braking allows traction motors to act as generators during braking, feeding electrical energy back to the catenary grid to reduce net S.E.C."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3935,7 +3924,7 @@ window.STUDY_DATA = {
             "Unlimited weight and maximum external dimensions"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Traction motors are mounted on bogies or axle frames subjected to severe dynamic impact shocks and vibrations, requiring rugged mechanical construction, minimal weight, and compact envelopes."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3948,7 +3937,7 @@ window.STUDY_DATA = {
             "Constant high-temperature steam injection"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Under-chassis traction motors operate in harsh environmental conditions, requiring robust sealing against dust, moisture, rain, snow, and flying ballast stones."
         },
         {
           "sheet": "QB 2: Train Movement (100)",
@@ -3961,7 +3950,7 @@ window.STUDY_DATA = {
             "Using light rails with low starting tractive effort and unballasted subgrades"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Train Movement (QB 2)."
+          "idea": "Combining high-efficiency traction drives, regenerative braking energy recovery, optimized speed-time coasting profiles, rapid acceleration, and aerodynamic streamlining minimizes specific energy consumption while maximizing railway throughput."
         }
       ]
     },
@@ -7903,1183 +7892,6 @@ window.STUDY_DATA = {
       ],
       "driveFolder": "https://drive.google.com/drive/folders/1-ueh3POilJN89bcaVGRakjtXkbH2m06P",
       "examDate": "2027-01-13T10:00:00+02:00"
-    },
-    {
-      "id": "diesel-injection",
-      "title": "مضخات وحاقنات وقود الديزل",
-      "enTitle": "Diesel Injection Pumps & Injectors",
-      "code": "DIE-301 • شعبة ميكانيكا • الأربعاء 30 ديسمبر 2026",
-      "color": "#b45309",
-      "colorDark": "#78350f",
-      "colorSoft": "rgba(180, 83, 9, 0.12)",
-      "status": "ready",
-      "badge": "شعبة ميكانيكا • 24 سؤال تفاعلي",
-      "subtitle": "مادة شعبة ميكانيكا (بالتوازي مع Modernization لشعبة كهرباء — نفس معاد الامتحان الأربعاء 30 ديسمبر 2026، 10:00 ص – 12:00 م) • أنظمة حقن الوقود، أنواع المضخات، الفلاتر والمسائل المحلولة.",
-      "iconType": "gear",
-      "examDate": "2026-12-30T10:00:00+02:00",
-      "driveFolder": "https://drive.google.com/drive/folders/12JtYTN6wpYYjPudNwKQd_F0cS2T154re",
-      "headlineDocs": [
-        {
-          "id": "die-final-rev",
-          "title": "Diesel Final Revision (20 Pages)",
-          "meta": "PDF • 819 KB • 20 صفحة • المراجعة النهائية الشاملة",
-          "badge": "مراجعة نهائية",
-          "pdfUrl": "files/diesel-injection/diesel_final_rev.pdf",
-          "thumb": "assets/previews/die_final_rev.jpg",
-          "pages": 20
-        },
-        {
-          "id": "die-gimini-rev",
-          "title": "Diesel Fuel Injection — Final Revision",
-          "meta": "PDF • 197 KB • 10 صفحات • ملخص وجداول المقارنة",
-          "badge": "ملخص المقارنات",
-          "pdfUrl": "files/diesel-injection/diesel_gimini_rev.pdf",
-          "thumb": "assets/previews/die_gimini_rev.jpg",
-          "pages": 10
-        },
-        {
-          "id": "die-comparisons",
-          "title": "تجميع صور ومقارنات الامتحان",
-          "meta": "PDF • 656 KB • 6 صفحات • ورقة المراجعة السريعة",
-          "badge": "مقارنات سريعة",
-          "pdfUrl": "files/diesel-injection/diesel_comparisons.pdf",
-          "thumb": "assets/previews/die_comparisons.jpg",
-          "pages": 6
-        }
-      ],
-      "lectures": [
-        {
-          "id": "die-l1",
-          "num": "1",
-          "title": "Lecture 1 — Introduction to Diesel Fuel Injection Systems",
-          "ar": "مقدمة أنظمة حقن الديزل ودورة الأشواط الأربعة",
-          "size": "2.91 MB",
-          "pdfUrl": "files/diesel-injection/diesel_l1.pdf",
-          "thumb": "assets/previews/die_l1.jpg",
-          "pages": 10
-        },
-        {
-          "id": "die-l2",
-          "num": "2",
-          "title": "Lecture 2 — Fuel Supply & Filtration Systems",
-          "ar": "دائرة إمداد الوقود والفلاتر والضغوط",
-          "size": "3.51 MB",
-          "pdfUrl": "files/diesel-injection/diesel_l2.pdf",
-          "thumb": "assets/previews/die_l2.jpg",
-          "pages": 10
-        },
-        {
-          "id": "die-pump-types",
-          "num": "3",
-          "title": "Types of Fuel Injection Pumps (PDF)",
-          "ar": "أهم جزء في الفاينال: أنواع مضخات الحقن بالتفصيل",
-          "size": "7.00 MB",
-          "pdfUrl": "files/diesel-injection/diesel_pump_types.pdf",
-          "thumb": "assets/previews/die_pump_types.jpg",
-          "pages": 15
-        },
-        {
-          "id": "die-pumps-deck",
-          "num": "4",
-          "title": "Diesel Fuel Injection Pumps Deck",
-          "ar": "عرض شرح In-line وDistributor وCommon Rail",
-          "size": "1.79 MB",
-          "pdfUrl": "files/diesel-injection/diesel_pumps_deck.pdf",
-          "thumb": "assets/previews/die_pumps_deck.jpg",
-          "pages": 14
-        },
-        {
-          "id": "die-system-slides",
-          "num": "5",
-          "title": "Fuel Injection System (Slides)",
-          "ar": "شرائح أنظمة الحقن الهوائي والصلب والكاربراتير",
-          "size": "2.75 MB",
-          "pdfUrl": "files/diesel-injection/diesel_system_slides.pdf",
-          "thumb": "assets/previews/die_system_slides.jpg",
-          "pages": 50
-        },
-        {
-          "id": "die-survey-summary",
-          "num": "6",
-          "title": "DieselSurvey Summary",
-          "ar": "ملخص مختصر للأنواع الخمسة ومميزاتها وعيوبها",
-          "size": "36 KB",
-          "pdfUrl": "files/diesel-injection/diesel_survey_summary.pdf",
-          "thumb": "assets/previews/die_survey_summary.jpg",
-          "pages": 6
-        }
-      ],
-      "assignments": [
-        {
-          "id": "die-sheet3",
-          "num": "S3",
-          "title": "Tutorial Sheet 03 (Lecture_03_Sheet_v1.pdf)",
-          "ar": "مسألة أداء مضخة الحقن وضغط فتح الحاقن",
-          "size": "83 KB",
-          "pdfUrl": "files/diesel-injection/diesel_sheet3.pdf",
-          "thumb": "assets/previews/die_sheet3.jpg",
-          "pages": 1
-        },
-        {
-          "id": "die-sheet2-solved",
-          "num": "S2",
-          "title": "Tutorial Sheet 02 — Solved (حل المسألتين)",
-          "ar": "حل مسألة الفلاتر + قدرة مضخة التغذية",
-          "size": "40 KB",
-          "pdfUrl": "files/diesel-injection/diesel_sheet2_solved.docx"
-        },
-        {
-          "id": "die-sheet2-unsolved",
-          "num": "S2",
-          "title": "Tutorial Sheet 02 — Unsolved (مسألتين مش محلولين)",
-          "ar": "للتدريب قبل النظر للحل",
-          "size": "35 KB",
-          "pdfUrl": "files/diesel-injection/diesel_sheet2_unsolved.docx"
-        },
-        {
-          "id": "die-notes",
-          "num": "N",
-          "title": "Diesel Injection Notes (DOCX)",
-          "ar": "أعطال مضخة الحقن ومقارنتها بمضخة الوقود",
-          "size": "30 KB",
-          "pdfUrl": "files/diesel-injection/diesel_notes.docx"
-        }
-      ],
-      "formulas": [
-        {
-          "tag": "Sheet 02 • Filters & Feed Pump",
-          "title": "قوانين الفلاتر وقدرة مضخة التغذية",
-          "items": [
-            {
-              "en": "Filter Pressure Drop (Direct Proportionality)",
-              "name": "هبوط الضغط في الفلتر (تناسب طردي)",
-              "eq": "ΔP₂ = ΔP₁ × (Q₂ / Q₁)"
-            },
-            {
-              "en": "Theoretical Pump Flow Rate",
-              "name": "التدفق النظري للمضخة",
-              "eq": "Qth = Vd × N  (cm³/min → L/h)"
-            },
-            {
-              "name": "التدفق الفعلي للمضخة",
-              "eq": "Qactual = ηv × Qth"
-            },
-            {
-              "en": "Hydraulic Power",
-              "name": "القدرة الهيدروليكية",
-              "eq": "Ph = ΔP (Pa) × Qactual (m³/s)"
-            },
-            {
-              "name": "قدرة العمود المطلوبة",
-              "eq": "Pshaft = Ph / ηo"
-            }
-          ]
-        },
-        {
-          "tag": "Sheet 03 • Injection Pump & Injector",
-          "title": "قوانين مضخة الحقن وضغط فتح الرشاش",
-          "items": [
-            {
-              "name": "مساحة مقطع المكبس (Plunger)",
-              "eq": "A = π × d² / 4"
-            },
-            {
-              "name": "الإزاحة النظرية لكل شوط",
-              "eq": "Vth = A × s"
-            },
-            {
-              "name": "قوة الشد المبدئي للسوستة",
-              "eq": "Fpreload = k × x₀"
-            },
-            {
-              "name": "ضغط فتح الحاقن (الرشاش)",
-              "eq": "Popening = Fpreload / Aneedle"
-            }
-          ]
-        }
-      ],
-      "questions": [
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "What enters the cylinder during the Intake stroke of a diesel engine?",
-          "options": [
-            "Air-fuel mixture",
-            "Fresh air ONLY",
-            "Diesel fuel vapor only",
-            "Exhaust gas"
-          ],
-          "ans": 1,
-          "idea": "في محرك الديزل بيدخل هواء فقط في شوط السحب، والوقود بيتحقن بعد الانضغاط."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "What is the typical compression ratio range for a diesel engine?",
-          "options": [
-            "6:1 – 8:1",
-            "8:1 – 12:1",
-            "14:1 – 22:1",
-            "30:1 – 40:1"
-          ],
-          "ans": 2,
-          "idea": "نسبة انضغاط الديزل عالية (14:1 إلى 22:1) عشان توصل الحرارة 700–900 م° للاشتعال الذاتي."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "What is the typical Start of Injection (SOI) timing in a diesel engine?",
-          "options": [
-            "10°–30° BTDC",
-            "50°–70° ATDC",
-            "180° BDC",
-            "90° ATDC"
-          ],
-          "ans": 0,
-          "idea": "الحقن بيبدأ قبل النقطة الميتة العليا (BTDC) بـ 10° إلى 30° عشان يلحق يختلط ويشتعل."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "What is the effect of ADVANCED (too early) injection timing?",
-          "options": [
-            "Black smoke and low peak pressure",
-            "Higher NOx emissions and engine knocking",
-            "Lower combustion temperature",
-            "Incomplete combustion only"
-          ],
-          "ans": 1,
-          "idea": "التقديم الزيادة بيرفع الحرارة والضغط فيسبب طرق (Knocking) ويزود NOx."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "What is the effect of RETARDED (too late) injection timing?",
-          "options": [
-            "Black smoke, lower efficiency, and higher fuel consumption",
-            "Engine knocking and high NOx",
-            "Higher thermal efficiency",
-            "Easier cold starting"
-          ],
-          "ans": 0,
-          "idea": "التأخير الزيادة بيطلع دخان أسود ويقلل الكفاءة ويزوّد استهلاك الوقود."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "What does 'Cetane Number' measure for diesel fuel (typical range 45–55)?",
-          "options": [
-            "Fuel viscosity",
-            "Ignition quality rating",
-            "Water content",
-            "Sulfur content"
-          ],
-          "ans": 1,
-          "idea": "رقم السيتان بيقيس جودة الاشتعال الذاتي لوقود الديزل (45–55)."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "What is the typical compression air temperature in a diesel engine?",
-          "options": [
-            "150–250 °C",
-            "300–450 °C",
-            "700–900 °C",
-            "1500–2000 °C"
-          ],
-          "ans": 2,
-          "idea": "الهواء المضغوط بيوصل 30–50 bar وحرارة 700–900 °C."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "Which of the following is NOT one of the 4 main functions of a fuel injection system?",
-          "options": [
-            "Fuel metering",
-            "Fuel pressurization",
-            "Fuel atomization",
-            "Generating spark ignition"
-          ],
-          "ans": 3,
-          "idea": "الديزل مفيهوش شرارة (Spark Ignition)؛ هو اشتعال بالضغط."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "tf",
-          "q": "One full 4-stroke diesel engine cycle equals 720° crank angle (2 revolutions).",
-          "options": [
-            "True",
-            "False"
-          ],
-          "ans": 0,
-          "idea": "الدورة الرباعية 4 أشواط × 180° = 720° (لفتين للكرنك)."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "What is the typical micron rating of the Secondary (Fine) fuel filter?",
-          "options": [
-            "2–10 μm",
-            "50–150 μm",
-            "200–500 μm",
-            "1–2 mm"
-          ],
-          "ans": 0,
-          "idea": "الفلتر الثانوي الدقيق بيحجز الشوائب الصغيرة من 2 إلى 10 ميكرون بكفاءة > 98%."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "What is the main function of the Primary Filter (Water Separator)?",
-          "options": [
-            "Increase fuel pressure to 2000 bar",
-            "Remove water and large particles (50–150 μm)",
-            "Control injection timing",
-            "Atomize fuel droplets"
-          ],
-          "ans": 1,
-          "idea": "الفلتر الابتدائي بيفصل المية والجزيئات الكبيرة (50–150 μm) قبل مضخة الحقن."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "Typically, the feed pump flow rate should be how many times the engine fuel consumption?",
-          "options": [
-            "0.5 times",
-            "1 time exactly",
-            "2–4 times",
-            "20–30 times"
-          ],
-          "ans": 2,
-          "idea": "لازم مضخة التغذية تضخ 2–4 أضعاف استهلاك المحرك للتبريد والتزييت والضمان."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "What is the typical low-pressure supply line pressure from the feed pump?",
-          "options": [
-            "0.1–0.5 bar",
-            "30–50 bar",
-            "200–500 bar",
-            "1500–2500 bar"
-          ],
-          "ans": 0,
-          "idea": "خط الضغط المنخفض من مضخة التغذية حوالي 0.1–0.5 bar (وفي بعض الأنظمة لحد 2–5 bar)."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "tf",
-          "q": "Excess fuel from the injection system returns to the fuel tank through the return line.",
-          "options": [
-            "True",
-            "False"
-          ],
-          "ans": 0,
-          "idea": "صح — الوقود الفائض بيرجع للتانك عبر خط الراجع (Return Line)."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "Which injection pump has one separate plunger-and-barrel element for each cylinder arranged in a straight line?",
-          "options": [
-            "In-line (Jerk) pump",
-            "Distributor (Rotary) pump",
-            "Common Rail (CRDI)",
-            "Vane transfer pump"
-          ],
-          "ans": 0,
-          "idea": "مضخة الصف (In-line) فيها عنصر ضخ (مكبس وأسطوانة) لكل سلندر."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "In an In-line pump, what controls the fuel quantity delivered per stroke?",
-          "options": [
-            "Water separator drain",
-            "Helical groove on the plunger rotated by the control rack",
-            "Air intake valve",
-            "Exhaust temperature"
-          ],
-          "ans": 1,
-          "idea": "المجرى الحلزوني (Helix) على المكبس بيلف عن طريق الجريدة المسننة (Control Rack) لتحديد كمية الوقود."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "Which pump uses a single rotating and reciprocating plunger to distribute fuel to all cylinders in firing order?",
-          "options": [
-            "In-line pump",
-            "Distributor (Rotary) pump",
-            "Unit Pump System (UPS)",
-            "High-pressure rail"
-          ],
-          "ans": 1,
-          "idea": "المضخة الدوّارة (Distributor / Rotary) بتستخدم مكبس واحد يلف ويتحرك تردديًا ويوزّع بالترتيب."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "What is the key feature of a Common Rail (CRDI) injection system?",
-          "options": [
-            "It requires a carburetor",
-            "Pressure generation and injection timing are separated",
-            "It operates only at 3–10 bar",
-            "It has no ECU"
-          ],
-          "ans": 1,
-          "idea": "في الكومن ريل (CRDI) توليد الضغط منفصل عن توقيت الحقن، والـ ECU بيتحكم إلكترونيًا."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "What is the typical injection pressure range of a modern Common Rail (CRDI) system?",
-          "options": [
-            "30–80 kPa",
-            "3–10 bar",
-            "300–800 bar",
-            "1500–2500 bar"
-          ],
-          "ans": 3,
-          "idea": "ضغط الحقن في الكومن ريل عالي جدًا: 1500–2500 bar."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "Which system combines the high-pressure pump and the injector nozzle into one single assembly per cylinder?",
-          "options": [
-            "Common Rail",
-            "Distributor pump",
-            "Unit Injector System (UIS)",
-            "In-line pump"
-          ],
-          "ans": 2,
-          "idea": "وحدة الحقن (UIS) بتدمج المضخة والرشاش في جسم واحد لكل سلندر من غير مواسير ضغط عالي."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "How does a Unit Pump System (UPS) differ from a Unit Injector System (UIS)?",
-          "options": [
-            "UPS connects each individual pump to its injector via a short high-pressure pipe",
-            "UPS uses compressed air",
-            "UPS uses only one central pump",
-            "UPS works only on gasoline"
-          ],
-          "ans": 0,
-          "idea": "في UPS المضخة والرشاش منفصلين ومتصلين بماسورة قصيرة عالية الضغط."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "tf",
-          "q": "In a matched plunger-and-barrel pair of an In-line pump, a single worn plunger can be exchanged separately without its barrel.",
-          "options": [
-            "True",
-            "False"
-          ],
-          "ans": 1,
-          "idea": "غلط — المكبس والأسطوانة متطابقين بدقة ميكرونية (Matched & Lapped) ومينفعش يتبدل واحد لوحده."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "mcq",
-          "q": "In Sheet 02 Problem 2 (Vd = 6.0 cm³/rev, N = 1800 rpm, ηv = 78%), what is the theoretical flow rate Qth?",
-          "options": [
-            "505.44 L/h",
-            "648.00 L/h",
-            "150.00 L/h",
-            "355.44 L/h"
-          ],
-          "ans": 1,
-          "idea": "Qth = 6.0 × 1800 = 10,800 cm³/min = 10.8 L/min × 60 = 648.00 L/h."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "mcq",
-          "q": "In Sheet 02 Problem 1 (clean ΔP = 0.12 + 0.18 = 0.30 bar at 240 L/h), what is total clean ΔP at 300 L/h?",
-          "options": [
-            "0.300 bar",
-            "0.375 bar",
-            "0.690 bar",
-            "0.510 bar"
-          ],
-          "ans": 1,
-          "idea": "نسبة التدفق 300/240 = 1.25، إذن ΔP = 0.30 × 1.25 = 0.375 bar."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "In a 4-stroke diesel engine, TDC and BDC correspond in Bosch VE (German) notation to:",
-          "options": [
-            "UT and OT",
-            "OT and UT",
-            "SOI and EOI",
-            "BTDC and ATDC"
-          ],
-          "ans": 1,
-          "idea": "في مراجع Bosch VE الألمانية: OT (Oberer Totpunkt) = TDC، وUT (Unterer Totpunkt) = BDC."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "Compared to a gasoline engine (25–35%), the typical thermal efficiency of a diesel engine is:",
-          "options": [
-            "15–22%",
-            "20–28%",
-            "35–46%",
-            "60–75%"
-          ],
-          "ans": 2,
-          "idea": "كفاءة محرك الديزل الحرارية أعلى (35–46%) بسبب نسبة الانضغاط العالية."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "Which injection classification uses compressed air to force fuel into the cylinder and is now obsolete?",
-          "options": [
-            "Solid (airless) injection",
-            "Air injection",
-            "Common Rail injection",
-            "Unit Injector system"
-          ],
-          "ans": 1,
-          "idea": "الحقن بالهواء المضغوط (Air Injection) أصبح قديماً لأنه يحتاج كمبروسرات متعددة المراحل ضخمة."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "mcq",
-          "q": "If Start of Injection (SOI) is 15° BTDC and injection duration is 20° crank angle, End of Injection (EOI) is:",
-          "options": [
-            "5° BTDC",
-            "5° ATDC",
-            "35° BTDC",
-            "20° ATDC"
-          ],
-          "ans": 1,
-          "idea": "EOI = 15 − 20 = −5°، والإشارة السالبة تعني بعد النقطة الميتة العليا: 5° ATDC."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "tf",
-          "q": "All modern diesel engines use Solid (airless) injection rather than compressed-air injection.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — كل محركات الديزل الحديثة بتستخدم الحقن الصلب (Solid Injection) لأنه أبسط وأكثر كفاءة."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "tf",
-          "q": "Advanced (too early) fuel injection timing increases black smoke and causes incomplete combustion.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — الحقن المتأخر (Retarded) هو اللي بيعمل دخان أسود واحتراق غير كامل؛ الحقن المبكر بيعمل فرقعة (Knocking) وزيادة NOx."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "tf",
-          "q": "Diesel fuel typically has a Cetane Number in the range of 45–55.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — رقم السيتان للوقود الديزل عادة 45–55 ويقيس سرعة وجودة الاشتعال الذاتي."
-        },
-        {
-          "sheet": "Lecture 1 • Basics & Fuel",
-          "type": "tf",
-          "q": "Injection pressure in a diesel engine (200–2,500 bar) is much lower than in a gasoline engine (3–10 bar).",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — العكس تماماً، ضغط حقن الديزل أعلى بكثير من البنزين (200–2,500 بار مقابل 3–10 بار)."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "In a spin-on diesel fuel filter, which direction does fuel flow through the filter media?",
-          "options": [
-            "Inside → Outside through the centre tube",
-            "Outside → Inside through the media to the centre tube",
-            "Top → Bottom bypassing the media",
-            "Directly through the anti-drain valve"
-          ],
-          "ans": 1,
-          "idea": "الوقود يدخل من الخارج إلى الداخل عبر الوسط المرشح، والشوائب تتحجز بره والوقود النظيف يخرج من الأنبوب المركزي."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "What is the typical micron rating and efficiency of a Water Separator (Primary Filter)?",
-          "options": [
-            "2–10 µm, >98%",
-            "50–150 µm, ~85–95%",
-            "0.5–1 µm, 100%",
-            "300–500 µm, ~50%"
-          ],
-          "ans": 1,
-          "idea": "فاصل المياه (الفلتر الابتدائي) بيشيل المياه والجسيمات الكبيرة بحجم 50–150 ميكرون وكفاءة 85–95%."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "What is the function of the anti-drain valve inside a spin-on fuel filter?",
-          "options": [
-            "Raises fuel pressure to 500 bar",
-            "Keeps the filter full and stops back-flow when the engine stops",
-            "Drains water into the exhaust",
-            "Measures fuel temperature"
-          ],
-          "ans": 1,
-          "idea": "صمام منع التفريغ (Anti-drain valve) يحافظ على امتلاء الفلتر ويمنع رجوع الوقود للخزان بعد إيقاف المحرك."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "Which filter stage is mounted before the high-pressure injection pump to remove fine particles (2–10 µm) with >98% efficiency?",
-          "options": [
-            "Tank strainer",
-            "Water separator",
-            "Secondary (fine) filter",
-            "Air filter"
-          ],
-          "ans": 2,
-          "idea": "الفلتر الثانوي الناعم (Secondary/Fine Filter) يحمي مضخة الحقن والرشاشات من أدق الشوائب (2–10 ميكرون)."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "mcq",
-          "q": "What is the recommended tank cleaning interval according to the Lecture 2 maintenance schedule?",
-          "options": [
-            "50–100 h",
-            "250–500 h",
-            "1,000 h",
-            "2,000–4,000 h"
-          ],
-          "ans": 3,
-          "idea": "تنظيف الخزان كل 2,000–4,000 ساعة تشغيل، وفحص مضخة التغذية كل 1,000–2,000 ساعة."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "tf",
-          "q": "A bypass valve inside a spin-on fuel filter opens when the pressure drop (ΔP) across the filter becomes too high.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — صمام التجاوز (Bypass valve) يفتح لما الفلتر يتسد ويزيد فرق الضغط ΔP عشان يمنع انقطاع الوقود عن المحرك."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "tf",
-          "q": "The feed (transfer) pump operates on the high-pressure side at 500–2,000 bar.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — مضخة التغذية (Feed pump) على خط الضغط المنخفض (حوالي 0.1–0.5 بار في L2 أو 30–80 kPa)."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "tf",
-          "q": "A coarse pre-filter typically captures medium particles in the 10–50 µm range with ~90–98% efficiency.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — الفلتر الخشن المبدئي يحمي الفلتر الناعم والمضخة وبيحجز الشوائب المتوسطة (10–50 µm)."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "tf",
-          "q": "Air bleeding and leak checks in the low-pressure fuel system should only be done once every 4,000 hours.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — تنفيس الهواء وفحص التسريب يتعمل بانتظام (مثلاً أسبوعياً)، مش كل 4,000 ساعة."
-        },
-        {
-          "sheet": "Lecture 2 • Supply, Filters & Feed Pump",
-          "type": "tf",
-          "q": "Typical dust and sand contaminants in diesel fuel fall in the size range of about 5–20 µm.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — الغبار والرمل حجمهم النموذجي 5–20 µm والصدأ 20–50 µm."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "In an In-Line (Jerk) injection pump, what happens at Stage ② (Port Cut-Off)?",
-          "options": [
-            "The barrel fills with fuel",
-            "The rising plunger covers the port, pressure builds, and injection starts",
-            "The spill helix uncovers the port and injection stops",
-            "The control rack disconnects the camshaft"
-          ],
-          "ans": 1,
-          "idea": "بمجرد ما المكبس يطلع ويغطي فتحة السحب (Port Cut-Off)، الضغط بيرتفع ويبدأ الحقن."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "In an In-Line pump, what ends fuel injection at Stage ③ (Spill)?",
-          "options": [
-            "The feed pump turns off",
-            "The spill helix groove uncovers the port so pressure collapses",
-            "The plunger reaches BDC",
-            "The ECU cuts power to the solenoid"
-          ],
-          "ans": 1,
-          "idea": "لما مجرى الحز الحلزوني (Spill Helix) يكشف الفتحة، الضغط بينهار فوراً وينتهي الحقن."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "Does the total mechanical stroke of the plunger change when the control rack rotates it in an In-Line pump?",
-          "options": [
-            "Yes, it doubles at full load",
-            "Yes, it becomes zero at shut-off",
-            "No, the total stroke is the SAME; only the effective stroke changes",
-            "Only in 2-stroke engines"
-          ],
-          "ans": 2,
-          "idea": "المشوار الكلي للمكبس ثابت دائماً، اللي بيتغير هو المشوار الفعّال (Effective Stroke) فقط."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "In a Bosch VE rotary (distributor) pump, which component sets the injected fuel QUANTITY?",
-          "options": [
-            "Control collar",
-            "Vane feed pump",
-            "Radiator fan",
-            "Glow plug"
-          ],
-          "ans": 0,
-          "idea": "في مضخة Bosch VE الموزعة، طوق التحكم (Control Collar) هو اللي بيحدد كمية الوقود المحقونة."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "Which governor type uses flyweights, bell-crank levers, and a sleeve to move the control rack?",
-          "options": [
-            "Pneumatic governor",
-            "Mechanical governor",
-            "Optical governor",
-            "Piezoelectric governor"
-          ],
-          "ans": 1,
-          "idea": "المنظم الميكانيكي (Mechanical governor) بيعتمد على أثقال الطرد المركزي (Flyweights) والروافع لتحريك الـ rack."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "mcq",
-          "q": "How does a pneumatic governor move the injection pump control rack?",
-          "options": [
-            "Engine intake vacuum acts on a diaphragm linked to the rack",
-            "Hydraulic oil pushes a cam plate",
-            "Battery voltage turns a servo motor",
-            "Centrifugal flyweights open a valve"
-          ],
-          "ans": 0,
-          "idea": "المنظم الهوائي (Pneumatic governor) بيستخدم التخلخل (Vacuum) المؤثر على غشاء مرن (Diaphragm) متصل بالـ rack."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "tf",
-          "q": "A rotary (distributor) pump has one plunger-and-barrel element per cylinder arranged in a straight row.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — ده وصف المضخة الخطية (In-Line / Jerk pump). المضخة الموزعة بتستخدم عنصر ضخ دوار واحد لكل السلندرات."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "tf",
-          "q": "In-Line (Jerk) pumps are widely used in heavy-duty engines because of their durability and reliability.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — المضخة الخطية قوية ومتينة ومناسبة جداً للمحركات الثقيلة واللوكموتيف."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "tf",
-          "q": "The rotary (distributor) pump reaches the highest injection pressure among all five pump types.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — Common Rail هو الأعلى ضغطاً (2,500+ بار)، والمضخة الموزعة هي الأقل نسبياً."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "tf",
-          "q": "In a rotary distributor pump, common pumping designs include axial-piston and radial-piston types.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — المضخة الموزعة قد تكون ذات مكبس محوري (Axial-piston) مثل Bosch VE أو قطري (Radial-piston)."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "tf",
-          "q": "At shut-off position of an In-Line pump rack, the spill slot stays aligned with the port so no fuel is delivered.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — في وضع الإيقاف (Shut-off)، الفتحة بتفضل مفتوحة فلا يتكوّن ضغط ولا يُضخ وقود."
-        },
-        {
-          "sheet": "Pumps • In-Line & Rotary",
-          "type": "tf",
-          "q": "A Bosch VE distributor pump contains a built-in low-pressure vane feed pump inside its housing.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — مضخة التغذية الريشية (Vane feed pump) مدمجة داخل جسم مضخة Bosch VE."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "In a Common Rail (CRDI) system, what component acts as the high-pressure fuel accumulator feeding all injectors?",
-          "options": [
-            "Vane feed pump",
-            "Common Rail manifold",
-            "Primary water separator",
-            "Control rack"
-          ],
-          "ans": 1,
-          "idea": "الـ Common Rail هو الماسورة/الخزان المجمِّع (Accumulator) اللي بيخزّن الوقود تحت ضغط عالي لكل الرشاشات."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "Which two actuator technologies are used to open/close injectors electronically in a Common Rail system?",
-          "options": [
-            "Vacuum diaphragm and flyweights",
-            "Solenoid and Piezo valves",
-            "Spill helix and control collar",
-            "Hand primer and check valve"
-          ],
-          "ans": 1,
-          "idea": "رشاشات Common Rail الحديثة بتشتغل إلكترونياً بصمامات Solenoid أو Piezo (الأسرع والأدق)."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "Why does a Unit Injector System (UIS) eliminate high-pressure fuel line pulsation and wave reflection?",
-          "options": [
-            "It uses a rubber fuel hose",
-            "Pump and nozzle are combined in one body with NO high-pressure pipes",
-            "It operates at atmospheric pressure",
-            "It uses compressed air"
-          ],
-          "ans": 1,
-          "idea": "لأن المضخة والرشاش في جسم واحد بدون مواسير ضغط عالي (Zero HP lines)، مفيش تسريب ولا انعكاس موجات."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "Typical peak injection pressure range of a Unit Injector System (UIS / PD) is:",
-          "options": [
-            "0.1–0.5 bar",
-            "3–10 bar",
-            "1,500–2,200 bar",
-            "10,000–15,000 bar"
-          ],
-          "ans": 2,
-          "idea": "نظام وحدة الحقن المدمجة UIS بيوصل لضغط عالي جداً بين 1,500 و2,200 بار."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "mcq",
-          "q": "In a Common Rail system, what is the purpose of multiple injection (pilot + main + post)?",
-          "options": [
-            "To reduce fuel tank size",
-            "To soften combustion noise (pilot), produce power (main), and cut emissions/soot (post)",
-            "To replace the engine camshaft",
-            "To increase engine knocking"
-          ],
-          "ans": 1,
-          "idea": "الحقن المتعدد: Pilot يقلل الضوضاء وNOx، وMain للقدرة، وPost لتقليل السخام والانبعاثات."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "tf",
-          "q": "In a Common Rail system, the high-pressure pump creates pressure separately from injection timing.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — ميزة Common Rail الأساسية إن الضغط بيتولد بشكل مستقل عن توقيت وكمية الحقن."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "tf",
-          "q": "In a Unit Injector System (UIS), long high-pressure pipes carry fuel from the pump to each injector.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — UIS مفيهوش مواسير ضغط عالي أصلاً؛ المضخة والفوهة مدمجين في وحدة واحدة فوق كل سلندر."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "tf",
-          "q": "Peak injection pressure in a Unit Injector System (UIS) is independent of engine (cam) speed.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — في UIS، أقصى ضغط حقن بيعتمد مباشرة على سرعة عمود الكامات (سرعة المحرك)."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "tf",
-          "q": "A Unit Pump System (UPS) places one separate high-pressure pump per cylinder linked to its injector by a short HP line.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — الفرق بين UPS وUIS إن في UPS المضخة منفصلة عن الرشاش ومتوصلة بيه بماسورة قصيرة."
-        },
-        {
-          "sheet": "Pumps • Common Rail, UIS & UPS",
-          "type": "tf",
-          "q": "In a Common Rail system, high-pressure components require careful maintenance and trained technicians.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — الضغوط اللي بتوصل لأكتر من 2,000 بار حساسة جداً للشوائب وبتحتاج فنيين مدربين."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "mcq",
-          "q": "Which nozzle type has 4–18 holes (35–200 µm), opens at ≈ 18 MPa, and distributes fuel well even with low air motion?",
-          "options": [
-            "Single-hole nozzle",
-            "Pintle nozzle",
-            "Multi-hole nozzle",
-            "Carburetor jet"
-          ],
-          "ans": 2,
-          "idea": "فوهة Multi-hole فيها 4–18 ثقب بضغط حوالي 18 MPa وبتوزع الوقود ممتاز حتى لو حركة الهواء قليلة."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "mcq",
-          "q": "Which nozzle type features a pintle plus an auxiliary hole giving a pilot injection for 20–25 °C better cold starting?",
-          "options": [
-            "Single-hole nozzle",
-            "Pintaux nozzle",
-            "Multi-hole nozzle",
-            "Throttle nozzle"
-          ],
-          "ans": 1,
-          "idea": "فوهة Pintaux فيها ثقب مساعد للحقن التمهيدي (Pilot) بيساعد في التشغيل على البارد."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "mcq",
-          "q": "What is the typical spray cone angle and opening pressure of a Pintle nozzle?",
-          "options": [
-            "15° and 18 MPa",
-            "60° and 8–10 MPa",
-            "90° and 1 bar",
-            "5° and 250 MPa"
-          ],
-          "ans": 1,
-          "idea": "فوهة Pintle ضغطها منخفض (8–10 MPa) وزاوية مخروط الرش حوالي 60° وبتمنع التقطير وتراكم الكربون."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "mcq",
-          "q": "What happens to the spray break-up distance and droplet size when the injection pressure difference increases?",
-          "options": [
-            "Both increase",
-            "Break-up distance and droplet size decrease (finer atomization)",
-            "Droplet size doubles",
-            "Spray angle becomes zero"
-          ],
-          "ans": 1,
-          "idea": "كل ما فرق الضغط يزيد: مسافة التفتيت وحجم القطرات بيقلوا، فالرذاذ بيبقى أنعم وأفضل للاحتراق."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "tf",
-          "q": "A Single-hole nozzle (hole ≈ 0.2 mm, cone ≈ 15°) tends to dribble and produces a narrow spray.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — الفوهة ذات الثقب الواحد زاويتها ضيقة (~15°) وعرضة للتقطير (Dribbling)."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "tf",
-          "q": "Atomization means breaking liquid diesel fuel into very small droplets for faster mixing with hot air.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — التذرير (Atomization) هو تفتيت الوقود لقطرات دقيقة جداً عشان يختلط بسرعة بالهواء الساخن."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "tf",
-          "q": "Penetration length is the angle of the fuel spray cone measured in degrees.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — مسافة الاختراق (Penetration length) هي المسافة اللي الوقود بيقطعها جوه غرفة الاحتراق بالملليمتر (mm)."
-        },
-        {
-          "sheet": "Injectors, Nozzles & Spray",
-          "type": "tf",
-          "q": "A Pintle nozzle helps avoid weak injection and dribbling and prevents carbon build-up on the nozzle hole.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — وجود المسمار الممتد (Pintle) يمنع تراكم الكربون والتقطير عند بداية ونهاية الحقن."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "mcq",
-          "q": "Sheet 02 Problem 1 (contaminated secondary filter × 2.4 at 300 L/h): total ΔP = 0.69 bar, feed pump Pout = 1.20 bar. What is pump inlet pressure?",
-          "options": [
-            "0.375 bar",
-            "0.51 bar (below 0.65 bar min)",
-            "0.69 bar",
-            "1.89 bar"
-          ],
-          "ans": 1,
-          "idea": "Pin = Pout − ΔP = 1.20 − 0.69 = 0.51 bar، وده أقل من الحد الأدنى المطلوب (0.65 bar) بعجز 0.14 bar."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "mcq",
-          "q": "Sheet 02 Problem 2 (Qact = 505.44 L/h, engine = 150 L/h, ΔP = 2.8 bar, ηo = 68%): what is the hydraulic power Ph and shaft power Pshaft?",
-          "options": [
-            "Ph = 39.31 W, Pshaft = 57.81 W",
-            "Ph = 57.81 W, Pshaft = 39.31 W",
-            "Ph = 150 W, Pshaft = 220 W",
-            "Ph = 12.5 W, Pshaft = 18.4 W"
-          ],
-          "ans": 0,
-          "idea": "Ph = 280,000 × 1.404×10⁻⁴ = 39.31 W، وقدرة العمود Pshaft = 39.312 / 0.68 = 57.81 W."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "mcq",
-          "q": "Sheet 03 Problem 1 (d = 10 mm, stroke = 4 mm, η = 85%): what are theoretical displacement Vth and actual delivery Vact per stroke?",
-          "options": [
-            "Vth = 78.54 mm³, Vact = 66.76 mm³",
-            "Vth = 314.16 mm³, Vact = 267.04 mm³",
-            "Vth = 400.0 mm³, Vact = 340.0 mm³",
-            "Vth = 157.08 mm³, Vact = 133.52 mm³"
-          ],
-          "ans": 1,
-          "idea": "A = π×10²/4 = 78.54 mm²، وVth = 78.54×4 = 314.16 mm³، وVact = 314.16×0.85 = 267.04 mm³."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "mcq",
-          "q": "Sheet 03 Problem 1 (k = 40 N/mm, x₀ = 6 mm, A = 12 mm²): what is the initial injector opening pressure Popen?",
-          "options": [
-            "120 bar",
-            "200 bar",
-            "240 bar",
-            "500 bar"
-          ],
-          "ans": 1,
-          "idea": "F₀ = 40×6 = 240 N، والضغط = 240/12 = 20 N/mm² = 200 bar."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "mcq",
-          "q": "Sheet 03 Problem 1(d): adding a 0.75 mm shim raises spring compression to 6.75 mm. What is the new opening pressure?",
-          "options": [
-            "212.5 bar (+6.25%)",
-            "225 bar (+12.5%)",
-            "250 bar (+25%)",
-            "270 bar (+35%)"
-          ],
-          "ans": 1,
-          "idea": "F = 40×6.75 = 270 N، والضغط الجديد = 270/12 = 22.5 N/mm² = 225 bar (زيادة 12.5%)."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "tf",
-          "q": "In Sheet 03 Problem 1, a pump delivery pressure of 500 bar is sufficient to overcome the 225 bar new injector opening pressure (neglecting losses).",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — 500 bar أكبر بوضوح من 225 bar (قوة هيدروليكية 600 N مقابل قوة سبرنج 270 N)."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "tf",
-          "q": "For unit conversion in Sheet 03: 1 bar equals 0.1 N/mm² (so 500 bar = 50 N/mm²).",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 0,
-          "idea": "صح — 1 bar = 10⁵ Pa = 0.1 MPa = 0.1 N/mm²."
-        },
-        {
-          "sheet": "Sheets 02–03 • Problems & Formulas",
-          "type": "tf",
-          "q": "In a 4-stroke engine running at N rpm, the number of injections per cylinder per minute is Ni = N.",
-          "options": [
-            "True (صح)",
-            "False (خطأ)"
-          ],
-          "ans": 1,
-          "idea": "خطأ — في المحرك رباعي الأشواط (4-stroke) الحقن مرة كل دورتين: Ni = N / 2. (Ni = N في الـ 2-stroke فقط)."
-        }
-      ]
     }
   ]
 };
