@@ -289,38 +289,94 @@ function bagHash(bag) {
 }
 
 
-function ensureAuthFab() {
-  injectAuthStyles();
-  let fab = document.getElementById('rsl-auth-avatar-fab');
-  if (!fab) {
-    fab = document.createElement('button');
-    fab.type = 'button';
-    fab.id = 'rsl-auth-avatar-fab';
-    fab.className = 'rsl-auth-fab signed-out';
-    fab.setAttribute('aria-label', 'حسابك وتسجيل الدخول');
-    fab.addEventListener('click', () => openAuthModal());
-    document.body.appendChild(fab);
-  }
-  return fab;
+const BRANCH_KEY = 'rsl_branch_v1';
+function getStoredBranch() {
+  try {
+    const v = localStorage.getItem(BRANCH_KEY) || 'all';
+    if (v === 'electric') return 'electrical';
+    if (v === 'diesel') return 'mechanical';
+    return (v === 'electrical' || v === 'mechanical' || v === 'all') ? v : 'all';
+  } catch { return 'all'; }
+}
+function setStoredBranch(val) {
+  const clean = val === 'mechanical' || val === 'diesel' ? 'mechanical' : (val === 'all' ? 'all' : 'electrical');
+  try { localStorage.setItem(BRANCH_KEY, clean); } catch {}
+  try { window.dispatchEvent(new CustomEvent('rsl-branch-changed', { detail: { branch: clean } })); } catch {}
+  schedulePush(150);
 }
 
-function updateAuthFab(user) {
-  const fab = ensureAuthFab();
+function buildAuthChipInner(user) {
   if (!user) {
-    fab.className = 'rsl-auth-fab signed-out';
-    fab.title = 'تسجيل الدخول لحفظ تقدمك بين الأجهزة';
-    fab.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span>دخول</span>`;
-    return;
+    return {
+      cls: 'signed-out',
+      title: 'تسجيل الدخول لحفظ تقدمك بين الأجهزة',
+      html: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span class="rsl-auth-inline-label">دخول</span>`
+    };
   }
   const label = (user.displayName || (user.email ? user.email.split('@')[0] : 'حسابي')).split(' ')[0];
   const initial = (label[0] || 'U').toUpperCase();
-  fab.className = 'rsl-auth-fab';
-  fab.title = `مسجّل دخول بـ: ${user.email || label} — اضغط لإدارة الحساب`;
-  if (user.photoURL) {
-    fab.innerHTML = `<span class="rsl-auth-fab-pic"><img src="${user.photoURL}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" /><span class="rsl-auth-dot"></span></span><span>${label}</span>`;
-  } else {
-    fab.innerHTML = `<span class="rsl-auth-fab-pic">${initial}<span class="rsl-auth-dot"></span></span><span>${label}</span>`;
+  const pic = user.photoURL
+    ? `<img src="${user.photoURL}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`
+    : initial;
+  return {
+    cls: '',
+    title: `مسجّل دخول بـ: ${user.email || label} — اضغط لإدارة الحساب`,
+    html: `<span class="rsl-auth-inline-pic">${pic}<span class="rsl-auth-dot"></span></span><span class="rsl-auth-inline-label">${label}</span>`
+  };
+}
+
+function mountInlineChip(container, chipId, isLightSurface) {
+  if (!container) return null;
+  let btn = container.querySelector('#' + chipId);
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = chipId;
+    btn.className = 'rsl-auth-inline' + (isLightSurface ? ' on-light' : '');
+    btn.setAttribute('aria-label', 'حسابك وتسجيل الدخول');
+    btn.addEventListener('click', () => openAuthModal());
+    container.appendChild(btn);
   }
+  return btn;
+}
+
+function syncInlineAuthChips(user) {
+  injectAuthStyles();
+  // Remove any legacy fixed FAB if present
+  const oldFixed = document.getElementById('rsl-auth-avatar-fab');
+  if (oldFixed && oldFixed.parentNode) oldFixed.parentNode.removeChild(oldFixed);
+
+  const info = buildAuthChipInner(user);
+
+  // 1) Home topbar: inline next to "الـ 5 مواد" / "داكن" / "بحث"
+  const homeActions = document.querySelector('#home-topbar .topbar-actions');
+  if (homeActions) {
+    const b = mountInlineChip(homeActions, 'rsl-auth-chip-home', false);
+    if (b) {
+      b.className = 'rsl-auth-inline ' + info.cls;
+      b.title = info.title;
+      b.innerHTML = info.html;
+    }
+  }
+
+  // 2) Subject view topbar: inline inside whichever topbar header exists in #view-subject
+  const subjRoot = document.getElementById('view-subject');
+  if (subjRoot) {
+    const subjBar = subjRoot.querySelector('.subject-nav-inner, .subject-topbar, .subj-topbar, .sv-topbar, header .topbar-actions, header, .sv-head');
+    if (subjBar) {
+      const target = subjBar.querySelector('.topbar-actions, .subj-actions, .sv-actions') || subjBar;
+      const b = mountInlineChip(target, 'rsl-auth-chip-subj', true);
+      if (b) {
+        b.className = 'rsl-auth-inline on-light ' + info.cls;
+        b.title = info.title;
+        b.innerHTML = info.html;
+      }
+    }
+  }
+}
+
+function updateAuthFab(user) {
+  syncInlineAuthChips(user);
 }
 
 function updateAuthButton(user, statusText) {
@@ -584,28 +640,35 @@ function injectAuthStyles() {
     }
     .rsl-acct-btn.danger { color: #dc2626; border-color: rgba(220,38,38,0.35); }
 
-    .rsl-auth-fab {
-      position: fixed; top: 12px; left: 14px; z-index: 9990;
-      height: 36px; border-radius: 999px;
+    .rsl-auth-inline {
+      height: 36px; border-radius: 999px; flex-shrink: 0;
       border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(18, 20, 26, 0.86); color: #f5f7fa;
-      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.1); color: inherit;
       display: inline-flex; align-items: center; gap: 7px;
       padding: 0 11px 0 4px; cursor: pointer;
       font-family: inherit; font-size: 0.8rem; font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap; transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .rsl-auth-fab:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
-    .rsl-auth-fab.signed-out { padding: 0 12px; gap: 6px; }
-    .rsl-auth-fab-pic {
-      width: 28px; height: 28px; border-radius: 50%;
+    .rsl-auth-inline:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.42); }
+    .rsl-auth-inline.signed-out { padding: 0 12px; gap: 6px; }
+    .rsl-auth-inline.on-light {
+      border-color: rgba(20,22,25,0.18);
+      background: rgba(20,22,25,0.06);
+      color: #141619;
+    }
+    [data-theme="dark"] .rsl-auth-inline.on-light {
+      border-color: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #f5f7fa;
+    }
+    .rsl-auth-inline-pic {
+      width: 26px; height: 26px; border-radius: 50%;
       object-fit: cover; background: #2d3340; color: #fff;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.82rem; font-weight: 700; position: relative; flex-shrink: 0;
+      font-size: 0.78rem; font-weight: 700; position: relative; flex-shrink: 0;
     }
     .rsl-auth-dot {
-      width: 9px; height: 9px; border-radius: 50%;
+      width: 8px; height: 8px; border-radius: 50%;
       background: #22c55e; border: 2px solid #12141a;
       position: absolute; bottom: -1px; right: -1px;
     }
@@ -625,9 +688,27 @@ function injectAuthStyles() {
       cursor: pointer; opacity: 0.85;
     }
     .rsl-acct-switch:hover { opacity: 1; }
+    .rsl-branch-picker { margin: 12px 0 14px; }
+    .rsl-branch-label { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.78; margin-bottom: 6px; }
+    .rsl-branch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rsl-branch-opt {
+      padding: 9px 10px; border-radius: 11px;
+      border: 1px solid rgba(128,128,128,0.28);
+      background: transparent; color: inherit; font-family: inherit;
+      font-size: 0.83rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .rsl-branch-opt.active {
+      border-color: #d97706; background: rgba(217,119,6,0.14); color: #b45309;
+    }
+    [data-theme="dark"] .rsl-branch-opt.active {
+      border-color: #f59e0b; background: rgba(245,158,11,0.18); color: #fcd34d;
+    }
     @media (max-width: 640px) {
-      .rsl-auth-fab { top: 10px; left: 10px; height: 34px; font-size: 0.75rem; padding: 0 9px 0 3px; }
-      .rsl-auth-fab-pic { width: 26px; height: 26px; }
+      .rsl-auth-inline { height: 32px; font-size: 0.74rem; padding: 0 8px 0 3px; }
+      .rsl-auth-inline-pic { width: 24px; height: 24px; font-size: 0.72rem; }
+      .rsl-auth-inline-label { display: none; }
     }
 
   `;
@@ -673,6 +754,21 @@ function refreshAccountStatusLine() {
   if (st) st.textContent = `آخر مزامنة: ${fmtSyncTime(lastSyncTime)} (فورية بين كل أجهزتك)`;
 }
 
+
+function buildBranchPickerHtml() {
+  const b = getStoredBranch();
+  return `
+    <div class="rsl-branch-picker">
+      <span class="rsl-branch-label">شعبتك الدراسية (بتفلتر جدول الفاينل والعداد):</span>
+      <div class="rsl-branch-row" style="grid-template-columns:1fr 1fr 1fr;">
+        <button type="button" class="rsl-branch-opt ${b === 'electrical' ? 'active' : ''}" data-rsl-branch="electrical">⚡ كهرباء</button>
+        <button type="button" class="rsl-branch-opt ${b === 'mechanical' ? 'active' : ''}" data-rsl-branch="mechanical">⚙️ ميكانيكا</button>
+        <button type="button" class="rsl-branch-opt ${b === 'all' ? 'active' : ''}" data-rsl-branch="all">الكل</button>
+      </div>
+    </div>
+  `;
+}
+
 function buildModalInner() {
   if (currentUser) {
     const disp = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'طالب السكك الحديدية');
@@ -693,6 +789,7 @@ function buildModalInner() {
         <div>كل تقدمك، علاماتك، ومحادثات المساعد الذكي متزامنة لحظيًا بين الموبايل والكمبيوتر.</div>
         <div id="rsl-acct-sync-status" style="color:#16a34a;font-weight:600;">آخر مزامنة: ${fmtSyncTime(lastSyncTime)} (فورية بين كل أجهزتك)</div>
       </div>
+      ${buildBranchPickerHtml()}
       <div class="rsl-acct-actions">
         <button type="button" class="rsl-acct-btn" id="rsl-sync-now-btn">مزامنة الآن ↻</button>
         <button type="button" class="rsl-acct-btn danger" id="rsl-signout-btn">تسجيل خروج</button>
@@ -705,6 +802,7 @@ function buildModalInner() {
     <button type="button" class="rsl-auth-close" id="rsl-auth-close" aria-label="إغلاق">×</button>
     <h3 class="rsl-auth-title">تسجيل دخول لحفظ تقدمك</h3>
     <p class="rsl-auth-sub">سجّل دخولك عشان تلاقي تقدمك ومحادثات المساعد الذكي شغالة لحظيًا على الموبايل والكمبيوتر زي Gemini بالظبط.</p>
+    ${buildBranchPickerHtml()}
     <button type="button" class="rsl-auth-google" id="rsl-google-btn">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.9 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.1-11.3-7.6l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C37 39.1 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
       <span>المتابعة بحساب Google</span>
@@ -742,6 +840,15 @@ function renderAuthModal() {
   card.innerHTML = buildModalInner();
 
   card.querySelector('#rsl-auth-close')?.addEventListener('click', closeAuthModal);
+  card.querySelectorAll('[data-rsl-branch]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setStoredBranch(btn.dataset.rslBranch);
+      card.querySelectorAll('[data-rsl-branch]').forEach((o) => {
+        o.classList.toggle('active', o.dataset.rslBranch === btn.dataset.rslBranch);
+      });
+    });
+  });
+
 
   if (currentUser) {
     card.querySelector('#rsl-sync-now-btn')?.addEventListener('click', async () => {
@@ -861,12 +968,25 @@ function initFirebase() {
     }
   });
 
+
+  // Keep inline auth chip synced inside dynamically rendered subject pages
+  const subjRootObs = document.getElementById('view-subject');
+  if (subjRootObs && window.MutationObserver) {
+    const obs = new MutationObserver(() => {
+      if (!document.getElementById('rsl-auth-chip-subj')) syncInlineAuthChips(currentUser);
+    });
+    obs.observe(subjRootObs, { childList: true });
+  }
+  window.addEventListener('hashchange', () => setTimeout(() => syncInlineAuthChips(currentUser), 60));
+
   window.RSL_SYNC = {
     pushNow: () => pushNow(currentUser),
     pullNow: () => pullOnceNow(),
     openAuthModal,
     getUser: () => currentUser,
-    isSignedIn: () => Boolean(currentUser)
+    isSignedIn: () => Boolean(currentUser),
+    getBranch: getStoredBranch,
+    setBranch: setStoredBranch
   };
 }
 

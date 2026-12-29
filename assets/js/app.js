@@ -420,13 +420,14 @@
     const panel = $('#eval-panel');
     if (!panel) return;
     const scores = loadExamScores();
-    const totalSubj = DATA.subjects.length;
-    const testedSubj = DATA.subjects.filter(s => scores[s.id]).length;
+    const visSubjs = getVisibleSubjects();
+    const totalSubj = visSubjs.length;
+    const testedSubj = visSubjs.filter(s => scores[s.id]).length;
     const avgBest = testedSubj
-      ? Math.round(DATA.subjects.reduce((acc, s) => acc + (scores[s.id]?.bestPct || 0), 0) / testedSubj)
+      ? Math.round(visSubjs.reduce((acc, s) => acc + (scores[s.id]?.bestPct || 0), 0) / testedSubj)
       : 0;
 
-    const cards = DATA.subjects.map(s => {
+    const cards = visSubjs.map(s => {
       const prog = calcProgress(s);
       const sc = scores[s.id];
       const qLen = (s.questions || []).length;
@@ -471,7 +472,7 @@
     panel.innerHTML = `
       <div class="eval-head">
         <div>
-          <h3>تقييم مستواك في المواد الستة</h3>
+          <h3>تقييم مستواك (${totalSubj} مواد)</h3>
           <span>كل امتحان تحلّه درجتك بتتحفظ تلقائيًا على جهازك وتقدر تعيد الأسئلة الغلط بس</span>
         </div>
         <div class="eval-summary-pills tabular">
@@ -496,7 +497,12 @@
   const NOTIF_KEY = 'rsl_exam_notif_v1';
 
   function getBranch() {
-    try { return localStorage.getItem(BRANCH_KEY) || 'all'; } catch { return 'all'; }
+    try {
+      const v = localStorage.getItem(BRANCH_KEY) || 'all';
+      if (v === 'electric') return 'electrical';
+      if (v === 'diesel') return 'mechanical';
+      return v;
+    } catch { return 'all'; }
   }
   function setBranch(b) {
     try { localStorage.setItem(BRANCH_KEY, b); } catch {}
@@ -541,7 +547,7 @@
         updateTopbarCount();
         renderBranchBar();
         renderShelf();
-        renderExamSchedule();
+        startCountdown();
         renderEvalPanel();
       });
     });
@@ -1295,13 +1301,22 @@
     const prog = calcProgress(subj);
     const localFiles = getSubjectLocalFiles(subj.id);
 
-    const switcherPills = DATA.subjects.map(s => `
+    const visForPills = getVisibleSubjects();
+    const otherBranchSubj = (DATA.subjects || []).find((s) => !isSubjectInBranch(s.id));
+    const switcherPills = visForPills.map(s => `
       <button type="button" class="nav-pill ${s.id === subj.id ? 'active' : ''}"
               data-switch-subj="${esc(s.id)}" style="--p-col:${s.color}">
         <span class="dot"></span>
         <span class="pill-en">${esc(s.enTitle)}</span>
       </button>
-    `).join('');
+    `).join('') + (otherBranchSubj ? `
+      <button type="button" class="nav-pill ${subj.id === otherBranchSubj.id ? 'active' : ''}"
+              data-switch-subj="${esc(otherBranchSubj.id)}" style="--p-col:${otherBranchSubj.color};opacity:0.82;border-style:dashed;"
+              title="تصفح مادة الشعبة التانية للاطلاع">
+        <span class="dot"></span>
+        <span class="pill-en">${esc(otherBranchSubj.enTitle)} (شعبة أخرى)</span>
+      </button>
+    ` : '');
 
     const headlineHtml = (subj.headlineDocs || []).length
       ? `<div class="headline-docs">${subj.headlineDocs.map(renderHeadlineCard).join('')}</div>`
@@ -1678,14 +1693,18 @@
   window.RSL_REFRESH_PROGRESS = function () {
     state.progress = loadProgress();
     window.RSL_BRANCH = getBranch();
+    updateTopbarCount();
     renderBranchBar();
     renderShelf();
+    startCountdown();
     renderEvalPanel();
     if (state.currentSubjectId) {
       const subj = getSubject(state.currentSubjectId);
       if (subj) renderSubjectView(subj);
     }
   };
+  window.addEventListener('rsl-branch-changed', () => window.RSL_REFRESH_PROGRESS());
+  window.addEventListener('rsl-sync-updated', () => window.RSL_REFRESH_PROGRESS());
   function closeReader() {
     $('#reader-modal').classList.remove('open');
     document.body.style.overflow = '';
@@ -1833,6 +1852,101 @@
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+
+  /* ---------------- AI Explanation Clarifier (Arabic, cached) ---------------- */
+  const AI_IDEA_CACHE_KEY = 'rsl_ai_ideas_v1';
+  const AI_IDEA_AUTO_KEY = 'rsl_ai_idea_auto_v1';
+  function loadAiIdeaCache() {
+    try { return JSON.parse(localStorage.getItem(AI_IDEA_CACHE_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveAiIdeaCache(map) {
+    try { localStorage.setItem(AI_IDEA_CACHE_KEY, JSON.stringify(map)); } catch {}
+  }
+  function isAutoAiIdeaEnabled() {
+    try { return localStorage.getItem(AI_IDEA_AUTO_KEY) === '1'; } catch { return false; }
+  }
+  function setAutoAiIdeaEnabled(on) {
+    try { localStorage.setItem(AI_IDEA_AUTO_KEY, on ? '1' : '0'); } catch {}
+  }
+  function aiIdeaKey(subjId, q) {
+    return `${subjId || 'gen'}::${q.sheet || ''}::${(q.q || '').slice(0, 80)}`;
+  }
+  function fmtIdeaHtml(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    if (window.RSL_UTILS && typeof window.RSL_UTILS.formatRichMath === 'function') {
+      return window.RSL_UTILS.formatRichMath(raw);
+    }
+    return esc(raw).replace(/\n/g, '<br>');
+  }
+  function buildIdeaBlockHtml(subjId, q) {
+    const key = aiIdeaKey(subjId, q);
+    const cache = loadAiIdeaCache();
+    const aiText = cache[key] || '';
+    const workerReady = Boolean(window.RSL_WORKER_URL);
+    return `
+      <div class="q-idea" data-ai-idea-box="${esc(key)}">
+        <div class="q-idea-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <strong>${aiText ? 'فكرة الحل (موضّحة بالعربي بالـ AI):' : 'فكرة الحل:'}</strong>
+          ${workerReady ? `<button type="button" class="q-ai-btn" data-ai-explain="${esc(key)}" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font-size:0.76rem;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;opacity:0.88;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/></svg>
+            <span>${aiText ? 'إعادة الصياغة' : 'وضّح بالعربي بالـ AI'}</span>
+          </button>` : ''}
+        </div>
+        <div class="q-idea-body" data-ai-idea-body="${esc(key)}">${fmtIdeaHtml(aiText || q.idea || '')}</div>
+      </div>
+    `;
+  }
+  async function requestAiIdea(subj, q, btnEl, bodyEl, boxEl) {
+    const workerUrl = (window.RSL_WORKER_URL || '').replace(/\/$/, '');
+    if (!workerUrl) return;
+    const key = aiIdeaKey(subj.id, q);
+    const cache = loadAiIdeaCache();
+    const ansText = (q.options && q.options[q.ans] !== undefined) ? q.options[q.ans] : '';
+    if (btnEl) { btnEl.disabled = true; btnEl.querySelector('span').textContent = 'جاري التوضيح…'; }
+    if (bodyEl) { bodyEl.innerHTML = `<span style="opacity:0.72;">جاري صياغة فكرة الحل بالعربي البسيط بالـ AI…</span>`; }
+    try {
+      const prompt = [
+        'اشرح فكرة الحل لهذا السؤال الهندسي باللهجة المصرية البسيطة والمختصرة (سطرين لـ 4 سطور بالكتير).',
+        'شروط صارمة: لا تكتب أي علامات * أو ** أو # أو ` أو $ نهائيًا. لو فيه كسر اكتب [كسر: البسط | المقام].',
+        `المادة: ${subj.enTitle || subj.id}`,
+        `السؤال: ${q.q}`,
+        `الاختيارات: ${(q.options || []).map((o, i) => ['A','B','C','D'][i] + ') ' + o).join(' | ')}`,
+        `الإجابة الصحيحة: ${ansText}`,
+        `الشرح المرجعي: ${q.idea || 'غير متوفر'}`
+      ].join('\n');
+      const resp = await fetch(workerUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: prompt, context: `Quiz Explanation Enhancer — ${subj.enTitle || subj.id}. Reply in clean Egyptian Arabic with zero Markdown symbols.` })
+      });
+      const j = await resp.json().catch(() => ({}));
+      const answer = (j.answer || '').replace(/[\*#`\$]+/g, '').trim();
+      if (!resp.ok || !answer) throw new Error(j.error || 'تعذّر الاتصال بالـ AI');
+      cache[key] = answer;
+      saveAiIdeaCache(cache);
+      if (boxEl) { const s = boxEl.querySelector('strong'); if (s) s.textContent = 'فكرة الحل (موضّحة بالعربي بالـ AI):'; }
+      if (bodyEl) bodyEl.innerHTML = fmtIdeaHtml(answer);
+      if (btnEl) { btnEl.disabled = false; btnEl.querySelector('span').textContent = 'إعادة الصياغة'; }
+    } catch (err) {
+      if (bodyEl) bodyEl.innerHTML = fmtIdeaHtml(q.idea || '') + `<div style="margin-top:6px;font-size:0.78rem;color:#b91c1c;">تعذّر التوضيح حاليًا (${esc(err.message || 'خطأ شبكة')}).</div>`;
+      if (btnEl) { btnEl.disabled = false; btnEl.querySelector('span').textContent = 'وضّح بالعربي بالـ AI'; }
+    }
+  }
+  function bindAiIdeaButtons(container, subj, questionsList) {
+    if (!container) return;
+    const byKey = {};
+    (questionsList || []).forEach(q => { byKey[aiIdeaKey(subj.id, q)] = q; });
+    container.querySelectorAll('[data-ai-explain]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = byKey[btn.dataset.aiExplain];
+        if (!q) return;
+        const box = btn.closest('[data-ai-idea-box]');
+        requestAiIdea(subj, q, btn, box ? box.querySelector('[data-ai-idea-body]') : null, box);
+      });
+    });
   }
 
   function openExamModal(subj, defaultFilter = 'all') {
@@ -2016,7 +2130,7 @@
               </button>`;
             }).join('')}
           </div>
-          ${(hasChosen && ex.instant) ? `<div class="q-idea"><strong>فكرة الحل:</strong> ${esc(q.idea)}</div>` : ''}
+          ${(hasChosen && ex.instant) ? buildIdeaBlockHtml(ex.subject.id, q) : ''}
         </div>
         <div class="q-nav-foot">
           <button type="button" class="btn-row outline" id="ex-prev" ${ex.index === 0 ? 'disabled style="opacity:0.4"' : ''}>→ السابق</button>
@@ -2031,6 +2145,7 @@
         ex.answers[ex.index] = parseInt(b.dataset.exPick, 10);
         renderExam();
       }));
+      if (hasChosen && ex.instant) bindAiIdeaButtons(body, ex.subject, [q]);
       $('#ex-prev')?.addEventListener('click', () => { if (ex.index > 0) { ex.index--; renderExam(); } });
       $('#ex-restart')?.addEventListener('click', () => { ex.phase = 'setup'; renderExam(); });
       $('#ex-next')?.addEventListener('click', () => {
@@ -2112,12 +2227,13 @@
             <div class="q-text">${esc(m.q.q)}</div>
             <div style="font-size:0.86rem;color:#8c1e15;margin-bottom:4px;">إجابتك: <b class="ltr">${m.chosen !== undefined ? esc(m.q.options[m.chosen]) : 'بدون إجابة'}</b></div>
             <div style="font-size:0.86rem;color:#0b5c3e;margin-bottom:6px;">الإجابة الصح: <b class="ltr">${esc(m.q.options[m.q.ans])}</b></div>
-            <div class="q-idea" style="margin-top:8px;">${esc(m.q.idea)}</div>
+            ${buildIdeaBlockHtml(ex.subject.id, m.q)}
           </div>
         `).join('')}
       ` : ''}
     `;
 
+    bindAiIdeaButtons(body, ex.subject, missed.map(m => m.q));
     $('#ex-retry-missed')?.addEventListener('click', () => {
       ex.pool = shuffle(missed.map(m => m.q));
       ex.index = 0;
@@ -2182,11 +2298,12 @@
           <div class="bank-opts">
             ${q.options.map((opt, oi) => `<div class="bank-opt ${bk.revealAll && oi === q.ans ? 'ans-revealed' : ''}">${['A','B','C','D'][oi] || oi+1}) ${esc(opt)}</div>`).join('')}
           </div>
-          ${bk.revealAll ? `<div class="q-idea" style="margin-top:10px;"><strong>فكرة الحل:</strong> ${esc(q.idea)}</div>` : ''}
+          ${bk.revealAll ? buildIdeaBlockHtml(bk.subject.id, q) : ''}
         </div>
       `).join('') : `<div style="text-align:center;padding:30px;color:var(--ink-muted);">لا توجد أسئلة مطابقة لبحثك.</div>`}
     `;
 
+    if (bk.revealAll) bindAiIdeaButtons(body, bk.subject, filtered);
     const sInput = $('#bk-search', body);
     if (cursorPos !== null && sInput) { sInput.focus(); sInput.setSelectionRange(cursorPos, cursorPos); }
     sInput?.addEventListener('input', (e) => { bk.query = e.target.value; renderBank(); });
@@ -2197,6 +2314,7 @@
   /* ---------------- Global Init & Events ---------------- */
   async function init() {
     buildPapersField();
+    updateTopbarCount();
     startCountdown();
     renderEvalPanel();
     state.localFiles = await idbGetAll();
