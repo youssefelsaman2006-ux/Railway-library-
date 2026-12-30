@@ -8,7 +8,7 @@
 
 ## Current Cache Version
 
-* **Service Worker Cache:** `rsl-shell-v58` / `rsl-files-v58` (`service-worker.js`)
+* **Service Worker Cache:** `rsl-shell-v59` / `rsl-files-v59` (`service-worker.js`)
 
 * Always bump `SHELL_CACHE` and `FILES_CACHE` in `service-worker.js` and update this version line whenever shipping frontend edits.
 

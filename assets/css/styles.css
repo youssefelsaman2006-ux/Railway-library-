@@ -1779,7 +1779,7 @@ button:focus-visible,
 [role="button"]:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible,
+textarea:not(.rsl-ai-input):not(#rsl-ai-input):not(#rsl-ai-ta):focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible,
 .topbar-chip:focus-visible,
@@ -1929,4 +1929,69 @@ summary:focus-visible,
   .cw-fab .cw-fab-label {
     display: none !important;
   }
+}
+
+
+/* ================= v57 POLISH: COMPOSER FOCUS + REPORT + INSTALL ================= */
+/* Remove harsh yellow focus-visible rectangle inside the rounded AI composer pill */
+.rsl-ai-composer textarea:not(.rsl-ai-input):not(#rsl-ai-input):not(#rsl-ai-ta):focus-visible,
+.rsl-ai-composer input:focus-visible,
+#rsl-ai-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.rsl-ai-composer:focus-within {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: none !important;
+}
+
+/* Subtle "بلّغ عن غلطة" pill button */
+.rsl-report-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(246, 244, 239, 0.72);
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.rsl-report-btn:hover {
+  background: rgba(226, 163, 58, 0.14);
+  color: #f6c453;
+  border-color: rgba(226, 163, 58, 0.45);
+}
+body:not([data-theme="dark"]) .rsl-report-btn {
+  border-color: rgba(26, 26, 28, 0.16);
+  background: rgba(26, 26, 28, 0.04);
+  color: #5f6066;
+}
+
+/* Compact "ثبّت التطبيق" button */
+.rsl-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(226, 163, 58, 0.45);
+  background: rgba(226, 163, 58, 0.14);
+  color: #f6c453;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.rsl-install-btn:hover {
+  background: rgba(226, 163, 58, 0.25);
+}
+@media (max-width: 640px) {
+  .rsl-install-btn span.lbl { display: none; }
+  .rsl-install-btn { padding: 6px 8px; }
 }

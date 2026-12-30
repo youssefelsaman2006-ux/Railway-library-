@@ -1904,6 +1904,29 @@
         .rsl-ai-composer-wrap { padding: 6px 10px max(12px, env(safe-area-inset-bottom)); }
         .rsl-ai-composer { border-radius: 20px; padding: 9px 10px 8px; }
         .rsl-ai-wave-hint { display: none; }
+
+      .rsl-ai-composer textarea,
+      .rsl-ai-composer textarea:focus,
+      .rsl-ai-composer textarea:focus-visible,
+      .rsl-ai-composer input,
+      .rsl-ai-composer input:focus,
+      .rsl-ai-composer input:focus-visible,
+      #rsl-ai-input,
+      #rsl-ai-input:focus,
+      #rsl-ai-input:focus-visible,
+      #rsl-ai-ta,
+      #rsl-ai-ta:focus,
+      #rsl-ai-ta:focus-visible {
+        outline: none !important;
+        outline-offset: 0 !important;
+        box-shadow: none !important;
+        border: 0 !important;
+      }
+      .rsl-ai-composer:focus-within {
+        border-color: rgba(255, 255, 255, 0.28) !important;
+        box-shadow: none !important;
+      }
+
         .rsl-ai-conn-pill { display: none; }
         .rsl-ai-user { max-width: 90%; }
         .rsl-ai-scope-btn { max-width: 145px; font-size: 0.73rem; }
@@ -1915,6 +1938,29 @@
           transition: none !important;
         }
       }
+    
+      .rsl-ai-composer textarea,
+      .rsl-ai-composer textarea:focus,
+      .rsl-ai-composer textarea:focus-visible,
+      .rsl-ai-composer input,
+      .rsl-ai-composer input:focus,
+      .rsl-ai-composer input:focus-visible,
+      #rsl-ai-input,
+      #rsl-ai-input:focus,
+      #rsl-ai-input:focus-visible,
+      #rsl-ai-ta,
+      #rsl-ai-ta:focus,
+      #rsl-ai-ta:focus-visible {
+        outline: none !important;
+        outline-offset: 0 !important;
+        box-shadow: none !important;
+        border: 0 !important;
+      }
+      .rsl-ai-composer:focus-within {
+        border-color: rgba(255, 255, 255, 0.28) !important;
+        box-shadow: none !important;
+      }
+
     `;
     document.head.appendChild(style);
   }
