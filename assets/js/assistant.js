@@ -3170,16 +3170,44 @@
           const branchMap = { electrical: 'شعبة كهرباء (بدون Diesel Injection)', mechanical: 'شعبة ميكانيكا / ديزل (بدون Modernization)', all: 'كل الشعب (كهرباء + ميكانيكا)' };
           const branchLabel = branchMap[branchRaw] || branchRaw;
           const activePage = location.hash || '#home';
-          const parts = [`الشعبة الحالية للطالب: ${branchLabel}`, `الصفحة المفتوحة حالياً: ${activePage}`];
+          const now = new Date();
+          const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+          const todayAr = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          const parts = [
+            `التاريخ اليوم (الوقت الحقيقي الآن): ${todayAr} (${todayStr})`,
+            `الشعبة الحالية للطالب: ${branchLabel}`,
+            `الصفحة المفتوحة حالياً: ${activePage}`
+          ];
 
-          // Exam dates from STUDY_DATA
+          // Exam dates from STUDY_DATA — split strictly into PAST (finished) vs UPCOMING
           const subs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
-          const exams = subs
+          const relevantSubs = subs
             .filter(s => s.examDate)
             .filter(s => branchRaw === 'all' || (branchRaw === 'electrical' ? s.id !== 'diesel-injection' : s.id !== 'modernization'))
-            .map(s => `${s.enTitle || s.id}: ${s.examDate}`)
-            .slice(0, 8);
-          if (exams.length) parts.push(`مواعيد امتحانات الفاينل: ${exams.join(' | ')}`);
+            .map(s => ({ title: s.enTitle || s.id, id: s.id, raw: s.examDate, ts: Date.parse(s.examDate) }))
+            .filter(x => !isNaN(x.ts))
+            .sort((a, b) => a.ts - b.ts);
+
+          const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          const pastExams = relevantSubs.filter(x => x.ts < now.getTime());
+          const upcomingExams = relevantSubs.filter(x => x.ts >= now.getTime());
+
+          if (pastExams.length) {
+            parts.push(`امتحانات انتهت بالفعل (ممنوع تقترح مذاكرتها أو تذكرها كقادمة): ${pastExams.map(x => `${x.title} (${x.raw.slice(0, 10)})`).join(' | ')}`);
+          }
+          if (upcomingExams.length) {
+            const upText = upcomingExams.map(x => {
+              const examDayStart = new Date(x.ts);
+              const dayMs = new Date(examDayStart.getFullYear(), examDayStart.getMonth(), examDayStart.getDate()).getTime();
+              const diffDays = Math.round((dayMs - startOfToday) / 86400000);
+              const left = diffDays === 0 ? 'اليوم' : diffDays === 1 ? 'بكرة' : `باقي ${diffDays} أيام`;
+              return `${x.title}: ${x.raw.slice(0, 10)} (${left})`;
+            });
+            parts.push(`الامتحان القادم مباشرة: ${upText[0]}`);
+            parts.push(`كل الامتحانات القادمة المتبقية فقط: ${upText.join(' | ')}`);
+          } else if (relevantSubs.length) {
+            parts.push('كل امتحانات الجدول الحالي انتهت بالفعل.');
+          }
 
           // Saved wrong questions
           try {
@@ -3228,6 +3256,11 @@
         return merged;
       };
 
+      // Detect casual greetings or personal progress/status updates so we don't attach bogus PDFs (e.g. tt_sum.pdf)
+      const hasTechnicalSignal = /(قانون|معادل|مسأل|شرح|اشرح|الفرق|مقارن|ليه|ازاي|إزاي|يعني ايه|تعريف|حساب|احسب|ارسم|جدول|امتحان|موعد|سؤال|صفح|ملف|pdf|vvvf|bogie|pantograph|lwr|sej|igbt|diesel|track|welded|moderniz|traction|brake|mechanic|c\.g|moment|force|stress|speed|gear|inject|rail|sleeper|ballast)/i.test(q);
+      const isStatusOrCasual = !imgPayload && q.length <= 85 && !hasTechnicalSignal &&
+        /(خلصت|امتحنت|مخلص|الحمد لله|تمام|عامل|إزيك|ازيك|أهلا|اهلا|هاي|سلام|شكرا|شكراً|ماشي|حلو|كويس|اوكي|طيب|يعني|بص|منا |أنا خلصت|انا خلصت|النهارده|النهاردة|بكرة|بكره|فاضلي|باقيلي|متبقي)/i.test(q);
+
       // Smart follow-up RAG: if question is short or refers to prior message, chain last user query
       const isFollowUp = q.length < 48 || /^(ليه|ازاي|إزاي|طب|كمل|كمّل|وضح|وضّح|اشرح|تاني|غير|ممكن|اربط|واللي|وبعدين|ده|دي|دول|اللي فات|الأول|التاني|بالتفصيل)/.test(q.trim());
       const prevUserMsgs = chatHistory.filter(m => m && m.role === 'user' && m.text).map(m => m.text);
@@ -3235,25 +3268,22 @@
         ? `${prevUserMsgs[prevUserMsgs.length - 1]} ${q}`
         : q;
 
-      const offlineRes = buildAnswer(ragQuery);
-      await ensureDocsIndexLoaded();
-      const docMatches = searchFullDocs(ragQuery, activeSubject);
-      const docCtx = formatFullDocContext(docMatches);
-      const baseCtx = formatContext(offlineRes.hits);
+      const offlineRes = isStatusOrCasual ? { hits: [], expanded: [] } : buildAnswer(ragQuery);
+      let docMatches = [];
+      let docCtx = '';
+      if (!isStatusOrCasual) {
+        await ensureDocsIndexLoaded();
+        docMatches = searchFullDocs(ragQuery, activeSubject);
+        docCtx = formatFullDocContext(docMatches);
+      }
+      const baseCtx = isStatusOrCasual ? '' : formatContext(offlineRes.hits);
       const selectedSubjObj = activeSubject !== 'all' ? getSubjectList().find((s) => s.id === activeSubject) : null;
       const solverInstruction = [
-        'تعليمات إلزامية لمساعد السكة الحديد:',
-        selectedSubjObj ? `0) الطالب حالياً يذاكر مادة: ${selectedSubjObj.enTitle} — ركّز شرحك وقوانينك وأمثلتك على هذه المادة أولاً.` : '',
-        '1) استرشد بالقوانين والتعريفات وأسلوب الحل في ملفات ومحاضرات المنهج المرفقة أدناه كمرجع استرشادي.',
-        '2) إذا كان السؤال نفسه غير موجود حرفياً في الملفات المرفقة (مثل سؤال امتحان جديد، أو مسألة ميكانيكا تطبيقية، أو رسمة مركز ثقل C.G.، أو مسألة كهرباء وجر كهربي، أو ديزل، أو مسار السكة، أو صورة مسألة بخط اليد)، لا ترفض السؤال ولا تعتذر أبداً لمجرد أنه غير منسوخ في الـ PDF — بل حلّه بالكامل خطوة بخطوة بناءً على قوانين المنهج والمبادئ الهندسية الصحيحة.',
-        imgPayload
-          ? '3) توجد صورة مرفقة: اقرأ بدقة كل نص وأبعاد وأرقام ورموز ومحاور في الصورة (حتى لو بخط اليد)، واكتب المعطيات بوضوح ثم ابدأ الحل الكامل. لو فيه رقم أو بُعد غير واضح تماماً، وضّح افتراضك وأكمل الحل به.'
-          : '3) استخرج المعطيات والمطلوب بوضوح ثم اعرض القانون والتعويض والخطوات حتى الناتج النهائي مع الوحدة المناسبة.',
-        '4) وضّح أي افتراضات هندسية تستخدمها (مثل اختيار المحاور المرجعية أو الإشارات أو التقريب) إن وُجدت.',
-        '5) اشرح بأسلوب عربي مصري بسيط وواضح مع الإبقاء على الرموز والمصطلحات الهندسية بالإنجليزي.',
-        '6) تنسيق المعادلات والكسور إلزامي: اكتب كل كسر أو قسمة رياضية بصيغة [كسر: البسط | المقام] فقط ليُعرض بسطاً فوق مقام، مع ترك وحدات القياس مثل km/h و m/s و N/m كما هي، وممنوع استخدام رموز LaTeX أو أي نجوم (*) أو (**) أو هاشتاج (#) أو علامة دولار ($) أو باك تيك (`).',
-        '7) ممنوع وضع المصطلحات الإنجليزية بين أقواس مربعة مثل [Pantograph] — اكتبها طبيعي بدون أقواس مربعة (Pantograph).',
-        '8) اربط دايماً بين سؤالك الحالي وكل الرسائل السابقة في نفس المحادثة كأنك فاكر كل كلمة، واستفد من حالة الطالب في الموقع أدناه لما يكون السؤال عن جدوله أو شعبته أو أخطائه.'
+        selectedSubjObj ? `المادة المفتوحة حالياً في الموقع: ${selectedSubjObj.enTitle}.` : '',
+        imgPayload ? 'يوجد ملف/صورة مرفقة مع الرسالة: اقرأ ما فيها بدقة وجاوب أو حل مباشرة.' : '',
+        'خلك طبيعي ومباشر في الرد زي جيميناي العادي (بدون مقدمات محفوظة وبدون سرد بيانات الطالب إلا لو سأل عنها).',
+        'في الأسئلة العلمية: اعتمد على مقتطفات ملفات المواد المرفقة أولاً واذكر اسم الملف ورقم الصفحة، ولو اضطررت تجيب معلومة من بره وضّح ببساطة إنها مش في المحاضرة: (المعلومة دي مش في المحاضرة).',
+        'اكتب أي كسر رياضي بصيغة [كسر: البسط | المقام] بدون رموز LaTeX أو ($) أو أقواس مربعة حوالين المصطلحات الإنجليزية.'
       ].filter(Boolean).join('\n');
       const materialsParts = [];
       if (imgPayload && imgPayload.textContent) {
@@ -3264,9 +3294,9 @@ ${imgPayload.textContent}`);
       if (baseCtx) materialsParts.push(`--- ملخصات وبنك الأسئلة ---\n${baseCtx}`);
       const materialsCtx = materialsParts.length
         ? materialsParts.join('\n\n')
-        : 'لا يوجد تطابق حرفي في ملفات المنهج المفهرسة لهذا السؤال؛ استخدم قوانين المنهج والمبادئ الهندسية لحله بالكامل خطوة بخطوة.';
+        : (isStatusOrCasual ? 'كلام عادي من الطالب — رد عليه بشكل طبيعي ومختصر زي جيميناي، من غير ما تقتبس ملفات أو تسرد بياناته.' : 'لا يوجد تطابق حرفي في ملفات المنهج المفهرسة لهذا السؤال؛ استخدم قوانين المنهج والمبادئ الهندسية لحله بالكامل خطوة بخطوة.');
       const siteSnap = buildSiteSnapshot();
-      const fullCtx = `${solverInstruction}${siteSnap ? `\n\n--- حالة الطالب الحالية في الموقع ---\n${siteSnap}` : ""}\n\n--- مقتطفات المنهج الاسترشادية ---\n${materialsCtx}`;
+      const fullCtx = `${solverInstruction}${siteSnap ? `\n\n--- خلفية صامتة عن الطالب (ماتذكرهاش إلا لو سأل عنها أو مرتبطة فعلاً بكلامه) ---\n${siteSnap}` : ""}\n\n--- مقتطفات ملفات المواد ---\n${materialsCtx}`;
 
       if (!WORKER_URL || !navigator.onLine) {
         const note = WORKER_URL && !navigator.onLine ? 'أنت أوفلاين دلوقتي — ده رد سريع من ملفاتك:' : '';
