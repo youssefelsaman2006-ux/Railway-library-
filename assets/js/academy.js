@@ -77,18 +77,13 @@
   function loadState() {
     const raw = U.readJSON(STORE_KEY, null);
     if (!raw || typeof raw !== 'object') return defaultState();
-    const merged = Object.assign(defaultState(), raw);
-    if (raw.formulaDone && typeof raw.formulaDone === 'object' && !Array.isArray(raw.formulaDone)) {
-      merged.formulasDone = Object.assign({}, raw.formulaDone, merged.formulasDone || {});
-      delete merged.formulaDone;
-    }
-    return merged;
+    return Object.assign(defaultState(), raw);
   }
 
   function saveState(st) {
     // Keep synced payload strictly compact (< 25 KB) for Firestore safety
     if (st.examAttempts.length > 40) st.examAttempts = st.examAttempts.slice(-40);
-    if (st.recent.length > 20) st.recent = st.recent.slice(0, 20);
+    if (st.recent.length > 20) st.recent = st.recent.slice(-20);
     if (st.activityDays.length > 180) st.activityDays = st.activityDays.slice(-180);
     U.writeJSON(STORE_KEY, st);
     try { localStorage.setItem('rsl_last_local_change', String(Date.now())); } catch {}
@@ -1222,6 +1217,12 @@
       title: 'Fastening Clip Forces & Grade Compensation',
       items: ['Fh = Ft × (B / A)', 'Fc = Ft × (1 + B / A)', 'Allowable Gradient = Ruling Gradient − (0.04% × D°) [B.G.]']
     });
+    allCards.push({
+      subjectId: 'diesel-injection',
+      tag: 'Tutorial Sheet 02',
+      title: 'Fuel Filter Pressure Drop & Feed Pump Flow',
+      items: ['ΔP₂ = ΔP₁ × (Q₂ / Q₁)', 'Qth = Vd × N  (cm³/min → ÷1000 ×60 = L/h)']
+    });
 
     const subjList = ['all', ...new Set([...allCards.map(c => c.subjectId), ...drills.map(d => d.subjectId)])];
     const cardsShown = fmSubjFilter === 'all' ? allCards : allCards.filter(c => c.subjectId === fmSubjFilter);
@@ -1250,18 +1251,18 @@
                   ${drillsShown.map((x, i) => `<option value="${i}" ${i === fmIdx ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
                 </select>
               </div>
-              <div style="text-align:center;padding:18px;border-radius:14px;background:#171412;color:#f6c453;font-size:1.25rem;font-weight:900;direction:ltr;margin-bottom:10px;">${fmtMath(f.formula)}</div>
-              <p style="font-size:0.84rem;opacity:0.84;margin-bottom:10px;">تلميح: ${esc(f.missingHint)}</p>
+              <div style="text-align:center;padding:18px;border-radius:14px;background:#171412;color:#f6c453;font-size:1.25rem;font-weight:900;direction:ltr;margin-bottom:10px;">${fmtMath(f.formula || f.prompt || "")}</div>
+              <p style="font-size:0.84rem;opacity:0.84;margin-bottom:10px;">تلميح: ${esc(f.missingHint || f.symbols || "اختر أو اكتب الجزء الناقص في القانون")}</p>
               <div class="fm-blank-row">
                 <input type="text" class="aca-input fm-blank-inp" id="fm-blank-inp" placeholder="اكتب الجزء الناقص هنا [ ? ] لاختبار نفسك..." />
                 <button type="button" class="aca-btn aca-btn-primary" id="fm-blank-check">تحقق</button>
               </div>
               <div style="font-size:0.78rem;opacity:0.7;margin-bottom:6px;">أو اختر من الاختيارات:</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-                ${(f.choices || []).map(ch => `<button type="button" class="aca-opt" data-fm-ch="${fmtMath(ch)}" style="direction:ltr;text-align:center;font-weight:800;">${fmtMath(ch)}</button>`).join('')}
+                ${(f.choices || []).map(ch => `<button type="button" class="aca-opt" data-fm-ch="${esc(ch)}" style="direction:ltr;text-align:center;font-weight:800;">${fmtMath(ch)}</button>`).join('')}
               </div>
               <div id="fm-res" style="margin-top:10px;font-size:0.84rem;"></div>
-              <div class="aca-source-note" style="margin-top:10px;">📌 ${esc(f.units)} • المصدر: <strong>${esc(f.source)}</strong></div>
+              <div class="aca-source-note" style="margin-top:10px;">📌 ${esc(f.units || f.unit || "راجع وحدات القياس في الشرح")} • المصدر: <strong>${esc(f.source)}</strong></div>
             </div>
           ` : ''}
 
@@ -1293,6 +1294,7 @@
       const cands = [f.answer, ...(f.aliases || [])].map(clean);
       const ok = raw && cands.some(c => raw === c || (c.length >= 2 && raw.includes(c)));
       const cur = loadState();
+      if (!cur.formulasDone) cur.formulasDone = {};
       cur.formulasDone[f.id] = { ok, at: Date.now() };
       logActivity(cur, `${ok ? 'إتقان قانون كتابةً' : 'مراجعة قانون'}: ${f.title}`, 'formulas');
       saveState(cur);
@@ -1310,6 +1312,7 @@
         else if (b.dataset.fmCh === pick && !ok) b.classList.add('wrong');
       });
       const cur = loadState();
+      if (!cur.formulasDone) cur.formulasDone = {};
       cur.formulasDone[f.id] = { ok, at: Date.now() };
       logActivity(cur, `${ok ? 'إتقان قانون' : 'مراجعة قانون'}: ${f.title}`, 'formulas');
       saveState(cur);
@@ -1659,14 +1662,7 @@
     handleHashRoute();
   }
 
-  function refreshAcademyView() {
-    const root = document.getElementById('view-academy');
-    if (!root || root.hidden) return;
-    if (currentTab === 'exam' && activeExam && !activeExam.done) return;
-    render();
-  }
-
-  window.RSL_ACADEMY = { open: openAcademy, close: closeAcademy, refresh: refreshAcademyView };
+  window.RSL_ACADEMY = { open: openAcademy, close: closeAcademy };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();

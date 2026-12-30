@@ -2376,4 +2376,242 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
+
+  /* ================= AUTO UPDATE BANNER (SW + Ctrl+Shift+R Tip) ================= */
+  (function initUpdateBanner() {
+    const SEEN_KEY = 'rsl_update_tip_seen_v1';
+    let shown = false;
+    let reloading = false;
+
+    function injectStyles() {
+      if (document.getElementById('rsl-upd-style')) return;
+      const st = document.createElement('style');
+      st.id = 'rsl-upd-style';
+      st.textContent = `
+        #rsl-upd-banner {
+          position: fixed;
+          left: 50%;
+          bottom: 20px;
+          transform: translateX(-50%) translateY(16px);
+          z-index: 9999;
+          width: min(520px, calc(100vw - 24px));
+          background: rgba(20, 20, 22, 0.96);
+          color: #f6f4ef;
+          border: 1px solid rgba(226, 163, 58, 0.45);
+          border-radius: 16px;
+          padding: 12px 14px;
+          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+          backdrop-filter: blur(10px);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          direction: rtl;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.25s ease, transform 0.25s ease;
+          font-family: var(--font-main, 'IBM Plex Sans', 'Lyon Arabic Display', sans-serif);
+        }
+        #rsl-upd-banner.show {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+          pointer-events: auto;
+        }
+        #rsl-upd-banner .upd-text {
+          font-size: 0.84rem;
+          line-height: 1.5;
+          flex: 1;
+        }
+        #rsl-upd-banner .upd-title {
+          font-weight: 800;
+          color: #e2a33a;
+          display: block;
+          margin-bottom: 2px;
+        }
+        #rsl-upd-banner .upd-kbd {
+          display: inline-block;
+          direction: ltr;
+          font-size: 0.75rem;
+          font-weight: 700;
+          padding: 1px 6px;
+          border-radius: 6px;
+          background: rgba(255, 255, 255, 0.12);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          color: #fff;
+        }
+        #rsl-upd-banner .upd-actions {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex-shrink: 0;
+        }
+        #rsl-upd-banner .upd-btn {
+          border: 0;
+          border-radius: 10px;
+          padding: 8px 12px;
+          background: #e2a33a;
+          color: #161412;
+          font-weight: 800;
+          font-size: 0.8rem;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        #rsl-upd-banner .upd-btn:hover { background: #eeb34f; }
+        #rsl-upd-banner .upd-close {
+          border: 0;
+          background: transparent;
+          color: rgba(246, 244, 239, 0.65);
+          font-size: 1.15rem;
+          line-height: 1;
+          padding: 4px 6px;
+          cursor: pointer;
+        }
+        #rsl-upd-banner .upd-close:hover { color: #fff; }
+        @media (max-width: 600px) {
+          #rsl-upd-banner {
+            bottom: 76px;
+            flex-direction: column;
+            align-items: stretch;
+            text-align: right;
+            gap: 8px;
+          }
+          #rsl-upd-banner .upd-actions {
+            justify-content: flex-end;
+          }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    async function hardRefresh(waitingWorker) {
+      if (reloading) return;
+      reloading = true;
+      try {
+        if (waitingWorker) {
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys.filter((k) => k.startsWith('rsl-shell-')).map((k) => caches.delete(k))
+          );
+        }
+      } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('v', String(Date.now()));
+      location.replace(url.toString());
+    }
+
+    function showBanner(opts) {
+      if (shown) return;
+      shown = true;
+      injectStyles();
+      const { isNewSw = false, waitingWorker = null, version = '' } = opts || {};
+      const el = document.createElement('div');
+      el.id = 'rsl-upd-banner';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      const title = isNewSw
+        ? 'في تحديث جديد للموقع!'
+        : 'الموقع بيتحدّث باستمرار';
+      const body = isNewSw
+        ? 'اضغط <strong>تحديث الآن</strong> عشان يوصلك آخر التعديلات (أو <span class="upd-kbd">Ctrl+Shift+R</span> على الكمبيوتر / اسحب لتحت على التليفون).'
+        : 'لو لاحظت أي حاجة قديمة، اعمل <span class="upd-kbd">Ctrl+Shift+R</span> على الكمبيوتر أو اسحب الصفحة لتحت على التليفون عشان تجيب آخر تحديث.';
+      el.innerHTML = `
+        <div class="upd-text">
+          <span class="upd-title">${title}</span>
+          <span>${body}</span>
+        </div>
+        <div class="upd-actions">
+          <button type="button" class="upd-btn" id="rsl-upd-now">تحديث الآن ↻</button>
+          <button type="button" class="upd-close" id="rsl-upd-close" aria-label="إغلاق">×</button>
+        </div>
+      `;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+
+      el.querySelector('#rsl-upd-now').addEventListener('click', () => {
+        if (version) { try { localStorage.setItem(SEEN_KEY, version); } catch {} }
+        hardRefresh(waitingWorker);
+      });
+      el.querySelector('#rsl-upd-close').addEventListener('click', () => {
+        if (version) { try { localStorage.setItem(SEEN_KEY, version); } catch {} }
+        el.classList.remove('show');
+        setTimeout(() => el.remove(), 260);
+      });
+    }
+
+    function watchServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        showBanner({ isNewSw: true });
+      });
+
+      const attachReg = (reg) => {
+        if (!reg) return;
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showBanner({ isNewSw: true, waitingWorker: reg.waiting });
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              showBanner({ isNewSw: true, waitingWorker: nw });
+            }
+          });
+        });
+        // Periodically check for updates when online or when user returns to tab
+        const ping = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+        setInterval(ping, 5 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') ping();
+        });
+      };
+
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg) {
+          attachReg(reg);
+          reg.update().catch(() => {});
+        }
+      }).catch(() => {});
+
+      // Clean ?v=... cache-buster query param silently after reload
+      if (location.search.includes('v=')) {
+        try {
+          const u = new URL(location.href);
+          u.searchParams.delete('v');
+          history.replaceState(null, '', u.pathname + u.search + u.hash);
+        } catch {}
+      }
+
+      // Also check service-worker.js version string once per session for returning users
+      if (navigator.onLine) {
+        fetch('service-worker.js?t=' + Date.now(), { cache: 'no-store' })
+          .then((r) => (r.ok ? r.text() : ''))
+          .then((txt) => {
+            const m = txt.match(/rsl-shell-(v\d+)/);
+            if (!m) return;
+            const ver = m[1];
+            const prev = (() => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch { return ''; } })();
+            if (!prev) {
+              // First visit after adding banner: record current version silently
+              try { localStorage.setItem(SEEN_KEY, ver); } catch {}
+            } else if (prev !== ver) {
+              showBanner({ isNewSw: true, version: ver });
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', watchServiceWorker);
+    } else {
+      watchServiceWorker();
+    }
+  })();
+
 })();

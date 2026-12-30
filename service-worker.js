@@ -1,8 +1,8 @@
 /* Railway Study Library — Offline Service Worker (GitHub Pages compatible)
  * Strictly caches ONLY the app shell + files explicitly fetched/cached by the student.
  */
-const SHELL_CACHE = 'rsl-shell-v52';
-const FILES_CACHE = 'rsl-files-v52';
+const SHELL_CACHE = 'rsl-shell-v54';
+const FILES_CACHE = 'rsl-files-v54';
 
 const SHELL_ASSETS = [
   './',
@@ -106,6 +106,10 @@ self.addEventListener('fetch', (event) => {
 // Explicit message API so the UI accurately caches or deletes files on user request
 self.addEventListener('message', (event) => {
   const msg = event.data || {};
+  if (msg.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
   if (msg.type === 'CACHE_FILE' && msg.url) {
     event.waitUntil(
       caches.open(FILES_CACHE).then(async (cache) => {
