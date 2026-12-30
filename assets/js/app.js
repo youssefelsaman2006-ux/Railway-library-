@@ -2614,4 +2614,139 @@
     }
   })();
 
+
+
+  /* ================= v57: ZERO-SERVER REPORT ERROR + PWA INSTALL ================= */
+  (function initReportAndInstall() {
+    const REPORT_EMAIL = ''; // اختياري: ضيف إيميلك هنا لو عايز زرار البريد يفتحه مباشر
+
+    // ---------- A. "ثبّت التطبيق" (PWA Install Button) ----------
+    let deferredPrompt = null;
+    const isStandalone = () =>
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    function createInstallBtn() {
+      if (isStandalone() || document.getElementById('rsl-install-btn')) return;
+      const host = document.querySelector('#home-topbar .topbar-actions') || document.querySelector('#home-topbar');
+      if (!host) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'rsl-install-btn';
+      btn.className = 'rsl-install-btn';
+      btn.setAttribute('aria-label', 'ثبّت التطبيق على جهازك');
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lbl">ثبّت التطبيق</span>`;
+      btn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch {}
+          deferredPrompt = null;
+          if (isStandalone()) btn.remove();
+        } else {
+          showInstallGuideModal();
+        }
+      });
+      host.prepend(btn);
+    }
+
+    function showInstallGuideModal() {
+      document.getElementById('rsl-inst-modal')?.remove();
+      const m = document.createElement('div');
+      m.id = 'rsl-inst-modal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.62);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;';
+      m.innerHTML = `
+        <div style="background:#1c1a18;color:#f6f4ef;border:1px solid rgba(226,163,58,0.45);border-radius:16px;padding:18px;max-width:380px;width:100%;font-family:var(--font-main,sans-serif);box-shadow:0 18px 40px rgba(0,0,0,0.5);">
+          <div style="font-weight:900;font-size:1.05rem;color:#e2a33a;margin-bottom:8px;">ثبّت مكتبة السكك الحديدية</div>
+          <p style="font-size:0.86rem;line-height:1.65;margin:0 0 10px;">
+            <strong>على iPhone (Safari):</strong> اضغط زرار <strong>المشاركة ⬆</strong> تحت ← اختار <strong>Add to Home Screen</strong>.<br/>
+            <strong>على Android (Chrome/Brave):</strong> افتح القائمة <strong>⋮</strong> فوق ← اختار <strong>Install app</strong> أو <strong>Add to Home screen</strong>.
+          </p>
+          <button type="button" id="rsl-inst-close" style="width:100%;border:0;border-radius:10px;padding:9px;background:#e2a33a;color:#161412;font-weight:800;cursor:pointer;">تمام</button>
+        </div>`;
+      document.body.appendChild(m);
+      m.addEventListener('click', (e) => { if (e.target === m || e.target.id === 'rsl-inst-close') m.remove(); });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      createInstallBtn();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      document.getElementById('rsl-install-btn')?.remove();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createInstallBtn);
+    else createInstallBtn();
+
+    // ---------- B. "بلّغ عن غلطة" (Zero-Server Report Button on Questions & Summaries) ----------
+    function openReportModal(subjectLabel, itemLabel) {
+      document.getElementById('rsl-rep-modal')?.remove();
+      const baseMsg = `بلاغ عن غلطة في مكتبة السكك الحديدية\nالمادة: ${subjectLabel}\nالمكان / السؤال: ${itemLabel}\nالرابط: ${location.href}\nالوصف: `;
+      const m = document.createElement('div');
+      m.id = 'rsl-rep-modal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.62);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;';
+      m.innerHTML = `
+        <div style="background:#1c1a18;color:#f6f4ef;border:1px solid rgba(226,163,58,0.45);border-radius:16px;padding:18px;max-width:440px;width:100%;font-family:var(--font-main,sans-serif);box-shadow:0 18px 40px rgba(0,0,0,0.5);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:#e2a33a;font-size:1rem;">بلّغ عن غلطة</strong>
+            <button type="button" id="rsl-rep-x" style="border:0;background:none;color:#aaa;font-size:1.2rem;cursor:pointer;">×</button>
+          </div>
+          <div style="font-size:0.78rem;opacity:0.78;margin-bottom:6px;">الرسالة جاهزة باسم المادة ورقم السؤال — اكتب الغلطة وانسخها أو ابعتها واتساب:</div>
+          <textarea id="rsl-rep-txt" rows="5" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:#121110;color:#fff;padding:10px;font-size:0.84rem;resize:vertical;font-family:inherit;">${baseMsg.replace(/</g, '&lt;')}</textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <button type="button" id="rsl-rep-copy" style="flex:1;border:0;border-radius:10px;padding:9px;background:#e2a33a;color:#161412;font-weight:800;cursor:pointer;">نسخ الرسالة</button>
+            <a id="rsl-rep-wa" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:9px;background:#1f8f53;color:#fff;font-weight:800;">واتساب</a>
+            ${REPORT_EMAIL ? `<a id="rsl-rep-mail" style="flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:9px;background:#3a3a40;color:#fff;font-weight:800;">إيميل</a>` : ''}
+          </div>
+        </div>`;
+      document.body.appendChild(m);
+      const ta = m.querySelector('#rsl-rep-txt');
+      const syncLinks = () => {
+        const enc = encodeURIComponent(ta.value);
+        m.querySelector('#rsl-rep-wa').href = `https://wa.me/?text=${enc}`;
+        const mail = m.querySelector('#rsl-rep-mail');
+        if (mail) mail.href = `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent('بلاغ غلطة: ' + subjectLabel)}&body=${enc}`;
+      };
+      syncLinks();
+      ta.addEventListener('input', syncLinks);
+      m.querySelector('#rsl-rep-copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(ta.value); m.querySelector('#rsl-rep-copy').textContent = 'اتنسخت ✓'; } catch { ta.select(); document.execCommand('copy'); }
+      });
+      m.addEventListener('click', (e) => { if (e.target === m || e.target.id === 'rsl-rep-x') m.remove(); });
+    }
+
+    function injectReportButtons() {
+      const subjEl = document.querySelector('.subject-title-en, .subject-hero-title, h1');
+      const defaultSubj = (location.hash.startsWith('#subject/') ? location.hash.slice(9) : (subjEl?.textContent || 'المكتبة')).trim();
+
+      // Attach inside quiz ideas / questions / summaries (idempotent)
+      const targets = document.querySelectorAll('.q-card, .q-idea, .bank-item, .summary-card, .lec-summary-card, .fm-ref-card');
+      targets.forEach((el, idx) => {
+        if (el.dataset.rslRepAdded) return;
+        el.dataset.rslRepAdded = '1';
+        const qHead = el.querySelector('.q-text, .q-title, h3, h4, .summary-title, .lec-title, strong');
+        const label = (qHead?.textContent || `عنصر #${idx + 1}`).trim().slice(0, 65);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rsl-report-btn';
+        btn.innerHTML = '⚑ بلّغ عن غلطة';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReportModal(defaultSubj, label);
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    const obs = new MutationObserver(() => {
+      clearTimeout(window.__rslRepT);
+      window.__rslRepT = setTimeout(injectReportButtons, 180);
+    });
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      injectReportButtons();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  })();
+
 })();

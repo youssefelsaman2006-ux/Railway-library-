@@ -3117,9 +3117,81 @@
       msgs.appendChild(botGroup);
       scrollToBottom(true);
 
-      const offlineRes = buildAnswer(q);
+      // Build live site snapshot so AI knows EVERYTHING about the student's current state
+      const buildSiteSnapshot = () => {
+        try {
+          const branchRaw = localStorage.getItem('rsl_branch_v1') || 'all';
+          const branchMap = { electrical: 'شعبة كهرباء (بدون Diesel Injection)', mechanical: 'شعبة ميكانيكا / ديزل (بدون Modernization)', all: 'كل الشعب (كهرباء + ميكانيكا)' };
+          const branchLabel = branchMap[branchRaw] || branchRaw;
+          const activePage = location.hash || '#home';
+          const parts = [`الشعبة الحالية للطالب: ${branchLabel}`, `الصفحة المفتوحة حالياً: ${activePage}`];
+
+          // Exam dates from STUDY_DATA
+          const subs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
+          const exams = subs
+            .filter(s => s.examDate)
+            .filter(s => branchRaw === 'all' || (branchRaw === 'electrical' ? s.id !== 'diesel-injection' : s.id !== 'modernization'))
+            .map(s => `${s.enTitle || s.id}: ${s.examDate}`)
+            .slice(0, 8);
+          if (exams.length) parts.push(`مواعيد امتحانات الفاينل: ${exams.join(' | ')}`);
+
+          // Saved wrong questions
+          try {
+            const wrongRaw = JSON.parse(localStorage.getItem('rsl_wrong_qs_v1') || '[]');
+            const wrongArr = Array.isArray(wrongRaw) ? wrongRaw : Object.values(wrongRaw || {});
+            if (wrongArr.length) {
+              const sample = wrongArr.slice(0, 3).map(w => (w && (w.q || w.title || w.subjectId || '')).toString().slice(0, 70)).filter(Boolean);
+              parts.push(`عدد أخطاء الطالب المحفوظة للمراجعة: ${wrongArr.length}` + (sample.length ? ` (أمثلة: ${sample.join(' • ')})` : ''));
+            }
+          } catch {}
+
+          // Academy progress & weak topics
+          try {
+            const aca = JSON.parse(localStorage.getItem('rsl_academy_v1') || '{}');
+            const attempts = Array.isArray(aca.examAttempts) ? aca.examAttempts.length : 0;
+            const fmDone = aca.formulasDone ? Object.keys(aca.formulasDone).length : 0;
+            const weak = Object.entries(aca.weakStats || {})
+              .filter(([, v]) => v && v.wrong > 0)
+              .sort((a, b) => (b[1].wrong || 0) - (a[1].wrong || 0))
+              .slice(0, 3)
+              .map(([k, v]) => `${k} (${v.wrong} غلط)`);
+            if (attempts || fmDone || weak.length) {
+              parts.push(`تقدم الأكاديمية: ${attempts} محاولة امتحان • ${fmDone} قانون متقَن` + (weak.length ? ` • نقاط ضعف: ${weak.join('، ')}` : ''));
+            }
+          } catch {}
+
+          return parts.join('\n');
+        } catch {
+          return '';
+        }
+      };
+
+      const cleanHistoryForApi = (hist) => {
+        const sliced = (Array.isArray(hist) ? hist : []).filter(m => m && m.text && String(m.text).trim()).slice(-20);
+        // Merge consecutive same-role turns so Gemini always receives crisp alternating context
+        const merged = [];
+        for (const m of sliced) {
+          const role = m.role === 'model' ? 'model' : 'user';
+          const txt = String(m.text).slice(0, 2800);
+          if (merged.length && merged[merged.length - 1].role === role) {
+            merged[merged.length - 1].text += '\n' + txt;
+          } else {
+            merged.push({ role, text: txt });
+          }
+        }
+        return merged;
+      };
+
+      // Smart follow-up RAG: if question is short or refers to prior message, chain last user query
+      const isFollowUp = q.length < 48 || /^(ليه|ازاي|إزاي|طب|كمل|كمّل|وضح|وضّح|اشرح|تاني|غير|ممكن|اربط|واللي|وبعدين|ده|دي|دول|اللي فات|الأول|التاني|بالتفصيل)/.test(q.trim());
+      const prevUserMsgs = chatHistory.filter(m => m && m.role === 'user' && m.text).map(m => m.text);
+      const ragQuery = (isFollowUp && prevUserMsgs.length)
+        ? `${prevUserMsgs[prevUserMsgs.length - 1]} ${q}`
+        : q;
+
+      const offlineRes = buildAnswer(ragQuery);
       await ensureDocsIndexLoaded();
-      const docMatches = searchFullDocs(q, activeSubject);
+      const docMatches = searchFullDocs(ragQuery, activeSubject);
       const docCtx = formatFullDocContext(docMatches);
       const baseCtx = formatContext(offlineRes.hits);
       const selectedSubjObj = activeSubject !== 'all' ? getSubjectList().find((s) => s.id === activeSubject) : null;
@@ -3133,7 +3205,9 @@
           : '3) استخرج المعطيات والمطلوب بوضوح ثم اعرض القانون والتعويض والخطوات حتى الناتج النهائي مع الوحدة المناسبة.',
         '4) وضّح أي افتراضات هندسية تستخدمها (مثل اختيار المحاور المرجعية أو الإشارات أو التقريب) إن وُجدت.',
         '5) اشرح بأسلوب عربي مصري بسيط وواضح مع الإبقاء على الرموز والمصطلحات الهندسية بالإنجليزي.',
-        '6) تنسيق المعادلات والكسور إلزامي: اكتب كل كسر أو قسمة رياضية بصيغة [كسر: البسط | المقام] فقط ليُعرض بسطاً فوق مقام، مع ترك وحدات القياس مثل km/h و m/s و N/m كما هي، وممنوع استخدام رموز LaTeX أو أي نجوم (*) أو (**) أو هاشتاج (#) أو علامة دولار ($) أو باك تيك (`).'
+        '6) تنسيق المعادلات والكسور إلزامي: اكتب كل كسر أو قسمة رياضية بصيغة [كسر: البسط | المقام] فقط ليُعرض بسطاً فوق مقام، مع ترك وحدات القياس مثل km/h و m/s و N/m كما هي، وممنوع استخدام رموز LaTeX أو أي نجوم (*) أو (**) أو هاشتاج (#) أو علامة دولار ($) أو باك تيك (`).',
+        '7) ممنوع وضع المصطلحات الإنجليزية بين أقواس مربعة مثل [Pantograph] — اكتبها طبيعي بدون أقواس مربعة (Pantograph).',
+        '8) اربط دايماً بين سؤالك الحالي وكل الرسائل السابقة في نفس المحادثة كأنك فاكر كل كلمة، واستفد من حالة الطالب في الموقع أدناه لما يكون السؤال عن جدوله أو شعبته أو أخطائه.'
       ].filter(Boolean).join('\n');
       const materialsParts = [];
       if (imgPayload && imgPayload.textContent) {
@@ -3145,7 +3219,8 @@ ${imgPayload.textContent}`);
       const materialsCtx = materialsParts.length
         ? materialsParts.join('\n\n')
         : 'لا يوجد تطابق حرفي في ملفات المنهج المفهرسة لهذا السؤال؛ استخدم قوانين المنهج والمبادئ الهندسية لحله بالكامل خطوة بخطوة.';
-      const fullCtx = `${solverInstruction}\n\n--- مقتطفات المنهج الاسترشادية ---\n${materialsCtx}`;
+      const siteSnap = buildSiteSnapshot();
+      const fullCtx = `${solverInstruction}${siteSnap ? `\n\n--- حالة الطالب الحالية في الموقع ---\n${siteSnap}` : ""}\n\n--- مقتطفات المنهج الاسترشادية ---\n${materialsCtx}`;
 
       if (!WORKER_URL || !navigator.onLine) {
         const note = WORKER_URL && !navigator.onLine ? 'أنت أوفلاين دلوقتي — ده رد سريع من ملفاتك:' : '';
@@ -3200,7 +3275,7 @@ ${imgPayload.textContent}`);
           body: JSON.stringify({
             question: q,
             context: fullCtx,
-            history: chatHistory.slice(-6),
+            history: cleanHistoryForApi(chatHistory),
             image: (imgPayload && imgPayload.data) ? { mimeType: imgPayload.mimeType, data: imgPayload.data } : undefined
           })
         });
