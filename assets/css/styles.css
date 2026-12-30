@@ -1770,3 +1770,163 @@ code, pre, .calc-display, .formula-mono {
 [lang="ar"] .rtl-pure {
   font-family: var(--font-main);
 }
+
+
+/* ================= UX, ACCESSIBILITY & MOBILE POLISH (v55) ================= */
+/* 1. Clear keyboard focus-visible ring across all interactive elements */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible,
+.topbar-chip:focus-visible,
+.aca-nav-btn:focus-visible,
+.aca-opt:focus-visible,
+.occ-subj-btn:focus-visible,
+.rsl-ai-fab:focus-visible,
+#rsl-ai-fab:focus-visible,
+#cw-fab:focus-visible {
+  outline: 2.5px solid #e2a33a !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(226, 163, 58, 0.24) !important;
+}
+
+/* 2. Academy "المزيد" dropdown (hidden on desktop, active on mobile) */
+.aca-more-wrap {
+  position: relative;
+  display: none;
+}
+.aca-more-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 170px;
+  background: #1c1a18;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  z-index: 600;
+  flex-direction: column;
+  gap: 4px;
+}
+.aca-more-menu.open {
+  display: flex;
+}
+.aca-more-menu .aca-nav-btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: right;
+  border-radius: 8px;
+}
+
+/* 3. Mobile topbar anti-clipping + compact icon-only FABs */
+@media (max-width: 760px) {
+  .home-topbar,
+  .subject-nav-inner {
+    gap: 8px !important;
+    padding-inline: 10px !important;
+    flex-wrap: nowrap !important;
+  }
+  .home-topbar .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .home-topbar .brand-mark {
+    min-width: 0;
+    font-size: 0.9rem !important;
+  }
+  .home-topbar .brand-mark span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .topbar-chip {
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+  }
+
+  /* Academy mobile topbar: show core tabs + "المزيد" button */
+  .aca-topbar {
+    padding: 10px !important;
+    overflow: visible !important;
+  }
+  .aca-nav-row {
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+    gap: 6px !important;
+    align-items: center !important;
+  }
+  .aca-nav-btn.is-secondary-tab {
+    display: none !important;
+  }
+  .aca-more-wrap {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .aca-nav-btn {
+    padding: 7px 10px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Shrink "مساعد السكة" FAB to clean icon-only circle on mobile */
+  #rsl-ai-fab,
+  .rsl-ai-fab {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    left: 12px !important;
+    bottom: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  #rsl-ai-fab > span:not(.rsl-ai-fab-dot),
+  .rsl-ai-fab > span:not(.rsl-ai-fab-dot) {
+    display: none !important;
+  }
+  #rsl-ai-fab .rsl-ai-fab-dot,
+  .rsl-ai-fab .rsl-ai-fab-dot {
+    position: absolute !important;
+    top: 4px !important;
+    right: 4px !important;
+    width: 9px !important;
+    height: 9px !important;
+    border: 2px solid #161412 !important;
+  }
+
+  /* Shrink "كاسيو 991" FAB to clean icon-only circle on mobile */
+  #cw-fab,
+  .cw-fab {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    right: 12px !important;
+    bottom: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  #cw-fab span,
+  .cw-fab span,
+  #cw-fab .cw-fab-label,
+  .cw-fab .cw-fab-label {
+    display: none !important;
+  }
+}

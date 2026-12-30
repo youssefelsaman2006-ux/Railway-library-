@@ -1,47 +1,21 @@
-# دليل وقواعد العمل — مشروع Railway Library
+# AGENTS.md — Railway Study Library (`Railway-library-`)
 
-اقرأ هذا الملف كاملاً قبل تنفيذ أي تعديل في المشروع، والتزم بكل قاعدة فيه حرفياً.
+## Project Overview
+- Static GitHub Pages web app (`https://youssefelsaman2006-ux.github.io/Railway-library-/`) for 3rd-year Railway Technology students (October Technological University).
+- $0/free-only stack: HTML/CSS/Vanilla JS + Firebase Auth & Firestore + Cloudflare Worker (`GEMINI_API_KEY` secret only on Worker, never in frontend).
 
-## 1. هوية المشروع
-- **الموقع:** مكتبة السكك الحديدية (`Railway Library` + `Railway Academy`) لطلبة الفرقة الثالثة تكنولوجيا السكك الحديدية، جامعة أكتوبر التكنولوجية (الترم الأول 2026–2027).
-- **الرابط المباشر:** https://youssefelsaman2006-ux.github.io/Railway-library-/
-- **المستودع:** https://github.com/youssefelsaman2006-ux/Railway-library-
-- **الاستضافة والقيود:** استضافة `GitHub Pages` مجانية 100% — ممنوع إضافة أي سيرفرات، أو APIs مدفوعة، أو مفاتيح API داخل الكود الأمامي.
-- **Cloudflare Worker للذكاء الاصطناعي (Vision + Chat):** https://railway-ai.youssefelsaman2006.workers.dev (يرسل الصور بصيغة `image: { mimeType, data }`).
-- **لغة الرد على المستخدم:** عربي مصري بسيط وواضح.
+## Current Cache Version
+- **Service Worker Cache:** `rsl-shell-v55` / `rsl-files-v55` (`service-worker.js`)
+- Always bump `SHELL_CACHE` and `FILES_CACHE` in `service-worker.js` and update this version line whenever shipping frontend edits.
 
-## 2. التصميم والهوية الثابتة (ممنوع كسرها)
-- الشريط العلوي `#home-topbar` له خلفية سوداء صلبة في الوضعين الفاتح والغامق.
-- الأيقونات مفرغة (`hollow stroke SVG`) متناسقة مع الثيم، وأيقونة مساعد السكة الحديد بهوية قطار/سكة حديد.
-- الحفاظ على خط الموقع الأساسي في كل الصفحات (بما فيها القوانين — ممنوع استخدام `monospace`).
-- الفوتر الثابت في كل الصفحات: `Copyrights saved for Eng. Youssef Elsamman`
-- الحفاظ على الميزات الموجودة كما هي بدون كسر:
-  - أنيميشن فتح الكتب ثلاثي الأبعاد.
-  - آلة حاسبة كاسيو 991.
-  - المايك الصوتي الشامل.
-  - تنسيق المعادلات.
-- أسماء المواد في واجهة `Railway Academy` تكون بالإنجليزي.
-
-## 3. قواعد المحتوى والرياضيات (مهمة جداً)
-- **ملفات البيانات المحمية:** ممنوع تعديل الملفات التالية إلا بطلب صريح من المستخدم:
-  - `assets/js/data.js`
-  - `assets/js/glossary-data.js`
-  - `assets/js/flashcards-data.js`
-  - `assets/js/summaries-data.js`
-- **تنسيق المعادلات والكسور:** كل المعادلات والكسور تُنسّق عبر الدالة المشتركة `RSL_UTILS.formatRichMath` في `assets/js/utils.js` وستايل `.rsl-frac` في `assets/css/styles.css`:
-  - أي كسر أو قسمة رياضية يُعرض ككسر حقيقي (بسط على مقام) مع استثناء التواريخ ووحدات القياس مثل `km/h` و `m/s` و `N/m`.
-  - ممنوع ظهور رموز ماركداون خام (`*` أو `**` أو `#` أو `` ` `` أو `$`) في واجهة الموقع أو ردود الـ AI.
-- **تصحيح الأسئلة المقالية بالـ AI:** يجب أن يلتزم حرفياً بـ `modelAnswer` و `rubric` لكل مادة، ولا يعاقب الطالب على التقريب الأدق (مثل `94.217` مقابل `94.22`).
-
-## 4. التخزين والمزامنة
-- مزامنة Firebase تستخدم مفتاح `rsl_academy_v1` (بيانات التقدم فقط).
-- الصور المرفوعة تظل محلية فقط في `rsl_academy_images_local_v1`.
-
-## 5. خطوات النشر الإلزامية بعد أي تعديل
-1. افحص ملفات JS المعدّلة باستخدام `node --check` لو Node متاح على الجهاز، وتأكد أنه لا توجد ملفات مكررة تحتوي على `(1)` في اسمها (خارج `.git`).
-2. زوّد رقم الكاش في `service-worker.js` (`SHELL_CACHE` و `FILES_CACHE` — حالياً `rsl-shell-v39` / `rsl-files-v39`) عند تعديل ملفات التطبيق.
-3. نفّذ مباشرةً:
-   - `git add .`
-   - `git commit -m "<وصف واضح للتعديل>"`
-   - `git push origin main`
-4. بلّغ المستخدم بعد الرفع إنه يعمل `Ctrl + Shift + R` لتحديث الكاش.
+## Key Files & Conventions
+- `index.html`: Home hero, 3D bookshelf, dynamic countdown (`#cd-label` initializes to `جاري التحميل…`).
+- `assets/css/fonts.css`: Embedded offline `Lyon Arabic Display` WOFF2 — **do not overwrite**.
+- `assets/css/styles.css`: English font combo (`IBM Plex Sans` + `Plus Jakarta Sans` + `JetBrains Mono`) layered in front of `Lyon Arabic Display`, keyboard `:focus-visible`, mobile icon-only FABs (`46×46px`), mobile topbar anti-clipping, and `.aca-more-menu` styles.
+- `assets/js/app.js`: Branch filtering (`electrical`/`mechanical`/`all`), countdown, eval panel, `(شعبة أخرى)` peek pill, and automatic update banner (`SKIP_WAITING` + `Ctrl+Shift+R` tip).
+- `assets/js/data.js`: Question banks (538 questions, cleaned of leaked PDF headers/recording sheets).
+- `assets/js/academy.js` & `assets/js/academy-data.js`: Railway Academy (mobile `المزيد ▾` menu, 12 canonical `formulaDrills`, safe `esc()` in `data-fm-ch`, `formulasDone` progress key).
+- `assets/js/assistant.js`: Floating AI assistant (icon-only circular FAB on mobile, paperclip upload, real-time synced chats).
+- `assets/js/firebase-sync.js`: Real-time Firestore sync scoped strictly to `users/{uid}` + inline circular account button + branch selector.
+- `firestore.rules`: Owner-only read/write rules for `users/{userId}` with default deny.
+- `worker-vision.js`: Cloudflare Worker proxy with per-IP sliding-window rate limiting (`20 req/min`, `120 req/hour`), 6 MB payload cap, and CORS origin whitelist.

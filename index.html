@@ -6,15 +6,7 @@
   <title>مكتبة السكك الحديدية | الفرقة الثالثة</title>
   <meta name="description" content="مكتبة مذاكرة تفاعلية ثلاثية الأبعاد لمواد تكنولوجيا السكك الحديدية — ملخصات، حلول الشيتات، قارئ PDF مزدوج، وامتحانات MCQ أوفلاين." />
   <link rel="stylesheet" href="assets/css/fonts.css" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#111827" />
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="assets/css/features.css" />
-  <link rel="stylesheet" href="assets/css/video-theme.css" />
-  <link rel="stylesheet" href="assets/css/academy.css" />
 </head>
 <body>
 
@@ -30,18 +22,10 @@
         </span>
         <span>مكتبة السكك الحديدية</span>
       </div>
-      <div class="topbar-actions">
-        <button type="button" class="tool-pill" id="rsl-search-btn" title="Ctrl+K"><svg class="tb-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>بحث</span></button>
-        <button type="button" class="tool-pill" id="rsl-gloss-btn"><svg class="tb-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 17Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 17Z"/></svg><span>القاموس</span></button>
-        <button type="button" class="tool-pill" id="rsl-fc-btn"><svg class="tb-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2.5"/><path d="M7 6V4.5A2 2 0 0 1 9 2.5h9.5A2.5 2.5 0 0 1 21 5v9.5a2 2 0 0 1-2 2H17"/></svg><span>Flashcards</span></button>
-                <button type="button" class="tool-pill aca-nav-pill" id="rsl-academy-btn" title="Railway Academy"><svg class="tb-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg><span>Academy</span></button>
-        <button type="button" class="tool-pill" id="rsl-formulas-btn"><svg class="tb-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20 20 3v17Z"/><path d="M13 20v-7h7"/></svg><span>القوانين</span></button>
-        <button type="button" class="tool-pill" id="rsl-theme-btn"><svg class="tb-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>داكن</span></button>
-        <a href="#shelf" class="topbar-chip">
-          <span id="topbar-subj-count">الـ 7 مواد</span>
-          <span aria-hidden="true">↓</span>
-        </a>
-      </div>
+      <a href="#shelf" class="topbar-chip">
+        <span>الـ 6 مواد</span>
+        <span aria-hidden="true">↓</span>
+      </a>
     </header>
 
     <section class="hero" aria-label="الواجهة الرئيسية">
@@ -55,8 +39,8 @@
         </div>
 
         <h1 class="hero-title">
-          موسوعة<br />
-          <span class="gold-accent">السكك الحديدية</span>
+          شرح منهج<br />
+          <span class="gold-accent">السكك الحديدية</span> في 7 أيام
         </h1>
 
         <p class="hero-sub">
@@ -74,7 +58,7 @@
         </div>
 
         <div class="hero-countdown" id="hero-countdown" aria-live="polite">
-          <span>أقرب امتحان: <strong id="cd-label">Applied Mechanics • 28 ديسمبر 2026</strong></span>
+          <span>أقرب امتحان: <strong id="cd-label">جاري التحميل…</strong></span>
           <span class="cd-units" id="cd-units"></span>
         </div>
       </div>
@@ -92,8 +76,7 @@
       </div>
 
       <div class="shelf-stage">
-        <div id="branch-filter-bar" class="branch-filter-bar" aria-label="اختر الشعبة"></div>
-      <div id="books-carousel" class="books-carousel" role="list" aria-label="رف كتب المواد الدراسية"></div>
+        <div id="books-carousel" class="books-carousel" role="list" aria-label="رف كتب المواد الدراسية"></div>
         <div class="shelf-floor" aria-hidden="true"></div>
       </div>
 
@@ -111,7 +94,6 @@
         مكتبة شخصية جاهزة للعمل بدون إنترنت (أوفلاين) • التقدم والملفات المضافة بتتحفظ تلقائيًا على جهازك
       </p>
     
-      <div id="dashboard-panel" class="dashboard-panel" aria-label="لوحة الطالب"></div>
       <div id="eval-panel" class="eval-panel" aria-label="تقييم مستواك في المواد"></div>
       <div id="exam-schedule-panel" class="exam-schedule-panel" aria-label="جدول امتحانات الفاينل"></div>
     </section>
@@ -136,7 +118,6 @@
         <button type="button" class="r-btn" id="reader-zoom-out" title="تصغير">−</button>
         <span id="reader-zoom-val" class="reader-page-badge tabular">100%</span>
         <button type="button" class="r-btn" id="reader-zoom-in" title="تكبير">+</button>
-        <button type="button" class="r-btn" id="reader-bookmark">☆ مفضلة</button>
         <a id="reader-download" class="r-btn" download>تحميل PDF</a>
         <button type="button" class="r-btn close" id="reader-close">إغلاق ✕</button>
       </div>
@@ -171,42 +152,13 @@
     </div>
   </div>
 
-    <!-- ================= PHASE 2 TOOLS MODAL ================= -->
-  <div id="rsl-tools-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="أدوات المذاكرة">
-    <div class="dialog-scroll">
-      <div class="dialog-card">
-        <div class="dialog-head">
-          <h3 id="rsl-tools-title">أدوات المذاكرة</h3>
-          <button type="button" class="dialog-close" id="rsl-tools-close" aria-label="إغلاق">✕</button>
-        </div>
-        <div id="rsl-tools-body" class="dialog-body"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- ================= TOAST ================= -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Hidden file input for local PDF upload -->
   <input type="file" id="local-file-input" accept="application/pdf,.pdf" multiple hidden />
 
-  <script src="assets/js/utils.js"></script>
   <script src="assets/js/data.js"></script>
-  <script src="assets/js/glossary-data.js"></script>
-  <script src="assets/js/summaries-data.js"></script>
-  <script src="assets/js/flashcards-data.js"></script>
   <script src="assets/js/app.js"></script>
-  <script src="assets/js/features.js"></script>
-  <script src="assets/js/assistant.js"></script>
-  <script src="assets/js/calculator.js"></script>
-  <script src="assets/js/video-fx.js"></script>
-  <script src="assets/js/academy-data.js"></script>
-  <script src="assets/js/academy.js"></script>
-  <script type="module" src="assets/js/firebase-sync.js"></script>
-
-  <!-- ================= RAILWAY ACADEMY VIEW ================= -->
-  <section id="view-academy" class="view-academy" hidden aria-label="Railway Academy"></section>
-
-  <footer class="rsl-site-footer" dir="ltr">Copyrights saved for <strong>Eng. Youssef Elsamman</strong></footer>
 </body>
 </html>

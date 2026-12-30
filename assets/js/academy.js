@@ -228,6 +228,9 @@
       ['essay', 'الأسئلة المقالي'],
       ['planner', 'الخطة']
     ];
+    const primaryIds = new Set(['dashboard', 'exam', 'formulas']);
+    const secondaryTabs = tabs.filter(([id]) => !primaryIds.has(id));
+    const moreActive = secondaryTabs.some(([id]) => id === currentTab);
     return `
       <div class="aca-wrap">
         <div class="aca-topbar aca-no-print">
@@ -237,7 +240,13 @@
           </div>
           <div class="aca-nav-row">
             <button type="button" class="aca-nav-btn is-back" id="aca-back-home">${ICO.home}<span>المكتبة</span></button>
-            ${tabs.map(([id, label]) => `<button type="button" class="aca-nav-btn ${currentTab === id ? 'active' : ''}" data-aca-tab="${id}">${label}</button>`).join('')}
+            ${tabs.map(([id, label]) => `<button type="button" class="aca-nav-btn ${primaryIds.has(id) ? '' : 'is-secondary-tab'} ${currentTab === id ? 'active' : ''}" data-aca-tab="${id}">${label}</button>`).join('')}
+            <div class="aca-more-wrap">
+              <button type="button" class="aca-nav-btn ${moreActive ? 'active' : ''}" id="aca-more-btn" aria-haspopup="menu" aria-expanded="false">المزيد ▾</button>
+              <div class="aca-more-menu" id="aca-more-menu" role="menu">
+                ${secondaryTabs.map(([id, label]) => `<button type="button" role="menuitem" class="aca-nav-btn ${currentTab === id ? 'active' : ''}" data-aca-tab="${id}">${label}</button>`).join('')}
+              </div>
+            </div>
           </div>
         </div>
         ${content}
@@ -260,6 +269,22 @@
     else if (currentTab === 'essay') renderEssay(root);
     else if (currentTab === 'planner') renderPlanner(root);
 
+    const moreBtn = root.querySelector('#aca-more-btn');
+    const moreMenu = root.querySelector('#aca-more-menu');
+    if (moreBtn && moreMenu) {
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = moreMenu.classList.toggle('open');
+        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', function closeMore(ev) {
+        if (!moreMenu.isConnected) { document.removeEventListener('click', closeMore); return; }
+        if (!moreMenu.contains(ev.target) && ev.target !== moreBtn) {
+          moreMenu.classList.remove('open');
+          moreBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
     // Nav & tab clicks are handled via permanent event delegation in mount()
   }
 

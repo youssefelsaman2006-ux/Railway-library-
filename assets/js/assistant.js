@@ -1889,10 +1889,16 @@
       @media (max-width: 640px) {
         .rsl-ai-fab {
           left: 12px !important;
-          bottom: 12px !important;
-          padding: 10px 14px !important;
-          font-size: 0.82rem !important;
+          bottom: 14px !important;
+          width: 46px !important;
+          height: 46px !important;
+          padding: 0 !important;
+          border-radius: 50% !important;
+          justify-content: center !important;
+          gap: 0 !important;
         }
+        .rsl-ai-fab > span:not(.rsl-ai-fab-dot) { display: none !important; }
+        .rsl-ai-fab .rsl-ai-fab-dot { position: absolute !important; top: 4px !important; right: 4px !important; }
         .rsl-ai-starters { grid-template-columns: 1fr; }
         .rsl-ai-scroll { padding: 10px 14px 20px; }
         .rsl-ai-composer-wrap { padding: 6px 10px max(12px, env(safe-area-inset-bottom)); }
