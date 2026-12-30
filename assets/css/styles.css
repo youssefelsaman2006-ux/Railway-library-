@@ -1,10 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+
 /* =====================================================================
    مكتبة السكك الحديدية — Railway Engineering 3D Study Library
    Font: Lyon Arabic Display (5 embedded WOFF2 weights)
    ===================================================================== */
 
 :root {
-  --font-main: 'Lyon Arabic Display', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-en: 'IBM Plex Sans', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-en-display: 'Plus Jakarta Sans', 'IBM Plex Sans', sans-serif;
+  --font-en-mono: 'JetBrains Mono', 'IBM Plex Sans', monospace;
+  --font-ar: 'Lyon Arabic Display', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-main: 'IBM Plex Sans', 'Lyon Arabic Display', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Lyon Arabic Display', 'IBM Plex Sans', sans-serif;
 
   /* Dark stage (Hero & 3D Bookshelf) */
   --bg-dark-1: #1a1b1e;
@@ -1719,4 +1726,47 @@ img { display: block; max-width: 100%; }
 .rsl-frac .rsl-den {
   padding: 2px 5px 0;
   text-align: center;
+}
+
+
+/* ================= ENGLISH & ENGINEERING TYPOGRAPHY UPGRADE ================= */
+html, body {
+  font-family: var(--font-main);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Luxury modern display face for English titles, headings, and subject names */
+h1, h2, h3,
+.hero-title,
+.subject-title-en,
+.book-title-en,
+.shelf-card-title,
+.exam-row-title {
+  font-family: var(--font-display);
+}
+
+/* Crisp technical numerals for timers, scores, question badges, and formulas */
+.hero-countdown,
+.countdown-val,
+.q-num,
+.q-counter,
+.score-val,
+.badge-num,
+.frac,
+.math-expr,
+code, pre, kbd, samp {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+code, pre, .calc-display, .formula-mono {
+  font-family: var(--font-en-mono);
+}
+
+/* Keep Arabic prose & RTL quiz explanations silky with Lyon Arabic Display */
+.q-idea,
+.arabic-text,
+[lang="ar"] .rtl-pure {
+  font-family: var(--font-main);
 }

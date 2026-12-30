@@ -1412,7 +1412,7 @@ window.STUDY_DATA = {
             "A steam locomotive requires approximately 15 minutes, whereas electric locomotives require 2 hours to calibrate converters",
             "A steam locomotive requires 2 hours for heating up, whereas an electric locomotive starts instantaneously",
             "Both locomotives require an identical 45-minute boiler and transformer warm-up sequence",
-            "A steam locomotive starts instantly, while electric locomotives require overnight battery charging High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
+            "A steam locomotive starts instantly, while electric locomotives require overnight battery charging"
           ],
           "ans": 1,
           "idea": "القاطرة البخارية بتحتاج ساعتين تسخين قبل ما تتحرك، إنما الكهربائية بتشتغل فورًا بضغطة زرار."
@@ -1490,7 +1490,7 @@ window.STUDY_DATA = {
             "Complete absence of mechanical commutators and carbon brush assemblies",
             "Superior suitability for frequent and rapid acceleration, lighter motor weight compared to older AC machines, lower energy consumption, and absence of inductive interference",
             "Capability to connect directly to 25 kV AC overhead lines without rectification",
-            "Inherent constant-speed governor characteristics regardless of axle tractive loading High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
+            "Inherent constant-speed governor characteristics regardless of axle tractive loading"
           ],
           "ans": 1,
           "idea": "موتور الـ DC التوالي عالي العزم في الانطلاق وبيتحمل التقويم السريع والمتكرر — ممتاز لقطارات الضواحي."
@@ -1568,7 +1568,7 @@ window.STUDY_DATA = {
             "To step up the catenary voltage from 25 kV to 50 kV during peak freight operations",
             "To draw return traction current out of the rails and ground into a dedicated parallel return wire, suppressing electromagnetic interference with nearby telecommunication cables",
             "To rectify alternating current into pure direct current before pantograph contact",
-            "To maintain mechanical tension on catenary droppers during thermal expansion High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
+            "To maintain mechanical tension on catenary droppers during thermal expansion"
           ],
           "ans": 1,
           "idea": "محول الـ Booster (1:1) بيسحب التيار الراجع من القضبان والأرض ويدخله في سلك راجع موازي عشان يمنع التشويش على التليفونات."
@@ -1633,7 +1633,7 @@ window.STUDY_DATA = {
             "4 Main transformers and 4 Traction thyristor converters",
             "4 Motor cars (equipped with traction motors and power equipment) and 4 Trailer cars (non-powered passenger coaches)",
             "4 Master controllers and 4 Telecommunication radio transmitters",
-            "4 Metric tonnes axle load and 4 Track braking shoes per bogie High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
+            "4 Metric tonnes axle load and 4 Track braking shoes per bogie"
           ],
           "ans": 1,
           "idea": "الرمز 4M4T معناه 4 عربات محركة (M) عليها مواتير + 4 عربات مقطورة (T) من غير مواتير."
@@ -1711,7 +1711,7 @@ window.STUDY_DATA = {
             "16 total axles, 8 powered axles (50%), and 4.8 MW total power",
             "32 total axles, 16 powered axles (50%), and 9.6 MW (9,600 kW) total installed power",
             "32 total axles, 32 powered axles (100%), and 19.2 MW total installed power",
-            "64 total axles, 16 powered axles (25%), and 12.0 MW total installed power High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
+            "64 total axles, 16 powered axles (25%), and 12.0 MW total installed power"
           ],
           "ans": 1,
           "idea": "4M4T = 8 عربات × 4 محاور = 32 محور. المحاور المحركة = 4×4 = 16 (50%). القدرة = 16 × 0.6 MW = 9.6 MW."
@@ -1776,7 +1776,7 @@ window.STUDY_DATA = {
             "Wave speed = 110.2 m/s (397 km/h); Maximum operating speed = 278 km/h",
             "Wave speed = 134.8 m/s (485 km/h); Maximum operating speed = 340 km/h",
             "Wave speed = 155.0 m/s (558 km/h); Maximum operating speed = 390 km/h",
-            "Wave speed = 180.3 m/s (649 km/h); Maximum operating speed = 454 km/h High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
+            "Wave speed = 180.3 m/s (649 km/h); Maximum operating speed = 454 km/h"
           ],
           "ans": 1,
           "idea": "v = √(20,000 / 1.1) = 134.8 م/ث = 485 كم/س. أقصى سرعة تشغيل = 0.7 × 485 ≈ 340 كم/س."
@@ -1854,7 +1854,7 @@ window.STUDY_DATA = {
             "To supply variable-voltage variable-frequency AC to the traction motor stators",
             "To smooth and stabilize the DC voltage, absorb switching ripple currents, and decouple the input rectifier from the output inverter stage",
             "To provide emergency traction propulsion energy across phase neutral sections",
-            "To adjust pantograph static uplift force dynamically High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment"
+            "To adjust pantograph static uplift force dynamically"
           ],
           "ans": 1,
           "idea": "مكثفات الـ DC link بين المقوم والإنفرتر بتنعم جهد الـ DC وتمتص تموجات التبديل السريع."
@@ -1918,7 +1918,7 @@ window.STUDY_DATA = {
           "options": [
             "Elimination of all mechanical wheel bearings",
             "Secondary air springs sit directly on the bogie side frames without a heavy intermediate bolster beam, reducing tare weight, simplifying mechanical construction, and lowering maintenance overhead",
-            "Integration of an onboard diesel auxiliary generator inside the bogie frame High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment",
+            "Integration of an onboard diesel auxiliary generator inside the bogie frame",
             "Elimination of primary coil suspension springs in favor of rigid steel blocks"
           ],
           "ans": 1,
@@ -1995,9 +1995,9 @@ window.STUDY_DATA = {
           "q": "Q50. [CALCULATED PROBLEM] A high-speed train with a gross mass m = 450 tonnes is decelerating from a commercial speed of 200 km/h (v = 55.56 m/s). Incorporating an effective rotating inertia factor of 1.06, calculate the total kinetic energy that must be dissipated or regenerated by the train's braking systems in megajoules (MJ) and kilowatt-hours (kWh).",
           "options": [
             "E_k = 125 MJ (34.7 kWh)",
-            "E_k = 736 MJ (204.4 kWh) High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment",
+            "E_k = 736 MJ (204.4 kWh)",
             "E_k = 1,472 MJ (408.8 kWh)",
-            "E_k = 2,250 MJ (625.0 kWh) High-Speed Rail Systems Engineering • Traction, EMU & Bogies MCQ Assessment Candidate Answer Recording Sheet Instructions: Mark your selected response (A, B, C, or D) clearly in the corresponding response box below. Q# Selected Option Q1 Score Q# Selected Option [ ] Q26 [ ] Q2 [ ] Q27 [ ] Q3 [ ] Q28 [ ] Q4 [ ] Q29 [ ] Q5 [ ] Q30 [ ] Q6 [ ] Q31 [ ] Q7 [ ] Q32 [ ] Q8 [ ] Q33 [ ] Q9 [ ] Q34 [ ] Q10 [ ] Q35 [ ] Q11 [ ] Q36 [ ] Q12 [ ] Q37 [ ] Q13 [ ] Q38 [ ] Q14 [ ] Q39 [ ] Q15 [ ] Q40 [ ] Q16 [ ] Q41 [ ] Q17 [ ] Q42 [ ] Q18 [ ] Q43 [ ] Q19 [ ] Q44 [ ] Q20 [ ] Q45 [ ] Q21 [ ] Q46 [ ] Q22 [ ] Q47 [ ] Q23 [ ] Q48 [ ] Q24 [ ] Q49 [ ] Q25 [ ] Q50 [ ] EXAMINER VERIFICATION & FINAL TALLY: Examiner Signature & Verification Stamp Score TOTAL SCORE: _______ / 50 Marks High-Speed Railway Engineering • Electric Traction & EMU Architecture —"
+            "E_k = 2,250 MJ (625.0 kWh)"
           ],
           "ans": 1,
           "idea": "طاقة الحركة 736 ميجاجول؛ وبما إن 1 kWh = 3.6 MJ، فالمكافئ = 736 ÷ 3.6 = 204.4 kWh."
@@ -2122,7 +2122,7 @@ window.STUDY_DATA = {
         {
           "sheet": "QB 1: Track Geometry (50)",
           "type": "mcq",
-          "q": "Q10. Which parameter describes the height difference between left and right rails and its rate of change over distance? Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions",
+          "q": "Q10. Which parameter describes the height difference between left and right rails and its rate of change over distance?",
           "options": [
             "Longitudinal level",
             "Cross-level and twist",
@@ -2642,7 +2642,7 @@ window.STUDY_DATA = {
         {
           "sheet": "QB 1: Track Geometry (50)",
           "type": "mcq",
-          "q": "Q50. Synthesizing railway track modernization principles, which combination yields maximum line capacity, passenger safety, and minimum life-cycle cost? Master Answer Key & Step-by-Step Solutions — Railway Engineering Examination | Master Answer Key & Solutions",
+          "q": "Q50. Synthesizing railway track modernization principles, which combination yields maximum line capacity, passenger safety, and minimum life-cycle cost?",
           "options": [
             "Heavy rails (60 kg/m) + CWR + Concrete sleepers + Elastic fastenings + Modern signaling (ATP/ETCS)",
             "Light rails + Jointed track + Wooden sleepers + Manual signaling",
