@@ -2633,9 +2633,10 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'rsl-install-btn';
-      btn.className = 'rsl-install-btn';
+      btn.className = 'tool-pill tool-icon-only rsl-install-btn';
+      btn.title = 'ثبّت التطبيق';
       btn.setAttribute('aria-label', 'ثبّت التطبيق على جهازك');
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lbl">ثبّت التطبيق</span>`;
+      btn.innerHTML = `<svg class="tb-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`;
       btn.addEventListener('click', async () => {
         if (deferredPrompt) {
           deferredPrompt.prompt();
