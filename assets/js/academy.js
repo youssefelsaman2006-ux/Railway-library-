@@ -203,6 +203,7 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
     const targetHash = currentTab === 'dashboard' ? '#academy' : `#academy/${currentTab}`;
     if (location.hash !== targetHash) history.replaceState(null, '', targetHash);
+    window.goatcounter?.count?.({ path: 'academy-' + (tab || 'home'), title: 'Academy: ' + (tab || 'home'), event: true });
     startStudySessionClock();
     render();
   }

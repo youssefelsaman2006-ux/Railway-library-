@@ -8,7 +8,7 @@
 
 ## Current Cache Version
 
-* **Service Worker Cache:** `rsl-shell-v59` / `rsl-files-v59` (`service-worker.js`)
+* **Service Worker Cache:** `rsl-shell-v63` / `rsl-files-v63` (`service-worker.js`)
 
 * Always bump `SHELL_CACHE` and `FILES_CACHE` in `service-worker.js` and update this version line whenever shipping frontend edits.
 
@@ -33,3 +33,9 @@
 * `firestore.rules`: Owner-only read/write rules for `users/{userId}` with default deny.
 
 * `worker-vision.js`: Cloudflare Worker proxy with per-IP sliding-window rate limiting (`20 req/min`, `120 req/hour`), 6 MB payload cap, and CORS origin whitelist.
+
+## Mandatory Rules (قواعد إلزامية)
+
+* **ممنوع تعديل ملفات البيانات بدون طلب صريح:** لا تعدّل `data.js` أو `glossary-data.js` أو `flashcards-data.js` أو `summaries-data.js` إلا إذا طلب المستخدم ذلك صراحةً.
+* **لغة الرد:** الرد دائماً **بالعربي المصري** الواضح والمختصر.
+* **ممنوع كسر الهوية البصرية:** حافظ على خط `Lyon Arabic Display` الأوفلاين (`fonts.css`)، أيقونات SVG المفرغة، لوحة الألوان الداكنة والذهبية، زر الحساب الدائري جوه الشريط العلوي، وعدم وجود إطار أصفر داخل مربع كتابة المساعد.

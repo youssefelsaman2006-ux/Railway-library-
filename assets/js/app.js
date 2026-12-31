@@ -1062,6 +1062,7 @@
       window.scrollTo({ top: 0, behavior: 'auto' });
       if (location.hash !== '#subject/' + subjectId) {
         history.replaceState(null, '', '#subject/' + subjectId);
+        window.goatcounter?.count?.({ path: 'subject-' + subjectId, title: subjectId, event: true });
       }
     };
 
@@ -2618,7 +2619,7 @@
 
   /* ================= v57: ZERO-SERVER REPORT ERROR + PWA INSTALL ================= */
   (function initReportAndInstall() {
-    const REPORT_EMAIL = ''; // اختياري: ضيف إيميلك هنا لو عايز زرار البريد يفتحه مباشر
+    const REPORT_EMAIL = 'youssefelsaman2006@gmail.com';
 
     // ---------- A. "ثبّت التطبيق" (PWA Install Button) ----------
     let deferredPrompt = null;
@@ -2678,6 +2679,63 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createInstallBtn);
     else createInstallBtn();
 
+    // ---------- C. Home Mobile "المزيد ▾" Dropdown (mirrors Academy) ----------
+    function initHomeMoreMenu() {
+      const host = document.querySelector('#home-topbar .topbar-actions');
+      if (!host || document.getElementById('rsl-home-more-wrap')) return;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'rsl-home-more-wrap';
+      wrap.className = 'home-more-wrap';
+      wrap.innerHTML = `
+        <button type="button" class="tool-pill home-more-btn" id="rsl-home-more-btn" aria-expanded="false" aria-haspopup="menu">
+          <span>المزيد</span><span aria-hidden="true">▾</span>
+        </button>
+        <div class="home-more-menu" id="rsl-home-more-menu" role="menu">
+          <button type="button" class="tool-pill" data-home-proxy="rsl-gloss-btn" role="menuitem">القاموس</button>
+          <button type="button" class="tool-pill" data-home-proxy="rsl-fc-btn" role="menuitem">Flashcards</button>
+          <button type="button" class="tool-pill" data-home-proxy="rsl-formulas-btn" role="menuitem">القوانين</button>
+          <button type="button" class="tool-pill" data-home-proxy="rsl-theme-btn" role="menuitem">تغيير المظهر</button>
+          <button type="button" class="tool-pill" data-home-proxy="rsl-install-btn" role="menuitem">ثبّت التطبيق</button>
+        </div>
+      `;
+
+      // Insert before the #shelf chip if present
+      const chip = host.querySelector('.topbar-chip');
+      if (chip) host.insertBefore(wrap, chip);
+      else host.appendChild(wrap);
+
+      const moreBtn = wrap.querySelector('#rsl-home-more-btn');
+      const menu = wrap.querySelector('#rsl-home-more-menu');
+      const closeMenu = () => {
+        menu.classList.remove('open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      };
+
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = menu.classList.toggle('open');
+        moreBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+      menu.querySelectorAll('[data-home-proxy]').forEach((pb) => {
+        pb.addEventListener('click', () => {
+          closeMenu();
+          const targetId = pb.getAttribute('data-home-proxy');
+          const orig = document.getElementById(targetId);
+          if (orig) orig.click();
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHomeMoreMenu);
+    else initHomeMoreMenu();
+
+
     // ---------- B. "بلّغ عن غلطة" (Zero-Server Report Button on Questions & Summaries) ----------
     function openReportModal(subjectLabel, itemLabel) {
       document.getElementById('rsl-rep-modal')?.remove();
@@ -2720,7 +2778,7 @@
       const defaultSubj = (location.hash.startsWith('#subject/') ? location.hash.slice(9) : (subjEl?.textContent || 'المكتبة')).trim();
 
       // Attach inside quiz ideas / questions / summaries (idempotent)
-      const targets = document.querySelectorAll('.q-card, .q-idea, .bank-item, .summary-card, .lec-summary-card, .fm-ref-card');
+      const targets = document.querySelectorAll('.q-card, .q-idea, .bank-item, .summary-card, .lec-summary-card, .fm-ref-card, .sum-card');
       targets.forEach((el, idx) => {
         if (el.dataset.rslRepAdded) return;
         el.dataset.rslRepAdded = '1';
