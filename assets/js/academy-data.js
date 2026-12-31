@@ -617,6 +617,97 @@ window.ACADEMY_DATA = {
         { id: 'fp5', num: 5, pinX: 76.0, pinY: 74.0, label: 'Increased depth fish plate', ar: 'لوح وصل عميق', aliases: ['increased depth fish plate', 'deep fish plate', 'fish plate', 'لوح وصل عميق', 'فيش بليت عميق'] },
         { id: 'fp6', num: 6, pinX: 80.5, pinY: 86.5, label: 'Fish bolt', ar: 'مسمار وصل القضبان', aliases: ['fish bolt', 'bolt', 'rail bolt', 'مسمار فيش', 'فيش بولت', 'مسمار وصل', 'مسمار'] }
       ]
+    },
+    {
+      id: 'occ-at-fishplate-joint-user',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'وصلة القضيب ولوح الوصل (Rail Joint & Fish Plate)',
+      badge: 'رسم شيت أصلي • Sheet 01',
+      source: 'Sheet 01 — Answers (Assembly Elements)',
+      imgSrc: 'assets/academy-diagrams/at_fishplate_joint_user.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'رسم وصلة القضيب المستخرج من الشيت الأول — اكتب اسم كل جزء يشير إليه السهم.',
+      masks: [
+        { id: 'fju1', num: 1, pinX: 6.5,  pinY: 40.5, label: 'Rail',       ar: 'القضيب',              aliases: ['rail', 'steel rail', 'قضيب', 'القضيب'] },
+        { id: 'fju2', num: 2, pinX: 37.0, pinY: 16.0, label: 'Fish plate', ar: 'لوح الوصل (البلنكة)', aliases: ['fish plate', 'fiah plate', 'fishplate', 'joint bar', 'فيش بليت', 'لوح وصل', 'بلنكة'] },
+        { id: 'fju3', num: 3, pinX: 69.0, pinY: 16.0, label: 'Joint',      ar: 'الوصلة / الفاصل',     aliases: ['joint', 'rail joint', 'gap', 'expansion gap', 'وصلة', 'الوصلة', 'فاصل'] },
+        { id: 'fju4', num: 4, pinX: 79.0, pinY: 26.0, label: 'Fish bolt',  ar: 'مسمار الوصل',         aliases: ['fish bolt', 'bolt', 'rail bolt', 'فيش بولت', 'مسمار وصل', 'مسمار'] }
+      ]
+    },
+    {
+      id: 'occ-at-rail-joint-bolt',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'مسمار وصل القضبان ومكوناته (Rail Joint, Bolt, Nut & Spring Washer)',
+      badge: 'رسم شيت أصلي • Sheet 01',
+      source: 'Sheet 01 — Answers (Assembly Elements)',
+      imgSrc: 'assets/academy-diagrams/at_rail_joint_bolt.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'رسم تفصيلي لوصلة القضيب ومسمار التثبيت من الشيت الأول — اكتب اسم كل عنصر.',
+      masks: [
+        { id: 'rjb1', num: 1, pinX: 43.0, pinY: 66.5, label: 'Rail joint',    ar: 'وصلة القضيب',        aliases: ['rail joint', 'joint', 'fish plate', 'وصلة القضيب', 'وصلة'] },
+        { id: 'rjb2', num: 2, pinX: 57.5, pinY: 42.5, label: 'Nut',           ar: 'الصامولة',           aliases: ['nut', 'hex nut', 'صامولة', 'الصامولة'] },
+        { id: 'rjb3', num: 3, pinX: 68.5, pinY: 42.5, label: 'Spring washer', ar: 'وردة زنبركية',       aliases: ['spring washer', 'washer', 'lock washer', 'وردة زنبركية', 'وردة', 'واشر'] },
+        { id: 'rjb4', num: 4, pinX: 78.5, pinY: 42.5, label: 'Bolt',          ar: 'المسمار',            aliases: ['bolt', 'fish bolt', 'مسمار', 'المسمار', 'بولت'] }
+      ]
+    },
+    {
+      id: 'occ-at-insulated-joint',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'الوصلة المعزولة كهربائياً (Insulated Rail Joint)',
+      badge: 'رسم شيت أصلي • Sheet 01',
+      source: 'Sheet 01 — Answers (Assembly Elements)',
+      imgSrc: 'assets/academy-diagrams/at_insulated_joint.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'الوصلة المعزولة المستخدمة في دوائر الإشارات — اكتب اسم كل مكون.',
+      masks: [
+        { id: 'ij1', num: 1, pinX: 7.5,  pinY: 24.5, label: 'Rails',     ar: 'القضبان',      aliases: ['rails', 'rail', 'قضبان', 'قضيب', 'القضبان'] },
+        { id: 'ij2', num: 2, pinX: 68.5, pinY: 61.5, label: 'Insulator', ar: 'العازل',       aliases: ['insulator', 'insulation', 'end post', 'عازل', 'العازل'] },
+        { id: 'ij3', num: 3, pinX: 48.0, pinY: 65.5, label: 'Joint bar', ar: 'قضيب/لوح الوصل', aliases: ['joint bar', 'fish plate', 'insulated bar', 'لوح وصل', 'بار الوصل'] }
+      ]
+    },
+    {
+      id: 'occ-at-fastener-types-row',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'أنواع أنظمة التثبيت المرنة (E-clip, NABLA, SKL, KPO)',
+      badge: 'رسم شيت أصلي • Sheet 01',
+      source: 'Sheet 01 — Answers (Assembly Elements)',
+      imgSrc: 'assets/academy-diagrams/at_fastener_types_row.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'مقارنة 4 أنظمة تثبيت شهيرة في السكك الحديدية — سمِّ كل نظام.',
+      masks: [
+        { id: 'ft1', num: 1, pinX: 11.5, pinY: 85.0, label: 'E-clip Fastener', ar: 'نظام تثبيت E-clip', aliases: ['e-clip', 'e clip', 'e-clip fastener', 'pandrol', 'pandrol e-clip'] },
+        { id: 'ft2', num: 2, pinX: 34.0, pinY: 85.0, label: 'NABLA Fastener',  ar: 'نظام تثبيت NABLA',  aliases: ['nabla', 'nabla fastener', 'nabla clip'] },
+        { id: 'ft3', num: 3, pinX: 61.0, pinY: 85.0, label: 'SKL Fastener',    ar: 'نظام تثبيت SKL',    aliases: ['skl', 'skl fastener', 'vossloh', 'skl-14'] },
+        { id: 'ft4', num: 4, pinX: 88.0, pinY: 85.0, label: 'KPO Fastener',    ar: 'نظام تثبيت KPO',    aliases: ['kpo', 'kpo fastener', 'k-type'] }
+      ]
+    },
+    {
+      id: 'occ-at-track-geometry',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'محددات وعيوب هندسة السكة (Track Geometry Parameters)',
+      badge: 'رسم شيت أصلي • Sheet 01',
+      source: 'Sheet 01 — Answers (Assembly Elements)',
+      imgSrc: 'assets/academy-diagrams/at_track_geometry.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'أهم 6 محددات لقياس هندسة السكة من الشيت الأول — اكتب اسم كل محدد.',
+      masks: [
+        { id: 'tg1', num: 1, pinX: 10.5, pinY: 22.0, label: 'Longitudinal level', ar: 'المناسيب الطولية',  aliases: ['longitudinal level', 'vertical alignment', 'top', 'المناسيب الطولية', 'استواء طولي'] },
+        { id: 'tg2', num: 2, pinX: 33.5, pinY: 22.0, label: 'Alignment',          ar: 'الاستقامة / المحاذاة', aliases: ['alignment', 'horizontal alignment', 'محاذاة', 'استقامة'] },
+        { id: 'tg3', num: 3, pinX: 10.5, pinY: 57.5, label: 'Cross level',        ar: 'المناسيب العرضية',  aliases: ['cross level', 'cross-level', 'cant', 'منسوب عرضي'] },
+        { id: 'tg4', num: 4, pinX: 33.5, pinY: 57.5, label: 'Gauge',              ar: 'اتساع السكة',       aliases: ['gauge', 'track gauge', 'اتساع', 'اتساع السكة'] },
+        { id: 'tg5', num: 5, pinX: 10.5, pinY: 92.5, label: 'Twist',              ar: 'الالتواء',          aliases: ['twist', 'track twist', 'التواء', 'الالتواء'] },
+        { id: 'tg6', num: 6, pinX: 48.5, pinY: 75.5, label: 'Cant',               ar: 'رفع القضيب الخارجي (Cant)', aliases: ['cant', 'superelevation', 'كانت', 'رفع القضيب'] }
+      ]
     }
   ],
 
@@ -1063,6 +1154,56 @@ window.ACADEMY_DATA = {
       modelAnswer: 'Preventive railway maintenance keeps trains safe, reliable, and cost-effective. Regular inspections of rails, sleepers, fastenings, and rolling stock detect early defects before they escalate into failures or derailments. By scheduling repairs proactively, operators avoid unexpected delays and reduce long-term replacement costs. Ultimately, strong maintenance ensures smoother passenger comfort and dependable daily service.',
       rubric: 'Coherent English grammar, topic sentence, at least 2 concrete safety/reliability reasons, clear conclusion.',
       source: 'English 2 — Technical Writing Practice'
+    },
+
+    // ===== Assembly & Testing — Ruling Gradient & Grade Compensation (4 Notes Images) =====
+    {
+      id: 'es-at-note-grad-150-4deg',
+      sheet: 'Notes — Gradients',
+      qLabel: 'Problem 1',
+      subjectId: 'assembly-testing',
+      title: 'Grade Compensation: Ruling Gradient 1 in 150 (B.G.) + 4° Curve',
+      prompt: 'If the ruling gradient is 1 in 150 on a particular section of B.G. track and at the same time a curve of 4 degree is situated on this ruling gradient, what should be the allowable ruling gradient?',
+      imgSrc: 'assets/essay-diagrams/at_note_grad_150_4deg.jpg',
+      modelAnswer: 'Step 1: Grade compensation for B.G. = 0.04% per degree of curve.\nStep 2: Compensation for 4° curve = 0.04 × 4 = 0.16%.\nStep 3: Ruling gradient (1 in 150) = (1 / 150) × 100 = 0.67%.\nStep 4: Maximum allowable (actual) gradient = 0.67% − 0.16% = 0.51%.\nConvert to ratio: 0.51 / 100 = 1 / 196 → i.e., 1 in 196.',
+      rubric: 'Use 0.04%/deg for B.G., get 0.16% compensation, convert 1 in 150 to 0.67%, subtract to get 0.51% (1 in 196).',
+      source: 'Types & Testing Notes — Image 1 (9:05:24 AM)'
+    },
+    {
+      id: 'es-at-note-grad-200-3deg',
+      sheet: 'Notes — Gradients',
+      qLabel: 'Problem 2',
+      subjectId: 'assembly-testing',
+      title: 'Grade Compensation: Ruling Gradient 1 in 200 (B.G.) + 3° Curve',
+      prompt: 'What should be the actual ruling gradient if the ruling gradient is 1 in 200 on a B.G. track and a curve of 3 degree is superimposed on the above track section?',
+      imgSrc: 'assets/essay-diagrams/at_note_grad_200_3deg.jpg',
+      modelAnswer: 'Step 1: Grade compensation for B.G. = 0.04% per degree of curve.\nStep 2: Compensation for 3° curve = 0.04 × 3 = 0.12%.\nStep 3: Ruling gradient (1 in 200) = (1 / 200) × 100 = 0.50%.\nStep 4: Maximum allowable (actual) gradient = 0.50% − 0.12% = 0.38%.\nConvert to ratio: 0.38 / 100 = 1 / 263 → i.e., 1 in 263.',
+      rubric: 'Use 0.04%/deg for B.G., get 0.12% compensation, convert 1 in 200 to 0.50%, subtract to get 0.38% (1 in 263).',
+      source: 'Types & Testing Notes — Image 2 (9:05:33 AM)'
+    },
+    {
+      id: 'es-at-note-grade-comp',
+      sheet: 'Notes — Gradients',
+      qLabel: 'Rule 1',
+      subjectId: 'assembly-testing',
+      title: 'Explain Grade Compensation on Curves & Standard Rates (B.G., M.G., N.G.)',
+      prompt: 'Define grade compensation on railway curves, explain why it is needed, and state the standard compensation rates per degree of curve for B.G., M.G., and N.G.',
+      imgSrc: 'assets/essay-diagrams/at_note_grade_comp.jpg',
+      modelAnswer: 'Definition: To avoid total resistances (grade + curve) beyond allowable limits, gradients are reduced on curves. This reduction is called grade compensation for curves.\nStandard rates per degree of curve:\n• B.G. (Broad Gauge): 0.04% per degree of curve\n• M.G. (Meter Gauge): 0.03% per degree of curve\n• N.G. (Narrow Gauge): 0.02% per degree of curve.',
+      rubric: 'Define reduction of gradient on curves to limit resistance and list B.G. 0.04%, M.G. 0.03%, N.G. 0.02% per degree.',
+      source: 'Types & Testing Notes — Image 3 (9:33:32 AM)'
+    },
+    {
+      id: 'es-at-note-ruling-grad',
+      sheet: 'Notes — Gradients',
+      qLabel: 'Rule 2',
+      subjectId: 'assembly-testing',
+      title: 'Ruling Gradient: Extra Pull Formula & Typical Terrain Limits',
+      prompt: 'Write the formula for the extra pull required on a gradient, and state the typical ruling gradient limits in plain terrain and hilly regions.',
+      imgSrc: 'assets/essay-diagrams/at_note_ruling_grad.jpg',
+      modelAnswer: 'Extra pull required due to gradient:\nExtra Pull = W × gradient (where W is the weight of the train).\nTypical ruling gradient values:\n• Plain terrain: 1 in 150 to 1 in 200\n• Hilly regions: 1 in 100 to 1 in 150.',
+      rubric: 'State Extra pull = W × gradient, plain terrain = 1 in 150 to 1 in 200, hilly regions = 1 in 100 to 1 in 150.',
+      source: 'Types & Testing Notes — Image 4 (9:33:47 AM)'
     }
   ],
 };

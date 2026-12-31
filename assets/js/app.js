@@ -2679,58 +2679,99 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createInstallBtn);
     else createInstallBtn();
 
-    // ---------- C. Home Mobile "المزيد ▾" Dropdown (mirrors Academy) ----------
+    // ---------- C. Home Mobile "المزيد ▾" Dropdown (body-portal, bulletproof) ----------
     function initHomeMoreMenu() {
       const host = document.querySelector('#home-topbar .topbar-actions');
-      if (!host || document.getElementById('rsl-home-more-wrap')) return;
+      if (!host || document.getElementById('rsl-home-more-btn')) return;
 
-      const wrap = document.createElement('div');
-      wrap.id = 'rsl-home-more-wrap';
-      wrap.className = 'home-more-wrap';
-      wrap.innerHTML = `
-        <button type="button" class="tool-pill home-more-btn" id="rsl-home-more-btn" aria-expanded="false" aria-haspopup="menu">
-          <span>المزيد</span><span aria-hidden="true">▾</span>
-        </button>
-        <div class="home-more-menu" id="rsl-home-more-menu" role="menu">
-          <button type="button" class="tool-pill" data-home-proxy="rsl-gloss-btn" role="menuitem">القاموس</button>
-          <button type="button" class="tool-pill" data-home-proxy="rsl-fc-btn" role="menuitem">Flashcards</button>
-          <button type="button" class="tool-pill" data-home-proxy="rsl-formulas-btn" role="menuitem">القوانين</button>
-          <button type="button" class="tool-pill" data-home-proxy="rsl-theme-btn" role="menuitem">تغيير المظهر</button>
-          <button type="button" class="tool-pill" data-home-proxy="rsl-install-btn" role="menuitem">ثبّت التطبيق</button>
-        </div>
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.id = 'rsl-home-more-btn';
+      moreBtn.className = 'tool-pill home-more-btn';
+      moreBtn.setAttribute('aria-expanded', 'false');
+      moreBtn.setAttribute('aria-haspopup', 'menu');
+      moreBtn.innerHTML = '<span>المزيد</span><span aria-hidden="true" style="font-size:0.75em;margin-inline-start:2px;">▾</span>';
+
+      // Insert right after Search button so mobile shows: [بحث] [المزيد ▾] [صورة الحساب]
+      const searchBtn = document.getElementById('rsl-search-btn');
+      if (searchBtn && searchBtn.parentNode === host) {
+        searchBtn.insertAdjacentElement('afterend', moreBtn);
+      } else {
+        host.appendChild(moreBtn);
+      }
+
+      // Mount dropdown menu on document.body so NO parent overflow/z-index/backdrop-filter can ever clip it
+      const menu = document.createElement('div');
+      menu.id = 'rsl-home-more-menu';
+      menu.className = 'home-more-menu';
+      menu.setAttribute('role', 'menu');
+      menu.innerHTML = `
+        <button type="button" class="tool-pill" data-home-proxy="rsl-gloss-btn" role="menuitem">القاموس</button>
+        <button type="button" class="tool-pill" data-home-proxy="rsl-fc-btn" role="menuitem">Flashcards</button>
+        <button type="button" class="tool-pill" data-home-proxy="rsl-academy-btn" role="menuitem">Academy</button>
+        <button type="button" class="tool-pill" data-home-proxy="rsl-formulas-btn" role="menuitem">القوانين</button>
+        <button type="button" class="tool-pill" data-home-shelf="1" role="menuitem">تصفّح المواد ↓</button>
+        <button type="button" class="tool-pill" data-home-proxy="rsl-theme-btn" role="menuitem">تغيير المظهر</button>
+        <button type="button" class="tool-pill" data-home-proxy="rsl-install-btn" role="menuitem">ثبّت التطبيق</button>
       `;
+      document.body.appendChild(menu);
 
-      // Insert before the #shelf chip if present
-      const chip = host.querySelector('.topbar-chip');
-      if (chip) host.insertBefore(wrap, chip);
-      else host.appendChild(wrap);
-
-      const moreBtn = wrap.querySelector('#rsl-home-more-btn');
-      const menu = wrap.querySelector('#rsl-home-more-menu');
       const closeMenu = () => {
         menu.classList.remove('open');
         moreBtn.setAttribute('aria-expanded', 'false');
       };
 
+      const positionMenu = () => {
+        const rect = moreBtn.getBoundingClientRect();
+        const menuW = Math.min(200, window.innerWidth - 24);
+        menu.style.width = menuW + 'px';
+        menu.style.top = Math.round(rect.bottom + 8) + 'px';
+        // Keep strictly inside viewport horizontally
+        let leftPos = rect.left;
+        if (leftPos + menuW > window.innerWidth - 12) leftPos = window.innerWidth - menuW - 12;
+        if (leftPos < 12) leftPos = 12;
+        menu.style.left = Math.round(leftPos) + 'px';
+      };
+
       moreBtn.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
-        const isOpen = menu.classList.toggle('open');
-        moreBtn.setAttribute('aria-expanded', String(isOpen));
+        const willOpen = !menu.classList.contains('open');
+        if (willOpen) {
+          positionMenu();
+          menu.classList.add('open');
+          moreBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          closeMenu();
+        }
       });
+
       menu.querySelectorAll('[data-home-proxy]').forEach((pb) => {
-        pb.addEventListener('click', () => {
+        pb.addEventListener('click', (e) => {
+          e.stopPropagation();
           closeMenu();
           const targetId = pb.getAttribute('data-home-proxy');
           const orig = document.getElementById(targetId);
           if (orig) orig.click();
         });
       });
+
+      menu.querySelector('[data-home-shelf]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeMenu();
+        const shelfEl = document.getElementById('shelf');
+        if (shelfEl) shelfEl.scrollIntoView({ behavior: 'smooth' });
+        else location.hash = '#shelf';
+      });
+
       document.addEventListener('click', (e) => {
-        if (!wrap.contains(e.target)) closeMenu();
+        if (!menu.contains(e.target) && e.target !== moreBtn && !moreBtn.contains(e.target)) closeMenu();
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeMenu();
       });
+      window.addEventListener('resize', () => { if (menu.classList.contains('open')) positionMenu(); });
+      window.addEventListener('scroll', () => { if (menu.classList.contains('open')) closeMenu(); }, { passive: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHomeMoreMenu);
     else initHomeMoreMenu();
