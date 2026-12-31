@@ -114,7 +114,8 @@
       renderDashboard();
     },
     renderDashboard,
-    openToolsModal
+    openToolsModal,
+    openAiSearch: () => openAiSearchModal()
   };
 
   /* ---------------- 2. Student Dashboard ---------------- */
@@ -234,6 +235,11 @@
   let fcIndex = 0;
 
   function openToolsModal(tab = 'search') {
+    if (tab === 'search') {
+      closeToolsModal();
+      openAiSearchModal();
+      return;
+    }
     currentTab = tab;
     const modal = document.getElementById('rsl-tools-modal');
     if (!modal) return;
@@ -279,6 +285,11 @@
     body.innerHTML = tabsHtml;
     body.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.tab === 'search') {
+          closeToolsModal();
+          openAiSearchModal();
+          return;
+        }
         currentTab = btn.dataset.tab;
         renderToolsModal();
       });
@@ -1000,6 +1011,714 @@
     });
   }
 
+  /* ---------------- Large AI-Powered Spotlight Search Modal ---------------- */
+  let spotSubjectFilter = 'all';
+  let spotAbort = null;
+  let spotDebounce = null;
+  let spotCurrentResults = [];
+  let spotAiRelatedResults = [];
+  const spotAiCache = new Map();
+
+  const SPOT_CHIPS = [
+    'زحف القضبان',
+    'وصلة التمدد',
+    'الرفع الجانبي',
+    'المسمار اللي بيمسك القضيب في الفلنكة',
+    'اختبار السقوط',
+    'مركز الثقل',
+    'مضخة الحقن الدوارة'
+  ];
+
+  function spotNorm(s) {
+    if (window.RSL_ASSISTANT && typeof window.RSL_ASSISTANT.normalize === 'function') {
+      return window.RSL_ASSISTANT.normalize(s);
+    }
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function findSubjectById(sid) {
+    const subs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
+    return subs.find((s) => s.id === sid) || null;
+  }
+
+  function findStudyItemByPath(pdfPath, sid) {
+    const target = String(pdfPath || '').trim().toLowerCase();
+    const subs = sid ? [findSubjectById(sid)].filter(Boolean) : ((window.STUDY_DATA && window.STUDY_DATA.subjects) || []);
+    for (const s of subs) {
+      for (const group of ['headlineDocs', 'lectures', 'assignments']) {
+        for (const it of (s[group] || [])) {
+          const p = String(it.pdfUrl || '').trim().toLowerCase();
+          if (p && (p === target || p.endsWith(target) || target.endsWith(p))) {
+            return { item: it, subj: s };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function buildSnippet(text, terms) {
+    const raw = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return '';
+    const lower = raw.toLowerCase();
+    let bestIdx = -1;
+    for (const tk of terms) {
+      if (!tk || tk.length < 2) continue;
+      const idx = lower.indexOf(tk.toLowerCase());
+      if (idx >= 0 && (bestIdx < 0 || idx < bestIdx)) bestIdx = idx;
+    }
+    const start = bestIdx > 55 ? bestIdx - 55 : 0;
+    const end = Math.min(raw.length, start + 190);
+    let slice = (start > 0 ? '…' : '') + raw.slice(start, end) + (end < raw.length ? '…' : '');
+    let html = esc(slice);
+    const uniq = [...new Set(terms.filter((t) => t && t.length >= 2))].sort((a, b) => b.length - a.length).slice(0, 6);
+    for (const tk of uniq) {
+      const safe = tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        html = html.replace(new RegExp(`(${safe})`, 'gi'), '<mark>$1</mark>');
+      } catch {}
+    }
+    return html;
+  }
+
+  function runLocalSpotlightSearch(query, extraKeywords) {
+    const qRaw = String(query || '').trim();
+    const qList = [qRaw, ...(extraKeywords || [])].map((x) => String(x || '').trim()).filter(Boolean);
+    if (!qList.length) return [];
+
+    const qNorms = qList.map(spotNorm).filter(Boolean);
+    const expandedTokens = new Set();
+    const displayHighlightTerms = new Set();
+
+    for (const term of qList) {
+      term.split(/\s+/).filter((w) => w.length >= 2).forEach((w) => {
+        displayHighlightTerms.add(w);
+        expandedTokens.add(spotNorm(w));
+      });
+      if (window.RSL_ASSISTANT && typeof window.RSL_ASSISTANT.expandQuery === 'function') {
+        const exp = window.RSL_ASSISTANT.expandQuery(term);
+        (exp.tokens || []).forEach((t) => { expandedTokens.add(spotNorm(t)); displayHighlightTerms.add(t); });
+        (exp.expandedPhrases || []).forEach((p) => { expandedTokens.add(spotNorm(p)); displayHighlightTerms.add(p); });
+        (exp.expandedTokens || []).forEach((t) => { expandedTokens.add(spotNorm(t)); displayHighlightTerms.add(t); });
+      }
+    }
+    const tokenArr = [...expandedTokens].filter((t) => t && t.length >= 2);
+    const hlArr = [...displayHighlightTerms];
+
+    const scoreHay = (hay) => {
+      const nh = spotNorm(hay);
+      if (!nh) return 0;
+      let sc = 0;
+      for (const qn of qNorms) {
+        if (qn.length >= 2 && nh.includes(qn)) sc += 20;
+      }
+      for (const tk of tokenArr) {
+        if (tk.length >= 3 && nh.includes(tk)) sc += 6;
+        else if (tk.length === 2 && nh.includes(tk)) sc += 2;
+      }
+      return sc;
+    };
+
+    const results = [];
+    const data = window.STUDY_DATA || { subjects: [] };
+    const subs = data.subjects || [];
+
+    // 1. Subjects, files, lectures, sheets, formulas & questions
+    for (const s of subs) {
+      if (spotSubjectFilter !== 'all' && s.id !== spotSubjectFilter) continue;
+      const subjLabel = s.enTitle || s.title;
+
+      const sScore = scoreHay(`${s.enTitle || ''} ${s.title || ''} ${s.code || ''}`);
+      if (sScore >= 6) {
+        results.push({
+          score: sScore + 18,
+          kind: 'subject',
+          badge: 'مادة',
+          subjLabel,
+          subjId: s.id,
+          title: s.enTitle || s.title,
+          snippetHtml: esc(s.title || '')
+        });
+      }
+
+      for (const group of ['headlineDocs', 'lectures', 'assignments']) {
+        for (const it of (s[group] || [])) {
+          const hay = `${it.title || ''} ${it.ar || ''} ${it.pdfUrl || ''}`;
+          const fScore = scoreHay(hay);
+          if (fScore >= 6) {
+            results.push({
+              score: fScore + 12,
+              kind: 'file',
+              badge: group === 'assignments' ? 'شيت / بنك' : group === 'lectures' ? 'محاضرة' : 'ملف رئيسي',
+              subjLabel,
+              subjId: s.id,
+              title: it.title || '',
+              snippetHtml: buildSnippet(it.ar || it.title || '', hlArr),
+              item: it,
+              page: 1
+            });
+          }
+        }
+      }
+
+      for (const fc of (s.formulas || [])) {
+        for (const it of (fc.items || [])) {
+          const hay = `${fc.title || ''} ${fc.tag || ''} ${it.name || ''} ${it.en || ''} ${it.eq || ''}`;
+          const fmScore = scoreHay(hay);
+          if (fmScore >= 8) {
+            const eqFormatted = window.RSL_UTILS && window.RSL_UTILS.formatRichMath
+              ? window.RSL_UTILS.formatRichMath(it.eq || '')
+              : esc(it.eq || '');
+            results.push({
+              score: fmScore + 4,
+              kind: 'formula',
+              badge: 'قانون',
+              subjLabel,
+              subjId: s.id,
+              title: `${it.en || it.name || fc.title || 'قانون'}`,
+              snippetHtml: `${esc(it.name || '')} — <span dir="ltr">${eqFormatted}</span>`
+            });
+          }
+        }
+      }
+
+      for (const qq of (s.questions || [])) {
+        const hay = `${qq.q || ''} ${qq.idea || ''} ${qq.sheet || ''} ${(qq.opts || []).join(' ')}`;
+        const qScore = scoreHay(hay);
+        if (qScore >= 10) {
+          results.push({
+            score: qScore,
+            kind: 'question',
+            badge: qq.sheet ? `سؤال • ${qq.sheet}` : 'بنك الأسئلة',
+            subjLabel,
+            subjId: s.id,
+            title: qq.q || '',
+            snippetHtml: buildSnippet(qq.idea || (qq.opts || []).join(' | '), hlArr)
+          });
+        }
+      }
+    }
+
+    // 2. Summaries (window.LECTURE_SUMMARIES)
+    const sums = window.LECTURE_SUMMARIES || {};
+    for (const [sid, lecs] of Object.entries(sums)) {
+      if (spotSubjectFilter !== 'all' && sid !== spotSubjectFilter) continue;
+      const sObj = findSubjectById(sid);
+      const subjLabel = sObj ? (sObj.enTitle || sObj.title) : sid;
+      for (const lec of (lecs || [])) {
+        for (const pt of (lec.points || [])) {
+          const hay = `${lec.title || ''} ${pt.en || ''} ${pt.ar || ''}`;
+          const sc = scoreHay(hay);
+          if (sc >= 10) {
+            results.push({
+              score: sc + 3,
+              kind: 'summary',
+              badge: `ملخص • ${lec.title || ''}`,
+              subjLabel,
+              subjId: sid,
+              title: pt.ar || pt.en || lec.title || '',
+              snippetHtml: buildSnippet(`${pt.en || ''} — ${pt.ar || ''}`, hlArr)
+            });
+          }
+        }
+      }
+    }
+
+    // 3. Glossary
+    if (spotSubjectFilter === 'all') {
+      for (const g of (window.RAILWAY_GLOSSARY || [])) {
+        const hay = `${g.en || ''} ${g.ar || ''} ${g.def || ''} ${g.category || ''} ${(g.related || []).join(' ')}`;
+        const sc = scoreHay(hay);
+        if (sc >= 8) {
+          results.push({
+            score: sc + 2,
+            kind: 'term',
+            badge: 'قاموس',
+            subjLabel: g.category || 'مصطلح هندسي',
+            title: `${g.en} — ${g.ar}`,
+            snippetHtml: buildSnippet(g.def || '', hlArr),
+            term: g.en
+          });
+        }
+      }
+    }
+
+    // 4. Full-Text 962-Page Index (window.RSL_DOCS_INDEX)
+    if (Array.isArray(window.RSL_DOCS_INDEX)) {
+      const seenDocPages = new Set();
+      for (const doc of window.RSL_DOCS_INDEX) {
+        if (spotSubjectFilter !== 'all' && doc.s !== spotSubjectFilter) continue;
+        const sObj = findSubjectById(doc.s);
+        const subjLabel = sObj ? (sObj.enTitle || sObj.title) : doc.s;
+        let bestPages = [];
+        const nameBonus = scoreHay(doc.n || '') > 0 ? 10 : 0;
+        for (const [pgNum, pgText] of (doc.g || [])) {
+          const pScore = scoreHay(pgText);
+          if (pScore >= 8) {
+            bestPages.push({ pScore: pScore + nameBonus, pgNum, pgText });
+          }
+        }
+        bestPages.sort((a, b) => b.pScore - a.pScore);
+        for (const bp of bestPages.slice(0, 2)) {
+          const key = `${doc.p}#${bp.pgNum}`;
+          if (seenDocPages.has(key)) continue;
+          seenDocPages.add(key);
+          const matched = findStudyItemByPath(doc.p, doc.s);
+          const itemObj = matched
+            ? matched.item
+            : { title: doc.n, pdfUrl: doc.p, previewPrefix: null, pageCount: 0 };
+          results.push({
+            score: bp.pScore + 6,
+            kind: 'doc-page',
+            badge: `صفحة ${bp.pgNum}`,
+            subjLabel,
+            subjId: doc.s,
+            title: itemObj.title || doc.n,
+            snippetHtml: buildSnippet(bp.pgText, hlArr),
+            item: itemObj,
+            page: bp.pgNum
+          });
+        }
+      }
+    }
+
+    results.sort((a, b) => b.score - a.score);
+    const dedup = [];
+    const seen = new Set();
+    for (const r of results) {
+      const k = `${r.kind}|${r.subjId || ''}|${spotNorm(r.title).slice(0, 50)}|${r.page || ''}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      dedup.push(r);
+      if (dedup.length >= 28) break;
+    }
+    return dedup;
+  }
+
+  function renderSpotResultCards(list, storeArray) {
+    return list.map((r) => {
+      const idx = storeArray.length;
+      storeArray.push(r);
+      let actionLabel = 'فتح';
+      if (r.kind === 'term') actionLabel = 'عرض';
+      else if (r.kind === 'subject' || r.kind === 'summary' || r.kind === 'question' || r.kind === 'formula') actionLabel = 'افتح المادة';
+      return `
+        <div class="rsl-spot-item">
+          <div class="rsl-spot-item-main">
+            <div class="rsl-spot-item-top">
+              <span class="rsl-spot-subj-badge">${esc(r.subjLabel || '')}</span>
+              <span class="rsl-spot-kind-badge">${esc(r.badge || '')}</span>
+            </div>
+            <div class="rsl-spot-item-title" dir="auto">${esc(r.title || '')}</div>
+            ${r.snippetHtml ? `<div class="rsl-spot-snippet">${r.snippetHtml}</div>` : ''}
+          </div>
+          <button type="button" class="dash-chip continue-btn" data-spot-idx="${idx}">${actionLabel}</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function ensureAiSearchModal() {
+    let modal = document.getElementById('rsl-ai-search-modal');
+    if (modal) return modal;
+
+    const subs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
+    modal = document.createElement('div');
+    modal.id = 'rsl-ai-search-modal';
+    modal.className = 'rsl-spot-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'البحث الذكي بالذكاء الاصطناعي');
+    modal.innerHTML = `
+      <div class="rsl-spot-card">
+        <div class="rsl-spot-head">
+          <span class="rsl-spot-ico" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input type="search" id="rsl-spot-input" class="rsl-spot-input" placeholder="اكتب أي كلمة أو فكرة فاكِرها من أي مادة… (مثلاً: المسمار اللي بيمسك القضيب، الرفع الجانبي، LWR)" autocomplete="off" />
+          <button type="button" id="rsl-spot-clear" class="rsl-spot-clear" title="مسح" hidden>✕</button>
+          <button type="button" id="rsl-spot-ai-btn" class="rsl-spot-ai-btn">✨ بحث بالـ AI</button>
+          <button type="button" id="rsl-spot-close" class="rsl-spot-close" aria-label="إغلاق">Esc</button>
+        </div>
+        <div class="rsl-spot-meta">
+          <div class="rsl-spot-filters" id="rsl-spot-filters">
+            <button type="button" class="rsl-spot-pill active" data-spot-subj="all">كل المواد</button>
+            ${subs.map((s) => `<button type="button" class="rsl-spot-pill" data-spot-subj="${esc(s.id)}">${esc(s.enTitle || s.title)}</button>`).join('')}
+          </div>
+          <span class="rsl-spot-status" id="rsl-spot-status">جاهز للبحث</span>
+        </div>
+        <div class="rsl-spot-body" id="rsl-spot-body">
+          <div id="rsl-spot-ai-area"></div>
+          <div id="rsl-spot-results"></div>
+        </div>
+        <div class="rsl-spot-foot">
+          <span>اضغط <kbd>Enter</kbd> أو «بحث بالـ AI» عشان الذكاء الاصطناعي يحددلك المادة والمحاضرة بالظبط</span>
+          <span><kbd>Ctrl+K</kbd> فتح سريع • <kbd>Esc</kbd> إغلاق</span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const inp = modal.querySelector('#rsl-spot-input');
+    const clearBtn = modal.querySelector('#rsl-spot-clear');
+    const aiBtn = modal.querySelector('#rsl-spot-ai-btn');
+    const closeBtn = modal.querySelector('#rsl-spot-close');
+    const filters = modal.querySelector('#rsl-spot-filters');
+    const body = modal.querySelector('#rsl-spot-body');
+
+    const updateClear = () => { if (clearBtn) clearBtn.hidden = !inp.value; };
+
+    inp.addEventListener('input', () => {
+      updateClear();
+      clearTimeout(spotDebounce);
+      spotDebounce = setTimeout(() => renderSpotlightLocal(), 90);
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runSpotlightAiSearch();
+      }
+    });
+    clearBtn.addEventListener('click', () => {
+      inp.value = '';
+      updateClear();
+      modal.querySelector('#rsl-spot-ai-area').innerHTML = '';
+      if (spotAbort) { try { spotAbort.abort(); } catch {} spotAbort = null; }
+      renderSpotlightLocal();
+      inp.focus();
+    });
+    aiBtn.addEventListener('click', () => runSpotlightAiSearch());
+    closeBtn.addEventListener('click', closeAiSearchModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeAiSearchModal();
+    });
+
+    filters.addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-spot-subj]');
+      if (!pill) return;
+      spotSubjectFilter = pill.dataset.spotSubj || 'all';
+      filters.querySelectorAll('.rsl-spot-pill').forEach((p) => p.classList.toggle('active', p === pill));
+      renderSpotlightLocal();
+    });
+
+    body.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-spot-chip]');
+      if (chip) {
+        inp.value = chip.dataset.spotChip;
+        updateClear();
+        renderSpotlightLocal();
+        runSpotlightAiSearch();
+        return;
+      }
+      const kwBtn = e.target.closest('[data-spot-kw]');
+      if (kwBtn) {
+        inp.value = kwBtn.dataset.spotKw;
+        updateClear();
+        renderSpotlightLocal();
+        return;
+      }
+      const openBtn = e.target.closest('[data-spot-idx], [data-spot-ai-idx]');
+      if (openBtn) {
+        const r = openBtn.hasAttribute('data-spot-ai-idx')
+          ? spotAiRelatedResults[parseInt(openBtn.dataset.spotAiIdx, 10)]
+          : spotCurrentResults[parseInt(openBtn.dataset.spotIdx, 10)];
+        if (!r) return;
+        closeAiSearchModal();
+        if ((r.kind === 'file' || r.kind === 'doc-page') && r.item && typeof window.RSL_OPEN_READER === 'function') {
+          const url = r.item.externalUrl || r.item.pdfUrl;
+          window.RSL_OPEN_READER({
+            title: r.item.title || r.title,
+            pdfUrl: url,
+            subjectId: r.subjId,
+            previewPrefix: r.item.previewPrefix || null,
+            pageCount: r.item.pageCount || 0,
+            isDrive: Boolean(r.item.externalUrl),
+            externalUrl: r.item.externalUrl || '',
+            page: r.page || window.RSL_FEATURES.getPosition(url)
+          });
+        } else if (r.kind === 'term') {
+          openToolsModal('glossary');
+          setTimeout(() => {
+            const ginp = document.getElementById('rsl-gloss-q');
+            if (ginp) { ginp.value = r.term; ginp.dispatchEvent(new Event('input')); }
+          }, 40);
+        } else if (r.subjId) {
+          window.location.hash = `#subject/${r.subjId}`;
+        }
+      }
+    });
+
+    return modal;
+  }
+
+  function renderSpotlightLocal() {
+    const modal = document.getElementById('rsl-ai-search-modal');
+    if (!modal) return;
+    const inp = modal.querySelector('#rsl-spot-input');
+    const out = modal.querySelector('#rsl-spot-results');
+    const aiArea = modal.querySelector('#rsl-spot-ai-area');
+    const q = (inp.value || '').trim();
+
+    spotCurrentResults = [];
+
+    if (!q) {
+      spotAiRelatedResults = [];
+      if (aiArea) aiArea.innerHTML = '';
+      out.innerHTML = `
+        <div class="rsl-spot-empty-guide">
+          <h4>ابحث بالمعنى أو بأي كلمة فاكِرها من المنهج</h4>
+          <p>دوّر في كل المواد الـ 7، المحاضرات، الشيتات، صفحات الـ PDF، الملخصات، القوانين، وبنك الأسئلة. مش فاكر الاسم بالإنجليزي؟ اكتب وصفها بالعربي واضغط <b>بحث بالـ AI</b>!</p>
+          <div class="rsl-spot-chips">
+            ${SPOT_CHIPS.map((c) => `<button type="button" class="rsl-spot-chip" data-spot-chip="${esc(c)}">${esc(c)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const hits = runLocalSpotlightSearch(q);
+    if (!hits.length) {
+      out.innerHTML = `
+        <div class="rsl-spot-empty-guide">
+          <h4>مفيش تطابق حرفي لـ «${esc(q)}»</h4>
+          <p>ممكن تكون كاتب وصف أو كلمة قريبة — اضغط <b>✨ بحث بالـ AI</b> عشان يفهم قصدك ويطلعلك المادة والمحاضرة بالظبط.</p>
+          <button type="button" class="rsl-spot-ai-btn" data-spot-chip="${esc(q)}">✨ دوّر عليها بالذكاء الاصطناعي</button>
+        </div>
+      `;
+      return;
+    }
+
+    const store = [];
+    const cardsHtml = renderSpotResultCards(hits, store);
+    spotCurrentResults = store;
+    out.innerHTML = `
+      <div class="rsl-spot-section-title">
+        <span>نتائج فورية من المنهج (${hits.length})</span>
+        <span>${Array.isArray(window.RSL_DOCS_INDEX) ? 'شامل نص المحاضرات' : 'جاري تحميل نص المحاضرات…'}</span>
+      </div>
+      <div class="rsl-spot-list" style="margin-top:8px;">${cardsHtml}</div>
+    `;
+  }
+
+  async function runSpotlightAiSearch() {
+    const modal = document.getElementById('rsl-ai-search-modal');
+    if (!modal) return;
+    const inp = modal.querySelector('#rsl-spot-input');
+    const aiArea = modal.querySelector('#rsl-spot-ai-area');
+    const aiBtn = modal.querySelector('#rsl-spot-ai-btn');
+    const q = (inp.value || '').trim();
+    if (!q) { inp.focus(); return; }
+
+    const workerUrl = window.RSL_WORKER_URL || 'https://railway-ai.youssefelsaman2006.workers.dev';
+    if (!workerUrl || !navigator.onLine) {
+      aiArea.innerHTML = `
+        <div class="rsl-spot-ai-box is-warn">
+          <div class="rsl-spot-ai-head">⚡ وضع أوفلاين</div>
+          <div class="rsl-spot-ai-body">أنت غير متصل بالإنترنت حالياً — البحث الفوري في المواد والملفات المحفوظة شغال تحت، وأول ما تتصل بالنت الذكاء الاصطناعي هيحددلك المادة والمحاضرة بدقة.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const cacheKey = `${spotSubjectFilter}|${spotNorm(q)}`;
+    if (spotAiCache.has(cacheKey)) {
+      renderSpotlightAiCard(aiArea, q, spotAiCache.get(cacheKey));
+      return;
+    }
+
+    if (spotAbort) { try { spotAbort.abort(); } catch {} }
+    spotAbort = new AbortController();
+    const myAbort = spotAbort;
+
+    aiBtn.disabled = true;
+    aiArea.innerHTML = `
+      <div class="rsl-spot-ai-box">
+        <div class="rsl-spot-ai-head">✨ جاري البحث الذكي في الـ 7 مواد والمحاضرات…</div>
+        <div class="rsl-spot-ai-body">بيدور على «${esc(q)}» وبيحدد المادة والمحاضرة والصفحة المناسبة…</div>
+      </div>
+    `;
+
+    try {
+      if (window.RSL_ASSISTANT && typeof window.RSL_ASSISTANT.ensureDocsIndexLoaded === 'function') {
+        await window.RSL_ASSISTANT.ensureDocsIndexLoaded();
+      }
+      if (myAbort.signal.aborted) return;
+
+      const subs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
+      const subjectsRoster = subs.map((s) => `- ${s.enTitle || s.title} (${s.title})`).join('\n');
+      const localHits = runLocalSpotlightSearch(q).slice(0, 10);
+      const localCtx = localHits.map((h, i) => {
+        const plain = h.snippetHtml ? h.snippetHtml.replace(/<[^>]+>/g, '') : '';
+        return `[${i + 1}] المادة: ${h.subjLabel} | النوع: ${h.badge} | العنوان: ${h.title}${h.page ? ` | صفحة ${h.page}` : ''}\n${plain}`;
+      }).join('\n\n');
+
+      let fullDocCtx = '';
+      if (window.RSL_ASSISTANT && typeof window.RSL_ASSISTANT.searchFullDocs === 'function') {
+        const dm = window.RSL_ASSISTANT.searchFullDocs(q, spotSubjectFilter);
+        fullDocCtx = window.RSL_ASSISTANT.formatFullDocContext(dm).slice(0, 7500);
+      }
+
+      const fullContext = `المواد الموجودة في المكتبة:\n${subjectsRoster}\n\nنتائج البحث المحلي:\n${localCtx || '(لا يوجد تطابق حرفي مباشر)'}\n\nمقتطفات من ملفات المحاضرات:\n${fullDocCtx || '(لا يوجد مقتطفات حرفية — اعتمد على فهمك الهندسي لتحديد المادة والمصطلح)'}`;
+
+      const prompt = `أنت محرك بحث ذكي داخل مكتبة تكنولوجيا السكك الحديدية (الفرقة الثالثة).
+الطالب بيدوّر عن الكلمة أو الفكرة دي: "${q}"${spotSubjectFilter !== 'all' ? ` (في مادة ${findSubjectById(spotSubjectFilter)?.enTitle || spotSubjectFilter})` : ''}.
+مهمتك: رد بالعامية المصرية المختصرة والواضحة جداً بدون أي علامات دولار أو LaTeX في 3 سطور/نقاط مرتبة فقط:
+1. المادة: (اسم المادة أو المواد من القائمة الحقيقية فقط)
+2. الحاجة اللي بتدوّر عليها: (المصطلح العربي والإنجليزي + شرحها في سطر واحد بسيط)
+3. مكانها في المنهج: (اذكر فقط اسم الملف/المحاضرة/الصفحة الموجودة في السياق المرفق، وماتألفش أي اسم ملف أو رقم صفحة مش موجود!)
+وفي آخر سطر تماماً اكتب كلمات مفتاحية للبحث داخل الملفات بالشكل ده بالظبط:
+KEYWORDS: term1, term2, term3`;
+
+      const resp = await fetch(workerUrl.replace(/\/$/, ''), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: myAbort.signal,
+        body: JSON.stringify({ question: prompt, context: fullContext, history: [] })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (myAbort.signal.aborted) return;
+
+      if (!resp.ok || !data.answer) {
+        aiArea.innerHTML = `
+          <div class="rsl-spot-ai-box is-warn">
+            <div class="rsl-spot-ai-head">⚠️ تعذّر البحث الذكي مؤقتاً</div>
+            <div class="rsl-spot-ai-body">${data.error === 'RATE_LIMIT' ? 'في ضغط مؤقت على الخطة المجانية — استنى ثواني وجرّب تاني.' : 'تأكد من الاتصال بالإنترنت أو جرّب تاني بعد شوية.'}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const rawAns = String(data.answer || '');
+      let keywords = [];
+      let cleanAns = rawAns;
+      const kwMatch = rawAns.match(/(?:^|\n)\s*\*?\*?KEYWORDS\s*:\*?\*?\s*(.+)$/i);
+      if (kwMatch) {
+        keywords = kwMatch[1].split(/[,،|]+/).map((k) => k.trim().replace(/^["'`]+|["'`]+$/g, '')).filter((k) => k.length >= 2 && k.length <= 42).slice(0, 5);
+        cleanAns = rawAns.slice(0, kwMatch.index).trim();
+      }
+
+      const payload = { answer: cleanAns, keywords };
+      spotAiCache.set(cacheKey, payload);
+      renderSpotlightAiCard(aiArea, q, payload);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      aiArea.innerHTML = `
+        <div class="rsl-spot-ai-box is-warn">
+          <div class="rsl-spot-ai-head">⚠️ تعذّر الاتصال بالذكاء الاصطناعي</div>
+          <div class="rsl-spot-ai-body">تحقق من الإنترنت وجرّب تضغط «بحث بالـ AI» تاني. النتائج الفورية تحت شغالة.</div>
+        </div>
+      `;
+    } finally {
+      if (spotAbort === myAbort) {
+        spotAbort = null;
+        aiBtn.disabled = false;
+      }
+    }
+  }
+
+  function renderSpotlightAiCard(aiArea, query, payload) {
+    const formatted = window.RSL_UTILS && window.RSL_UTILS.formatRichMath
+      ? window.RSL_UTILS.formatRichMath(payload.answer || '')
+      : esc(payload.answer || '').replace(/\n/g, '<br>');
+
+    const kws = payload.keywords || [];
+    let relatedHtml = '';
+    spotAiRelatedResults = [];
+
+    if (kws.length) {
+      const related = runLocalSpotlightSearch(query, kws);
+      // Show top items not already identical to current displayed top local results
+      const existingKeys = new Set(spotCurrentResults.map((r) => `${r.kind}|${r.title}|${r.page || ''}`));
+      const fresh = related.filter((r) => !existingKeys.has(`${r.kind}|${r.title}|${r.page || ''}`)).slice(0, 6);
+      if (fresh.length) {
+        const tmp = [];
+        const cards = fresh.map((r, i) => {
+          tmp.push(r);
+          const label = r.kind === 'term' ? 'عرض' : (r.kind === 'file' || r.kind === 'doc-page') ? 'فتح' : 'افتح المادة';
+          return `
+            <div class="rsl-spot-item">
+              <div class="rsl-spot-item-main">
+                <div class="rsl-spot-item-top">
+                  <span class="rsl-spot-subj-badge">${esc(r.subjLabel || '')}</span>
+                  <span class="rsl-spot-kind-badge">${esc(r.badge || '')}</span>
+                </div>
+                <div class="rsl-spot-item-title" dir="auto">${esc(r.title || '')}</div>
+                ${r.snippetHtml ? `<div class="rsl-spot-snippet">${r.snippetHtml}</div>` : ''}
+              </div>
+              <button type="button" class="dash-chip continue-btn" data-spot-ai-idx="${i}">${label}</button>
+            </div>
+          `;
+        }).join('');
+        spotAiRelatedResults = tmp;
+        relatedHtml = `
+          <div class="rsl-spot-section-title" style="margin-top:12px;">
+            <span>🎯 محاضرات وصفحات مرتبطة اكتشفها الذكاء الاصطناعي (${fresh.length})</span>
+          </div>
+          <div class="rsl-spot-list" style="margin-top:8px;">${cards}</div>
+        `;
+      }
+    }
+
+    aiArea.innerHTML = `
+      <div class="rsl-spot-ai-box">
+        <div class="rsl-spot-ai-head">
+          <span>✨ نتيجة البحث الذكي عن «${esc(query)}»</span>
+          <span class="rsl-badge">مدعوم بـ Gemini</span>
+        </div>
+        <div class="rsl-spot-ai-body">${formatted}</div>
+        ${kws.length ? `
+          <div class="rsl-spot-ai-kw">
+            <span>كلمات بحث مقترحة:</span>
+            ${kws.map((k) => `<button type="button" class="rsl-spot-kw-btn" data-spot-kw="${esc(k)}">${esc(k)}</button>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+      ${relatedHtml}
+    `;
+  }
+
+  function openAiSearchModal() {
+    const modal = ensureAiSearchModal();
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const inp = modal.querySelector('#rsl-spot-input');
+    const status = modal.querySelector('#rsl-spot-status');
+    renderSpotlightLocal();
+    setTimeout(() => { inp && inp.focus(); }, 30);
+
+    // Lazy-load 962-page full-text index across all 7 subjects
+    if (Array.isArray(window.RSL_DOCS_INDEX)) {
+      if (status) status.textContent = 'فهرس 7 مواد جاهز ✓';
+    } else if (window.RSL_ASSISTANT && typeof window.RSL_ASSISTANT.ensureDocsIndexLoaded === 'function') {
+      if (status) status.textContent = 'جاري تحميل فهرس المحاضرات…';
+      window.RSL_ASSISTANT.ensureDocsIndexLoaded().then(() => {
+        if (status) status.textContent = Array.isArray(window.RSL_DOCS_INDEX) ? 'فهرس 7 مواد جاهز ✓' : 'بحث محلي سريع';
+        if (modal.classList.contains('open') && inp && inp.value.trim()) {
+          renderSpotlightLocal();
+        }
+      });
+    } else {
+      if (status) status.textContent = 'بحث محلي سريع';
+    }
+  }
+
+  function closeAiSearchModal() {
+    const modal = document.getElementById('rsl-ai-search-modal');
+    if (!modal || !modal.classList.contains('open')) return;
+    if (spotAbort) { try { spotAbort.abort(); } catch {} spotAbort = null; }
+    modal.classList.remove('open');
+    if (!document.querySelector('.modal-backdrop.open')) {
+      document.body.style.overflow = '';
+    }
+  }
+
   /* ---------------- Boot ---------------- */
   document.addEventListener('DOMContentLoaded', () => {
     const themeBtn = document.getElementById('rsl-theme-btn');
@@ -1011,7 +1730,7 @@
       });
     }
 
-    document.getElementById('rsl-search-btn')?.addEventListener('click', () => openToolsModal('search'));
+    document.getElementById('rsl-search-btn')?.addEventListener('click', () => openAiSearchModal());
     document.getElementById('rsl-gloss-btn')?.addEventListener('click', () => openToolsModal('glossary'));
     document.getElementById('rsl-fc-btn')?.addEventListener('click', () => openToolsModal('flashcards'));
     document.getElementById('rsl-formulas-btn')?.addEventListener('click', () => openToolsModal('formulas'));
@@ -1020,12 +1739,13 @@
       if (e.target.id === 'rsl-tools-modal') closeToolsModal();
     });
 
-    // Ctrl+K / Cmd+K shortcut for Advanced Search
+    // Ctrl+K / Cmd+K shortcut for Large AI Spotlight Search
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        openToolsModal('search');
+        openAiSearchModal();
       } else if (e.key === 'Escape') {
+        closeAiSearchModal();
         closeToolsModal();
       }
     });

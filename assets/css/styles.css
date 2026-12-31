@@ -1857,7 +1857,7 @@ summary:focus-visible,
 /* 2. Academy "المزيد" dropdown (hidden on desktop, active on mobile) */
 .aca-more-wrap {
   position: relative;
-  display: none;
+  display: none !important;
 }
 .aca-more-menu {
   display: none;
@@ -1928,7 +1928,7 @@ summary:focus-visible,
     display: none !important;
   }
   .aca-more-wrap {
-    display: inline-flex;
+    display: inline-flex !important;
     flex-shrink: 0;
   }
   .aca-nav-btn {
@@ -2057,8 +2057,9 @@ body:not([data-theme="dark"]) .rsl-report-btn {
 }
 
 /* Home mobile "المزيد" dropdown (body-portal, bulletproof) */
+#home-topbar .home-more-btn,
 .home-more-btn {
-  display: none;
+  display: none !important;
 }
 .home-more-menu {
   display: none;
@@ -2105,16 +2106,16 @@ body:not([data-theme="dark"]) .rsl-report-btn {
     align-items: center !important;
     gap: 6px !important;
   }
-  /* Hide everything except: Search + المزيد ▾ + circular account avatar */
+  /* Hide everything except: Search icon + المزيد ▾ + circular account avatar */
   .home-topbar #rsl-gloss-btn,
   .home-topbar #rsl-fc-btn,
-  .home-topbar #rsl-academy-btn,
   .home-topbar #rsl-formulas-btn,
   .home-topbar #rsl-theme-btn,
   .home-topbar #rsl-install-btn,
   .home-topbar .topbar-chip {
     display: none !important;
   }
+  #home-topbar .home-more-btn,
   .home-more-btn {
     display: inline-flex !important;
     align-items: center;
@@ -2126,11 +2127,13 @@ body:not([data-theme="dark"]) .rsl-report-btn {
   }
   .home-topbar #rsl-search-btn {
     display: inline-flex !important;
-    align-items: center;
-    padding: 6px 10px !important;
-    font-size: 0.8rem !important;
-  }
-  .home-topbar #rsl-search-btn span {
-    display: inline !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
   }
 }

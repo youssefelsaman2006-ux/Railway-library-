@@ -3505,7 +3505,15 @@ ${imgPayload.textContent}`);
     });
   }
 
-  window.RSL_ASSISTANT = { buildAnswer, expandQuery, formatContext };
+  window.RSL_ASSISTANT = {
+    buildAnswer,
+    expandQuery,
+    formatContext,
+    ensureDocsIndexLoaded,
+    searchFullDocs,
+    formatFullDocContext,
+    normalize
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mount);

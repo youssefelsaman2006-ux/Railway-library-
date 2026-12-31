@@ -2708,7 +2708,7 @@
       menu.innerHTML = `
         <button type="button" class="tool-pill" data-home-proxy="rsl-gloss-btn" role="menuitem">القاموس</button>
         <button type="button" class="tool-pill" data-home-proxy="rsl-fc-btn" role="menuitem">Flashcards</button>
-        <button type="button" class="tool-pill" data-home-proxy="rsl-academy-btn" role="menuitem">Academy</button>
+        <button type="button" class="tool-pill" data-home-hash="#academy" role="menuitem">الأكاديمية (Academy)</button>
         <button type="button" class="tool-pill" data-home-proxy="rsl-formulas-btn" role="menuitem">القوانين</button>
         <button type="button" class="tool-pill" data-home-shelf="1" role="menuitem">تصفّح المواد ↓</button>
         <button type="button" class="tool-pill" data-home-proxy="rsl-theme-btn" role="menuitem">تغيير المظهر</button>
@@ -2753,6 +2753,15 @@
           const targetId = pb.getAttribute('data-home-proxy');
           const orig = document.getElementById(targetId);
           if (orig) orig.click();
+        });
+      });
+
+      menu.querySelectorAll('[data-home-hash]').forEach((hb) => {
+        hb.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeMenu();
+          const h = hb.getAttribute('data-home-hash');
+          if (h) location.hash = h;
         });
       });
 
