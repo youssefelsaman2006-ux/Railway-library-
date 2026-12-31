@@ -205,5 +205,17 @@
   <section id="view-academy" class="view-academy" hidden aria-label="Railway Academy"></section>
 
   <footer class="rsl-site-footer" dir="ltr">Copyrights saved for <strong>Eng. Youssef Elsamman</strong></footer>
+  <!-- GoatCounter Analytics (privacy-friendly, cookieless, hash-SPA aware) -->
+  <script>
+    window.goatcounter = {
+      path: function() { return location.pathname + (location.hash || '#home'); }
+    };
+    window.addEventListener('hashchange', function() {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: location.pathname + (location.hash || '#home') });
+      }
+    });
+  </script>
+  <script data-goatcounter="https://railway-library.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
