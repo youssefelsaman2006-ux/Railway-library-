@@ -286,7 +286,7 @@ img { display: block; max-width: 100%; }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: 14px;
 }
@@ -323,6 +323,66 @@ img { display: block; max-width: 100%; }
   transition: background 0.25s, transform 0.25s;
 }
 .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-2px); }
+.btn-hero-academy {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  background: rgba(226, 163, 58, 0.11);
+  border: 1px solid rgba(226, 163, 58, 0.42);
+  color: #f6f4ef;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s var(--ease-out), background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.btn-hero-academy:hover {
+  background: rgba(226, 163, 58, 0.2);
+  border-color: rgba(226, 163, 58, 0.72);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(226, 163, 58, 0.18);
+}
+.btn-hero-aca-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--amber);
+  line-height: 1.25;
+}
+.btn-hero-aca-en {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(226, 163, 58, 0.16);
+  border: 1px solid rgba(226, 163, 58, 0.3);
+  color: #f6f4ef;
+}
+.btn-hero-aca-sub {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: rgba(246, 244, 239, 0.78);
+  line-height: 1.35;
+}
+@media (max-width: 600px) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 340px;
+    margin-inline: auto;
+  }
+  .btn-hero-primary,
+  .btn-hero-academy {
+    justify-content: center;
+    width: 100%;
+  }
+}
 
 .hero-countdown {
   margin-top: 30px;
