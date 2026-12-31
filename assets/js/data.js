@@ -4243,7 +4243,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — خط السكة الحديدية يُعرف هندسياً أيضاً باسم الطريق الدائم (Permanent Way)."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4265,7 +4265,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — من وظائف القضبان توجيه العجلات في المسار المطلوب بمساعدة شفة العجلة (Flange)."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4276,7 +4276,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكات (Sleepers) بتثبت القضبان على الاتساع والمحاذاة الصحيحين."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4287,7 +4287,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكات بتوزع الحمل المركز من القضيب على مساحة أوسع فوق الزلط (Ballast)."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4309,7 +4309,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الزلط بيساعد في تصريف المية وبيسهّل تعديل وضبط هندسة السكة (الدك)."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4331,7 +4331,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الأماكن اللي فيها تآكل وصدأ شديد للقضبان ممنوع فيها استخدام LWR لتفادي الضعف والانهيار."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4353,7 +4353,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — في المنحنيات العكسية (Reverse curves)، أقل نصف قطر مسموح بيه لـ LWR هو 1500 متر."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4364,7 +4364,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — أشد انحدار مسموح بيه في خطوط LWR هو 1 في 100."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4377,7 +4377,7 @@ window.STUDY_DATA = {
             "Formation way | ‫طريق التأسيس‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "الاسم التاني لخط السكة الحديدية هو الطريق الدائم (Permanent way) عكس الطرق المؤقتة للإنشاء."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4390,7 +4390,7 @@ window.STUDY_DATA = {
             "Locomotive engine | ‫( محرك القاطرة‬Locomotive engine)"
           ],
           "ans": 3,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "محرك القاطرة (Locomotive engine) جزء من الوحدات المتحركة (Rolling stock) مش من مكونات السكة (Track)."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4403,7 +4403,7 @@ window.STUDY_DATA = {
             "To embed sleepers | ‫تثبيت الفوارش‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "الوظيفة الأساسية للقضيب إنه يشتغل ككمرة (Beam) تنقل أحمال العجل للفلنكات."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4416,7 +4416,7 @@ window.STUDY_DATA = {
             "Fittings only | ‫المثبتات فقط‬"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "الفلنكات (Sleepers) هي المسؤولة عن مسك القضبان على الاتساع والمحاذاة الصح."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4429,7 +4429,7 @@ window.STUDY_DATA = {
             "The elastic fastening | ‫التثبيت المرن‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "الزلط (Ballast) هو المادة الحبيبية المكسرة المختارة اللي بتتغرس فيها الفلنكات."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4442,7 +4442,7 @@ window.STUDY_DATA = {
             "To hold rails to gauge | ‫إمساك القضبان بالمقياس‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "من أهم وظائف الزلط مقاومة القوى الرأسية والجانبية والطولية للحفاظ على ثبات السكة."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4455,7 +4455,7 @@ window.STUDY_DATA = {
             "Steer the wheels | ‫توجيه العجالت‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "الزلط بيوفر وسط مرن يمتص طاقة الصدمات والاهتزازات اللي جاية من الفلنكات."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4468,7 +4468,7 @@ window.STUDY_DATA = {
             "Locations with mechanical compaction approved by chief engineer | ‫األماكن ذات الدك الميكانيكي المعتمد‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "الـ LWR ممنوع في الإنشاءات الجديدة اللي تأسيس التربة فيها لسه مااستقرش بالكامل."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4481,7 +4481,7 @@ window.STUDY_DATA = {
             "Low gradient | ‫االنحدار المنخفض‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "لو التربة معرضة لضخ الطين وتلوث الزلط (Pumping)، الـ LWR بيكون ممنوع لأنه بيحتاج فك وصيانة متكررة."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4494,7 +4494,7 @@ window.STUDY_DATA = {
             "1500 m | 1500 ‫متر‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "في المنحنيات العادية، ممنوع مد LWR لو نصف القطر أصغر من 500 متر."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4507,7 +4507,7 @@ window.STUDY_DATA = {
             "2000 m | 2000 ‫متر‬"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "في المنحنيات العكسية (Reverse curves)، ممنوع الـ LWR لو نصف القطر أحدّ من 1500 متر."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4520,7 +4520,7 @@ window.STUDY_DATA = {
             "1 in 500 | 1 500 ‫في‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "أشد انحدار مسموح بيه لمد LWR هو 1 في 100."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4533,7 +4533,7 @@ window.STUDY_DATA = {
             "Good track alignment | ‫محاذاة السكة الجيدة‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "التأسيس الضعيف والتشوهات الكبيرة في السكة بتزود خطر انبعاج القضبان (Buckling) فبيتمنع الـ LWR."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4546,7 +4546,7 @@ window.STUDY_DATA = {
             "Reducing formation pressure by itself | ‫تقليل ضغط التأسيس بمفرده‬"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "الفلنكات بتعمل كوسط مرن بين القضبان الصلبة والزلط فبتخفف الصدمات."
         },
         {
           "sheet": "Exam Bank — Ch 1 (LWR)",
@@ -4559,7 +4559,7 @@ window.STUDY_DATA = {
             "Because it provides resilience | ‫ألنه يوفر المرونة‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 1 (LWR)."
+          "idea": "المناطق المعرضة للفيضانات بتحتاج فتح متكرر للسكة وغربلة الزلط، وده ضد طبيعة LWR."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4570,7 +4570,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — طبقاً لمعيار ESC 220، درجة الحرارة المحايدة (Neutral Temperature) القياسية هي 35°م."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4592,7 +4592,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الخط الملحوم المستمر (CWR) طوله بيزيد عن 220 متر."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4603,7 +4603,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — نقاط مراقبة الزحف (Creep monitoring points) بتتعمل على الأقل عند كل علامة كيلومتر ونصف كيلومتر."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4625,7 +4625,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — لو ربع المثبتات على الأقل مرنة (1 في 4 أو أكتر)، مش بنحتاج تثبيت إضافي (Anchoring)."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4658,7 +4658,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — يُسمح بلحامات ألومينوثيرميك متقابلة على القضيبين بشرط تجليخ جانب الاتساع (Gauge side) قبل مرور القطارات."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4669,7 +4669,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — أطراف القضبان اللي كانت في وصلات ميكانيكية وفيها تآكل أكبر من 0.3 مم لازم تتشال وتتبدل."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4691,7 +4691,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — أي ثقوب مسامير مستعملة قبل كده وفيها تلف أو شروخ لازم تتقطع وتتشال."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4702,7 +4702,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — ممنوع عمل لحام ألومينوثيرميك على بُعد أقل من 80 مم من ثقوب توصيلات الإشارات."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4726,7 +4726,7 @@ window.STUDY_DATA = {
             "20°C | 20° ‫مئوية‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "درجة الحرارة الخالية من الإجهاد (Neutral Temperature) حسب ESC 220 هي 35°م."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4739,7 +4739,7 @@ window.STUDY_DATA = {
             "Must have non-resilient fastenings | ‫يجب أن تحتوي على مثبتات غير مرنة‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "جوه الأنفاق بأكثر من 50 متر، الحرارة شبه ثابتة فممكن تتلحم القضبان في مكانها من غير ضبط إضافي."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4752,7 +4752,7 @@ window.STUDY_DATA = {
             ">50 m | >50 ‫متر‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "أقل طول عشان الخط يُعتبر CWR (ملحوم مستمر) هو أكبر من 220 متر."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4765,7 +4765,7 @@ window.STUDY_DATA = {
             "Only at anchor points | ‫فقط عند نقاط التثبيت‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "نقاط مراقبة الزحف بتتثبت بحد أدنى عند كل عمود كيلومتر ونصف كيلومتر."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4778,7 +4778,7 @@ window.STUDY_DATA = {
             "All non-resilient fastenings | ‫جميع المثبتات غير مرنة‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "لو فيه مثبت مرن واحد على الأقل من كل 4 مثبتات (≥ 1 in 4) مش محتاجين تثبيت إضافي."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4791,7 +4791,7 @@ window.STUDY_DATA = {
             "Welding is prohibited | ‫اللحام محظور‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "مع المثبتات غير المرنة وأخطاف Fair، لازم تتحدد نقاط تثبيت في التصميم لو نسبة المثبتات المرنة أقل من 1 في 4."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4804,7 +4804,7 @@ window.STUDY_DATA = {
             "Grind the welds | ‫جلي اللحامات‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "أول خطوة في تجهيز CWR إنك تمشي بطول القضيب وتعلّم (Mark out) أطوال الضبط المناسبة."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4817,7 +4817,7 @@ window.STUDY_DATA = {
             "By measuring ballast contamination | ‫عن طريق قياس تلوث الزلط‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "قياس ضبط الإجهاد في CWR قائم بيتم بقطع القضيب وملاحظة حركة تمدده أو انكماشه."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4830,7 +4830,7 @@ window.STUDY_DATA = {
             "Remove only outer bolt holes | ‫إزالة ثقوب المسامير الخارجية فقط‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "لو الزحف الكلي في قطاع 500 م وصل 60 مم، لازم يتظبط القطاع كله بين علامات التحكم في الزحف."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4843,7 +4843,7 @@ window.STUDY_DATA = {
             "0.3mm | 0.3 ‫مم‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "ممنوع عمل لحام ألومينوثيرميك على مسافة أقل من 2.2 متر من أي لحام تاني أو وصلة ميكانيكية."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4856,7 +4856,7 @@ window.STUDY_DATA = {
             "In tunnels | ‫في األنفاق‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "ممنوع نهائياً يكون لحام الألومينوثيرميك فوق الفلنكة مباشرة عشان صعوبة الفحص والتأثير الحراري."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4869,7 +4869,7 @@ window.STUDY_DATA = {
             ">35mm | >35 ‫مم‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "أطراف القضبان القديمة بتتبدل لو التآكل زاد عن 0.3 مم أو ظهر عليها أي علامة تلف."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4882,7 +4882,7 @@ window.STUDY_DATA = {
             "70mm | 70 ‫مم‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "في نموذج الـ 4 ثقوب (لو الثقبين الخارجيين بس محفورين)، أقل مسافة من اللحام هي 80 مم."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4895,7 +4895,7 @@ window.STUDY_DATA = {
             "220m | 220 ‫متر‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "المسافة الدنيا بين لحام الألومينوثيرميك وثقوب وصلات الإشارات هي 80 مم."
         },
         {
           "sheet": "Exam Bank — Ch 2 (CWR)",
@@ -4908,7 +4908,7 @@ window.STUDY_DATA = {
             "Approved Position | ‫الموضع المعتمد‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 2 (CWR)."
+          "idea": "الاختصار AP في ضبط السكة الملحومة معناه نقاط التثبيت (Anchor Points)."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -4919,7 +4919,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الـ SWR بيتمدد وينكمش حرارياً بطوله كله لأنه أقصر من الـ LWR."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -4930,7 +4930,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — عادةً الـ SWR بيتكون من لحام 3 أو 5 أو 10 قضبان مع بعض."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -4952,7 +4952,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — على السكة الواسعة (BG) بفلنكات معدنية أو خرسانية، الـ SWR ممنوع على منحنيات أحدّ من 3 درجات."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -4963,7 +4963,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — على الفلنكات الخشبية في BG، الـ SWR ممنوع على منحنيات أحدّ من درجتين (2°)."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -4974,7 +4974,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — على السكة المترية (MG) بفلنكات معدنية أو خرسانية، الحد الأقصى للمنحنى مع SWR هو 5 درجات."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -4996,7 +4996,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — أقل مقطع قضيب مسموح لـ SWR هو 90R للـ BG و60R للـ MG."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5007,7 +5007,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكات (Sleepers) بيتقال عليها أيضاً Ties في المصطلحات الأمريكية."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5018,7 +5018,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكات بتحول الحمل المركز من العجل لحمل موزع على الزلط."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5029,7 +5029,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — كثافة الفلنكات بتتكتب M + x حيث M هو طول القضيب بالمتر."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5040,7 +5040,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — لو القضيب طوله 13 م والكثافة M+7، يبقى العدد = 13 + 7 = 20 فلنكة لكل قضيب."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5062,7 +5062,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكات الصلب بتتستخدم بكثرة في المنحنيات الثقيلة المعرضة لاتساع السكة (Gauge widening)."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5073,7 +5073,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — لأن الصلب موصل للكهرباء، ممكن يعمل مشاكل في دوائر الإشارات لو مفيش عزل."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5086,7 +5086,7 @@ window.STUDY_DATA = {
             "A rail fitted only in tunnels | ‫قضيب مركب في األنفاق فقط‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "الـ SWR هو قضيب ملحوم قصير بيتمدد وينكمش حرارياً على كامل طوله."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5099,7 +5099,7 @@ window.STUDY_DATA = {
             "Only 3 | 3 ‫فقط‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "الـ SWR بيتكون عادةً من لحام 3 أو 5 أو 10 قضبان مع بعض."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5112,7 +5112,7 @@ window.STUDY_DATA = {
             "1° | ‫درجة واحدة‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "الحد الأقصى لحدة المنحنى لـ SWR على BG مع فلنكات خرسانية/معدنية هو 3 درجات."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5125,7 +5125,7 @@ window.STUDY_DATA = {
             "10° | 10 ‫درجات‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "مع الفلنكات الخشبية على BG، يُمنع الـ SWR على منحنيات أحدّ من 2 درجة."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5138,7 +5138,7 @@ window.STUDY_DATA = {
             "To resist only lateral forces | ‫مقاومة القوى الجانبية فقط‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "الوظيفة الأساسية للفلنكات هي الحفاظ على اتساع السكة ونقل الحمل للزلط."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5151,7 +5151,7 @@ window.STUDY_DATA = {
             "Ballast cushion thickness | ‫سمك وسادة الزلط‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "في صيغة كثافة الفلنكات M + x، الحرف M بيمثل طول القضيب بالمتر."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5164,7 +5164,7 @@ window.STUDY_DATA = {
             "26 | 26"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "بحساب بسيط: M + 7 = 13 + 7 = 20 فلنكة لكل قضيب."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5177,7 +5177,7 @@ window.STUDY_DATA = {
             "Temperature in °C | ‫درجة الحرارة بالمئوية‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "كثافة الفلنكات ممكن تتعبّر كمان بعدد الفلنكات في الكيلومتر الواحد (زي 1540 فلنكة/كم)."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5190,7 +5190,7 @@ window.STUDY_DATA = {
             "Color of the rail | ‫لون القضيب‬"
           ],
           "ans": 3,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "لون القضيب ملوش أي علاقة بكثافة الفلنكات؛ العوامل هي الحمل والسرعة ونوع القضيب والزلط والتأسيس."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5203,7 +5203,7 @@ window.STUDY_DATA = {
             "Heavy weight | ‫وزن ثقيل‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "الفلنكات الخشبية عرضة للحشرات والعوامل الجوية والحريق وصعب الحفاظ على ثباتها مقارنة بالخرسانة."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5216,7 +5216,7 @@ window.STUDY_DATA = {
             "On formation susceptible to pumping | ‫على أساسات عرضة للضخ‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "الفلنكات الصلب ممتازة في المنحنيات الثقيلة لأنها بتقاوم اتساع السكة (Gauge widening)."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5229,7 +5229,7 @@ window.STUDY_DATA = {
             "Last only 12 years | ‫ سنة فقط‬12 ‫تعيش‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "عيوب الفلنكات الصلب إنها عرضة لشروخ الإجهاد (Fatigue) وممكن تأثر على دوائر الإشارات."
         },
         {
           "sheet": "Exam Bank — Ch 3 (Sleepers)",
@@ -5242,7 +5242,7 @@ window.STUDY_DATA = {
             "Because they reduce sleeper density | ‫ألنها تقلل كثافة الفوارش‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 3 (Sleepers)."
+          "idea": "بنستخدم الصلب والخرسانة مكان الخشب حالياً بسبب نقص الأخشاب والتكلفة الاقتصادية الأفضل على المدى الطويل."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5253,7 +5253,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكات الخرسانية عمرها الافتراضي طويل بيوصل لـ 40 سنة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5264,7 +5264,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكة الخرسانية تقيلة جداً، وزنها من 2.5 لـ 3 أضعاف الفلنكة الخشبية."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5275,7 +5275,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الوزن التقيل للفلنكة الخرسانية بيزوّد ثبات السكة قدام الإجهادات الحرارية والانبعاج."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5286,7 +5286,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — الفلنكات الخرسانية الحديثة بتتعمل مسبقة الشد (Pre-tensioned) لمقاومة الشروخ."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5297,7 +5297,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — فلنكات الحديد الزهر (Cast iron) استُخدمت بكثرة خصوصاً في السكك الحديدية الهندية."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5319,7 +5319,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — نوع CST-9 من الحديد الزهر مشهور جداً ومعتمد على نطاق واسع في الهند."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5330,7 +5330,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — عمر الفلنكات الحديد الزهر الافتراضي بيوصل لحوالي 60 سنة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5352,7 +5352,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — فلنكات الحديد الزهر بتساعد في منع زحف القضبان (Creep)."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5374,7 +5374,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — فلنكات الحديد الزهر بتحتاج عدد كبير من المثبتات لربط القضيب بيها."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5385,7 +5385,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — العمر الافتراضي للفلنكات الخرسانية مسبقة الإجهاد من 40 لـ 50 سنة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5407,7 +5407,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — دوائر السكة (Track circuiting) ممكنة وسهلة مع الفلنكات الخرسانية مسبقة الإجهاد بوجود العوازل."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5418,7 +5418,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل."
+          "idea": "صح — من شروط الفلنكة المثالية إن تكلفتها الابتدائية وتكلفة صيانتها تكون منخفضة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5431,7 +5431,7 @@ window.STUDY_DATA = {
             "10 years | 10 ‫سنوات‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "العمر الافتراضي للفلنكات الخرسانية بيوصل حتى 40 سنة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5444,7 +5444,7 @@ window.STUDY_DATA = {
             "10 times as much | 10 ‫أضعاف‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "الفلنكة الخرسانية بتزن حوالي 2.5 إلى 3 أضعاف الفلنكة الخشبية."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5457,7 +5457,7 @@ window.STUDY_DATA = {
             "It makes track circuiting impossible | ‫يجعل دوائر السكة مستحيلة‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "وزنها التقيل بيقوّي قدرة السكة على مقاومة الإجهادات الحرارية والانبعاج."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5470,7 +5470,7 @@ window.STUDY_DATA = {
             "Wooden coated | ‫المطلية بالخشب‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "النوع المستخدم حالياً هو الفلنكات الخرسانية مسبقة الشد (Pre-tensioned)."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5483,7 +5483,7 @@ window.STUDY_DATA = {
             "90 R and 60 R | 90 R 60 ‫ و‬R"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "الفلنكات الحديد الزهر نوعين رئيسيين: Pot sleepers وPlate-shaped sleepers."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5496,7 +5496,7 @@ window.STUDY_DATA = {
             "Indian railways | ‫سكك الحديد الهندية‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "فلنكات Pot الزهر مش مناسبة للمنحنيات اللي أحدّ من 4 درجات."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5509,7 +5509,7 @@ window.STUDY_DATA = {
             "Wooden type | ‫النوع الخشبي‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "النوع الأشهر في السكك الحديدية الهندية هو CST 9."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5522,7 +5522,7 @@ window.STUDY_DATA = {
             "20 years | 20 ‫سنة‬"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "العمر الافتراضي لفلنكات الحديد الزهر بيوصل لـ 60 سنة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5535,7 +5535,7 @@ window.STUDY_DATA = {
             "Requires no fastenings | ‫ال تتطلب مثبتات‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "الحديد الزهر مقاوم للحشرات والآفات وبيوفر مقعد قوي للقضيب."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5548,7 +5548,7 @@ window.STUDY_DATA = {
             "Prone to pest attack | ‫عرضة لهجوم اآلفات‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "عيب الحديد الزهر إنه هش وممكن يتكسر بسهولة أثناء النقل والمناولة الخشنة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5561,7 +5561,7 @@ window.STUDY_DATA = {
             "Because they have high scrap value | ‫ألن لها قيمة خردة عالية‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "المناطق الساحلية فيها مية مالحة ورطوبة بتسبب تآكل وصدأ سريع للحديد الزهر."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5574,7 +5574,7 @@ window.STUDY_DATA = {
             "They resist shocks better than concrete | ‫تقاوم الصدمات بشكل أفضل من الخرسانة‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "لو القطر خرج عن السكة، الحديد الزهر بيتعرض لأضرار جسيمة وكسر بسبب هشاشته."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5587,7 +5587,7 @@ window.STUDY_DATA = {
             "20 years | 20 ‫سنة‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "الفلنكات الخرسانية مسبقة الإجهاد عمرها الافتراضي 40 إلى 50 سنة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5600,7 +5600,7 @@ window.STUDY_DATA = {
             "High maintenance cost | ‫تكلفة صيانة عالية‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "من أبرز مزاياها ثبات جانبي وطولي ممتاز ومقاومة فعالة لزحف القضبان."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5613,7 +5613,7 @@ window.STUDY_DATA = {
             "They are less resilient | ‫أقل مرونة‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "الخرسانية مسبقة الإجهاد بتحتاج عدد أقل من المثبتات وتكلفة صيانتها منخفضة."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5626,7 +5626,7 @@ window.STUDY_DATA = {
             "Both Low | ‫كالهما منخفض‬"
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "صيانة الفلنكات الخشبية عالية (High) بينما الخرسانية منخفضة (Low)."
         },
         {
           "sheet": "Exam Bank — Ch 4 (Track & Stress)",
@@ -5639,7 +5639,7 @@ window.STUDY_DATA = {
             "No track circuiting | ‫ل توجد دوائر سكة‬ ‫ا‬"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة السكك الملحومة الشامل — Exam Bank — Ch 4 (Track & Stress)."
+          "idea": "الفلنكة المثالية لازم وزنها مناسب وسهلة المناولة ومساحة ارتكازها كافية وتقاوم الصدمات."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5650,7 +5650,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "صح — القضبان بتوجه العجلات في المسار المطلوب."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5661,7 +5661,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "صح — الفلنكات بتنقل الحمل بانتظام من القضبان لمساحة أوسع فوق الزلط."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5672,7 +5672,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "خطأ — الفلنكات ليها دور أساسي جداً في تحقيق الثبات الطولي والجانبي للسكة."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5683,7 +5683,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "صح — الزلط مادة حبيبية مكسرة مختارة بتتغرس فيها الفلنكات."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5694,7 +5694,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "صح — الزلط بيقلل الضغط على التأسيس ويمتص طاقة الصدمات."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5705,7 +5705,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "خطأ — العكس تماماً، الزلط بيسهّل تصريف المية بفضل الفراغات اللي بين حباته."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5716,7 +5716,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "صح — LWR ممنوع على الإنشاءات الجديدة قبل استقرار التأسيس."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5727,7 +5727,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "خطأ — الأماكن اللي فيها تآكل وصدأ شديد غير مناسبة وممنوع فيها LWR."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5738,7 +5738,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "صح — المناطق المعرضة للفيضانات والانهيارات ممنوع فيها LWR."
         },
         {
           "sheet": "Sheet 1 (T/F)",
@@ -5749,7 +5749,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Modern Welded Railways."
+          "idea": "صح — على المنحنيات العادية يُمنع LWR لو نصف القطر أصغر من 500 متر."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5760,7 +5760,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "صح — الخط الملحوم المستمر (CWR) طوله أكبر من 220 متر."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5771,7 +5771,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "خطأ — مش في كل الأماكن؛ جوه الأنفاق مثلاً مش بنضبطه على 35°م."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5782,7 +5782,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "صح — لازم CWR يتركب طبقاً لتصميم محاذاة معتمد."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5793,7 +5793,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "خطأ — نقاط مراقبة الزحف لازم عند كل كم ونصف كم مش كل 5 كم."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5804,7 +5804,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "صح — لازم تكوين السكة يوفر المقاومة المطلوبة لإجهادات القضبان."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5815,7 +5815,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "صح — وجود مثبت مرن واحد من كل 4 بيلغي الحاجة لتثبيت إضافي."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5826,7 +5826,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "خطأ — لازم يتظبط القطاع الكامل بين علامات التحكم في الزحف مش مكان الحركة بس."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5837,7 +5837,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "خطأ — ممنوع عمل لحام ألومينوثيرميك فوق الفلنكة مباشرة."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5848,7 +5848,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "صح — لازم اللحام يبعد على الأقل 1.2 م عن منتصف الوصلة المعزولة الملتصقة."
         },
         {
           "sheet": "Sheet 2 (T/F)",
@@ -5859,7 +5859,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 2 — Modern Welded Railways."
+          "idea": "صح — لازم اللحام يبعد على الأقل 80 مم عن ثقوب الإشارات في عنق القضيب."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5870,7 +5870,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "صح — الفلنكات بتوزع حمل القضبان على مساحة أوسع من الزلط."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5881,7 +5881,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "خطأ — الفلنكات بتعمل كوسط مرن يمتص الصدمات والاهتزازات."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5892,7 +5892,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "صح — من شروط الفلنكة المثالية سهولة تركيب وفك القضيب."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5903,7 +5903,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "صح — يمكن التعبير عن كثافة الفلنكات بعددها في الكيلومتر الواحد."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5914,7 +5914,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "صح — 13 + 7 = 20 فلنكة لكل قضيب."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5925,7 +5925,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "خطأ — الفلنكات الخرسانية هي الأثقل وزناً مش الأخف."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5936,7 +5936,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "صح — عمر الفلنكات الخشبية في جدول المقارنة من 12 لـ 15 سنة."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5947,7 +5947,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "خطأ — الفلنكات الصلب معرضة للصدأ والتآكل (Corrosion)."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5958,7 +5958,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "صح — الحديد الزهر هش وممكن يتكسر مع المناولة الخشنة."
         },
         {
           "sheet": "Sheet 3 (T/F)",
@@ -5969,7 +5969,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 3 — Modern Welded Railways."
+          "idea": "خطأ — الفلنكات الخرسانية مسبقة الإجهاد قيمتها كخردة تقريباً صفر (None)."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -5980,7 +5980,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "صح — طول التنفس (Breathing length) هو الطرف اللي بيتمدد وينكمش في LWR مع الحرارة."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -5991,7 +5991,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "صح — طول التثبيت (Anchor length) مطلوب لمقاومة قوة سحب جهاز شد القضيب (Rail tensor)."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6002,7 +6002,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "خطأ — الـ SEJ وظيفته السماح بالتمدد والانكماش الحراري مش قياس الحرارة."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6013,7 +6013,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "صح — تفريغ الإجهادات (Destressing) ممكن يتم باستخدام شدادات القضيب أو بدونها."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6024,7 +6024,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "خطأ — حرارة القضيب نفسها بتكون مختلفة (وغالباً أعلى) عن حرارة الجو المحيط."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6035,7 +6035,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "صح — متوسط حرارة القضيب Tm هو متوسط أعلى وأقل درجة حرارة مسجلة."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6046,7 +6046,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "صح — الحرارة السائدة (Prevailing) هي حرارة القضيب وقت تنفيذ عملية الضبط."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6057,7 +6057,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "صح — الحرارة الخالية من الإجهاد (To) هي الدرجة اللي عندها القضيب بدون إجهادات حرارية."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6068,7 +6068,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "خطأ — الترمومتر لازم يتحط في الجانب المظلل (Shady side) عشان يقرأ حرارة القضيب بدقة."
         },
         {
           "sheet": "Sheet 4 (T/F)",
@@ -6079,7 +6079,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 4 — Modern Welded Railways."
+          "idea": "خطأ — الترمومتر المدمج بياخد حوالي 25–30 دقيقة (الـ Dial هو اللي بياخد 8 دقائق)."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6090,7 +6090,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "خطأ — ممنوع استخدام شدادات القضيب (Rail tensors) لو الحرارة أقل من 10°م."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6101,7 +6101,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "صح — على المنحنيات عملية الضبط بتولّد قوى جانبية كبيرة قرب الروافع (Jacks)."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6112,7 +6112,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "صح — فوق 35°م، الـ CWR المضبوط صح بيكون تحت إجهاد ضغط (Compression)."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6123,7 +6123,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "خطأ — رفع الحرارة المحايدة لـ 40°م استثناء بشروط مش مسموح في كل أنصاف الأقطار (ممنوع تحت 260 م)."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6134,7 +6134,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "صح — في الاستثناء ده لازم السكة المنحنية تتثبت بماكينة Dynamic Track Stabilizer."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6145,7 +6145,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "صح — لو القضيب اتقطع والحرارة عدّت 37°م، نوقف الشغل ونحرر الوصلة ونسجل القراءات."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6156,7 +6156,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "خطأ — للمنحنيات اللي نصف قطرها أقل من 600 م، أقصى طول ضبط هو 63 متر مش 125 متر."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6167,7 +6167,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "صح — نقاط التثبيت بتعزل منطقة الضبط وتمنع الصلب يتحرك لجواها أو براها."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6178,7 +6178,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "صح — لازم نثبّت نقطة الارتكاز الجديدة الأول قبل ما نفك القديمة."
         },
         {
           "sheet": "Sheet 5 (T/F)",
@@ -6189,7 +6189,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 5 — Modern Welded Railways."
+          "idea": "خطأ — ممنوع ضرب قاعدة القضيب (Foot)؛ الضرب بيكون على العنق (Web) أو جانب الرأس."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6200,7 +6200,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — قضبان الـ Buffer rails ممكن تتحط مؤقتاً لتسهيل أعمال الصيانة أو التجديد."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6211,7 +6211,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — وظيفتها السماح لأطوال التنفس المجاورة إنها تتمدد وتنكمش."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6222,7 +6222,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "خطأ — لازم موافقة مسبقة من المهندس الرئيسي (Chief Engineer) لتركيبها مكان SEJ."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6233,7 +6233,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — نهايات الـ Buffer rails بتتلامس بانتظام مع التمدد الحراري."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6244,7 +6244,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — بنسيب فاصل قدره 7.5 مم عند نهاية كل Buffer rail."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6255,7 +6255,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — بتتثبت على فلنكات خشبية مع ألواح ارتكاز مائلة من الصلب (MS canted plates)."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6266,7 +6266,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — قطر مسامير القضيب المحددة للـ Buffer rails هو 22 مم."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6277,7 +6277,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — جزء الـ LWR الشايل للـ Buffer rail بيتصان بالـ Measured shovel packing بس."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6288,7 +6288,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "خطأ — لو قيمة CSI تساوي 63 أو أكتر، قطر المثقاب بيبقى أقل بـ 2 مم بس (مش 4 مم)."
         },
         {
           "sheet": "Sheet 6 (T/F)",
@@ -6299,7 +6299,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 6 — Modern Welded Railways."
+          "idea": "صح — المصدات (Buffers) بتزوّد زمن الصدمة بين العربات فبتقلل النتعة (Jerk)."
         }
       ],
       "driveFolder": "https://drive.google.com/drive/folders/1NjfE65TCxRrdafGIV9E62lFCNbuuENQ0",
@@ -6405,7 +6405,7 @@ window.STUDY_DATA = {
             "Corrosion rate under atmospheric exposure"
           ],
           "ans": 2,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "اختبار الوزن الساقط (Tup Test) بيوقع كتلة تقيلة على القضيب فجأة عشان يقيس مقاومته للصدمات وهل ممكن يتكسر كسر هش ولا لأ."
         },
         {
           "sheet": "Sheet 1",
@@ -6418,7 +6418,7 @@ window.STUDY_DATA = {
             "Fully encased inside a rigid concrete mold"
           ],
           "ans": 2,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "في الـ Tup Test بنثبت عينة القضيب من الطرفين على ركيزتين بينهم مسافة محددة (Span) ونوقع الكتلة في النص."
         },
         {
           "sheet": "Sheet 1",
@@ -6431,7 +6431,7 @@ window.STUDY_DATA = {
             "Thermal conductivity coefficient"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "إجهاد الخضوع (Yield strength) هو الحد اللي بعده القضيب بيدخل في التشكّل الدائم ومابيرجعش لطوله الأصلي."
         },
         {
           "sheet": "Sheet 1",
@@ -6444,7 +6444,7 @@ window.STUDY_DATA = {
             "It measures the rail's susceptibility to rust formation"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "الممطولية (Ductility) بتبيّن هل صلب القضيب هيستحمل التمدد والانكماش الحراري والشد من غير ما يتشرخ أو يتكسر فجأة."
         },
         {
           "sheet": "Sheet 1",
@@ -6457,7 +6457,7 @@ window.STUDY_DATA = {
             "Fracture toughness index"
           ],
           "ans": 2,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "أعلى نقطة على منحنى الإجهاد والانفعال هي أقصى مقاومة شد (Ultimate Tensile Strength - UTS) يتحملها القضيب قبل ما يبدأ التخصّر."
         },
         {
           "sheet": "Sheet 1",
@@ -6470,7 +6470,7 @@ window.STUDY_DATA = {
             "By measuring thermal energy released after continuous hammer impacts"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "اختبار المطرقة (Hammer Test) التقليدي بيخبط القضيب بالمطرقة ويسمع نغمة الرنين عشان يكتشف العيوب الداخلية."
         },
         {
           "sheet": "Sheet 1",
@@ -6483,7 +6483,7 @@ window.STUDY_DATA = {
             "An oscillating echoing tone"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "الصوت المكتوم (dull, dead thud) بدل الرنين الواضح معناه إن فيه شرخ داخلي أو فراغ جوه جسم القضيب."
         },
         {
           "sheet": "Sheet 1",
@@ -6496,7 +6496,7 @@ window.STUDY_DATA = {
             "Cross-sectional area uniformity"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "نغمة الرنين في الـ Hammer Test بتكشف السلامة الداخلية واستمرارية المعدن من غير شروخ مخفية."
         },
         {
           "sheet": "Sheet 1",
@@ -6509,7 +6509,7 @@ window.STUDY_DATA = {
             "Falling Weight is non-destructive; Tensile and Hammer are destructive"
           ],
           "ans": 2,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "اختبار الوزن الساقط والشد اختبارات إتلافية (Destructive) بتكسر العينة، بينما اختبار المطرقة الصوتي غير إتلافي (NDT)."
         },
         {
           "sheet": "Sheet 1",
@@ -6522,7 +6522,7 @@ window.STUDY_DATA = {
             "It measures static load capacity over long periods 🔢"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Testing of Railway Tracks."
+          "idea": "لأن صدمة عجلة مبططة (Wheel flat) بتكون صدمة ديناميكية سريعة، والـ Tup Test بيحاكي نفس التحميل السريع ده بعكس الشد الاستاتيكي البطيء."
         },
         {
           "sheet": "Sheet 1",
@@ -6765,7 +6765,7 @@ window.STUDY_DATA = {
             "To increase the bearing area of the ballast on the formation."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "المثبتات والوصلات (Fittings & Fastenings) وظيفتها الأساسية ربط القضبان ببعضها وربط القضبان بالفلنكات عشان السكة تفضل متماسكة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6778,7 +6778,7 @@ window.STUDY_DATA = {
             "Spikes"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "ألواح الوصل (Fish plates) هي اللي بتربط طرفي قضيبين متجاورين عند الوصلة عشان تحافظ على استمرارية الخط."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6791,7 +6791,7 @@ window.STUDY_DATA = {
             "By having the same strength in bending as the original rails."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "بنسيب فاصل تمدد (Expansion gap) عند الوصلات عشان القضيب يطول ويقصر مع الحرارة من غير ما يلتوي."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6804,7 +6804,7 @@ window.STUDY_DATA = {
             "It should not touch the web of the rail."
           ],
           "ans": 3,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "لازم الـ Fish plate مايلمسش عنق القضيب (Web) عشان يسمح للقضيب يتحرك طولياً بحرية مع التمدد والانكماش."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6817,7 +6817,7 @@ window.STUDY_DATA = {
             "Manganese steel fish plates"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "في القضبان ذات القاعدة المسطحة (Flat-footed) بنستخدم ألواح وصل على شكل عظمة (Bone shaped) لمقاومة إجهادات الانحناء الجانبية والرأسية."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6830,7 +6830,7 @@ window.STUDY_DATA = {
             "To absorb all vertical vibrations of the rail."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "لوح الوصل العميق (Increased depth fish plate) في قضبان Bull-headed بيزوّد جساءة وصلة القضيب وقوتها."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6843,7 +6843,7 @@ window.STUDY_DATA = {
             "To ensure a tight, permanent, immovable connection."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "ثقوب المسامير في عنق القضيب بتتعمل أوسع شوية من المسمار عشان تسمح بحركة التمدد والانكماش الحراري."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6856,7 +6856,7 @@ window.STUDY_DATA = {
             "To adjust the rail height when needed."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "ألواح الارتكاز (Bearing plates) بتشتغل كقاعدة/كرسي للقضيب فوق الفلنكة عشان تثبّته وتوزع الحمل."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6869,7 +6869,7 @@ window.STUDY_DATA = {
             "By reducing the speed of the train."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "الـ Bearing plate بتكبّر مساحة الارتكاز على الفلنكة، فبتقلل شدة الضغط المركز تحت قاعدة القضيب."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6882,7 +6882,7 @@ window.STUDY_DATA = {
             "Rail cutting"
           ],
           "ans": 3,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "ألواح الارتكاز بتمنع ظاهرة حزّ القضيب (Rail cutting) جوه سطح الفلنكة الخشبية مع الأحمال والحركة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6895,7 +6895,7 @@ window.STUDY_DATA = {
             "On all soft wooden sleepers only."
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "ألواح الارتكاز المائلة (Canted bearing plates) بتتستخدم تحت القضيب الخارجي في المنحنيات وعلى الكباري."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6908,7 +6908,7 @@ window.STUDY_DATA = {
             "1 in 40"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "ميل القضيب للداخل (Cant/Inward tilt) اللي بتديه الـ Canted bearing plates بيكون 1 إلى 20."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6921,7 +6921,7 @@ window.STUDY_DATA = {
             "Flat bearing plates"
           ],
           "ans": 3,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "في المفاتيح (Turnouts) والأماكن اللي القضيب فيها لازم يبقى أفقي مستوي، بنستخدم الألواح المسطحة (Flat bearing plates)."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6934,7 +6934,7 @@ window.STUDY_DATA = {
             "It prevents the rail cutting of the sleepers."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "لو الـ Bearing plate فكّت بسبب هبوط الفلنكة، الرطوبة بتدخل بين اللوح والفلنكة وتسرّع تآكلها وتلفها."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6947,7 +6947,7 @@ window.STUDY_DATA = {
             "It makes the cast iron plate easily damaged."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "لو مسمار اتضرر واضطرينا نشيل باقي المسامير عشان نعيد دقه، ده بيضعف قوة تماسك المسامير جوه الفلنكة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6960,7 +6960,7 @@ window.STUDY_DATA = {
             "Aluminum"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "الحديد الزهر (Cast iron) أرخص في التصنيع لكنه هش وممكن يتكسر بسهولة خصوصاً لو عجلة خرجت عن السكة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6973,7 +6973,7 @@ window.STUDY_DATA = {
             "They reduce the intensity of loading on the sleepers."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "الـ Fish plates بتمتص صدمة نطّ العجلة فوق فاصل التمدد بين طرفي القضيبين."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6986,7 +6986,7 @@ window.STUDY_DATA = {
             "Increased depth rails"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "زمان كانت القضبان ذات القاعدة المسطحة (Flat-footed) بتتثبت مباشرة على الفلنكات بمسامير Dog spikes."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -6999,7 +6999,7 @@ window.STUDY_DATA = {
             "Ballast"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "المصطلح الجامع لكل أدوات ربط القضبان ببعضها وبالفلنكات هو المثبتات (Fastenings)."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7012,7 +7012,7 @@ window.STUDY_DATA = {
             "Guard rails"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "من أنواع المثبتات المهمة كمان مع الـ Fish plates والـ Bearing plates هي مسامير Fang Bolts وHook Bolts."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7025,7 +7025,7 @@ window.STUDY_DATA = {
             "They make the track completely noiseless."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "من مزايا الـ Bearing plates إنها بتقلل تآكل المسامير الناتج عن الاهتزاز الرأسي للقضبان."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7038,7 +7038,7 @@ window.STUDY_DATA = {
             "Dog spikes"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "Key spikes مش من أنواع المسامير المذكورة في المنهج (الأنواع هي Dog وScrew وRound وElastic spikes)."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7051,7 +7051,7 @@ window.STUDY_DATA = {
             "It must be completely rigid and non-flexible."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "لازم الـ Fish plate تكون مقاومتها للانحناء بنفس قوة القضيب الأصلي عشان الوصلة ماتبقاش نقطة ضعف."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7064,7 +7064,7 @@ window.STUDY_DATA = {
             "With fang bolts and elastic spikes."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "في الماضي كانت قضبان Flat-footed بتتثبت مباشرة على الفلنكات الخشبية بمسامير Dog spikes لوحدها."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7077,7 +7077,7 @@ window.STUDY_DATA = {
             "Bearing plates reduce the intensity of loading."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "استخدام الـ Bearing plates بيحافظ على اتساع السكة (Gauge) بشكل أدق وأثبت تحت الأحمال."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7090,7 +7090,7 @@ window.STUDY_DATA = {
             "Aluminum alloy"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "ألواح الارتكاز الصلب (Steel bearing plates) شائعة لأنها سهلة التركيب والتثبيت في مكانها."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7103,7 +7103,7 @@ window.STUDY_DATA = {
             "They should absorb all shock caused by jumping wheels."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "لازم تصميم الـ Fish plate يسهّل فك وتركيب واستبدال القضبان وقت الصيانة والتجديد."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7116,7 +7116,7 @@ window.STUDY_DATA = {
             "They absorb the lateral thrust from the train wheels."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "الـ Fish plates بتحافظ على القضيبين المتصلين على نفس المستوى الأفقي والرأسي عشان العجل يعدي بسلاسة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7129,7 +7129,7 @@ window.STUDY_DATA = {
             "Elimination of rail joints."
           ],
           "ans": 0,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "استقرار السكة بفضل الـ Bearing plates بيحقق سير أنعم وأريح للقطارات."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7142,7 +7142,7 @@ window.STUDY_DATA = {
             "They require a separate set of maintenance tools."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "مقارنة بتكلفتها القليلة، الـ Bearing plates بتطوّل عمر الفلنكات وتضمن سير أنعم للقطارات."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7155,7 +7155,7 @@ window.STUDY_DATA = {
             "Bone shaped plates"
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "اللوح المائل (Canted bearing plate) هو اللي بيدي القضيب ميل للداخل عشان يناسب مخروطية العجلة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7168,7 +7168,7 @@ window.STUDY_DATA = {
             "Vibrations from the ballast."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "شكل العظمة (Bone shaped) بيقاوم إجهادات الانحناء الجانبية والرأسية الناتجة عن صدمة مرور العجلات."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7181,7 +7181,7 @@ window.STUDY_DATA = {
             "Concrete"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "الحديد المطاوع (Wrought iron) مذكور إنه بيتستخدم بشكل محدود/أحياناً في ألواح الارتكاز."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7194,7 +7194,7 @@ window.STUDY_DATA = {
             "Erosion of the ballast due to water runoff."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "مصطلح Rail cutting معناه تآكل وحزّ قاعدة القضيب جوه سطح التلامس بتاع الفلنكة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7207,7 +7207,7 @@ window.STUDY_DATA = {
             "The track is better able to withstand moving loads and forces."
           ],
           "ans": 3,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "زيادة الاستقرار الكلي للسكة بفضل الـ Bearing plates بتخلي السكة تتحمل الأحمال والقوى المتحركة أحسن."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7220,7 +7220,7 @@ window.STUDY_DATA = {
             "Gauge cutting"
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "في المنحنيات، ألواح الارتكاز بتمنع القطع/التآكل الموضعي تحت القضيب (Soil cutting / lateral cutting)."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7233,7 +7233,7 @@ window.STUDY_DATA = {
             "To reduce the intensity of loading on the sleeper."
           ],
           "ans": 2,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "صمود الـ Fish plate تحت الأحمال والاهتزازات ضروري لضمان استمرارية وثبات الوصلة أثناء حركة القطارات."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7246,7 +7246,7 @@ window.STUDY_DATA = {
             "They provide the stability and strength of the rail joint."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "تقليل تكلفة ألواح الارتكاز مش من وظائف الـ Fish plate؛ وظائفها هي الوصل والاستمرارية وامتصاص الصدمة."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7259,7 +7259,7 @@ window.STUDY_DATA = {
             "Because they can only be used on soft wooden sleepers."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "الصلب (Steel) مفضّل في السكك الحديدية الهندية لسهولة تركيبه وتثبيته في موقعه."
         },
         {
           "sheet": "Question Bank 2 (40 Qs)",
@@ -7272,7 +7272,7 @@ window.STUDY_DATA = {
             "The plate maintains the gauge in a better way, tightening the spikes."
           ],
           "ans": 1,
-          "idea": "من بنك أسئلة Assembly Elements (QB 2)."
+          "idea": "لما اللوح يفك ونضطر نعيد دق مسمار تالف، بنخلع باقي المسامير فبتقل قوة تثبيتها في الخشب."
         },
         {
           "sheet": "Sheet 1",
@@ -7285,7 +7285,7 @@ window.STUDY_DATA = {
             "To prevent lateral ballast movement o"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "الوظيفة الأساسية للـ Fish plates هي وصل طرفي قضيبين ببعض والحفاظ على محاذاتهما."
         },
         {
           "sheet": "Sheet 1",
@@ -7298,7 +7298,7 @@ window.STUDY_DATA = {
             "Insulated fish plate o"
           ],
           "ans": 2,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "الوصلة التحويلية (Compromise / junction fish plate) بتتستخدم لوصل قضيبين بوزنين أو مقطعين مختلفين."
         },
         {
           "sheet": "Sheet 1",
@@ -7311,7 +7311,7 @@ window.STUDY_DATA = {
             "Steel chair o"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "وسادة القضيب المطاطية (Rubber rail pad) بتتحط تحت قاعدة القضيب لامتصاص الاهتزازات وتوفير عزل كهربائي."
         },
         {
           "sheet": "Sheet 1",
@@ -7324,7 +7324,7 @@ window.STUDY_DATA = {
             "Grounding lightning strikes on tracks o"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "الـ Joggled fish plates بتتستخدم بشكل مؤقت وطوارئ لتدعيم وتثبيت وصلة أو قضيب مشروخ لحد ما يتغيّر."
         },
         {
           "sheet": "Sheet 1",
@@ -7337,7 +7337,7 @@ window.STUDY_DATA = {
             "Dowel pin o"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "مسمار الـ Dog spike بيتدق مباشرة جوه الفلنكة الخشبية عشان يمسك قاعدة القضيب."
         },
         {
           "sheet": "Sheet 1",
@@ -7350,7 +7350,7 @@ window.STUDY_DATA = {
             "Gauge widening o"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "حركة القضبان الطولية بالنسبة للفلنكات تحت تأثير حركة القطارات اسمها زحف القضيب (Rail creep)."
         },
         {
           "sheet": "Sheet 1",
@@ -7363,7 +7363,7 @@ window.STUDY_DATA = {
             "By filling joints with compressible liquid"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "التمدد والانكماش الحراري بيتاح عن طريق الثقوب البيضاوية/المطاولة (Oval/slotted holes) في الوصلة وطرفي القضيب."
         },
         {
           "sheet": "Sheet 1",
@@ -7376,7 +7376,7 @@ window.STUDY_DATA = {
             "Total elimination of thermal rail expansion o"
           ],
           "ans": 2,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "المثبتات المرنة بتحافظ على قوة شد ثابتة (Toe load) وتمتص الصدمات الديناميكية أحسن من المثبتات الصلبة."
         },
         {
           "sheet": "Sheet 1",
@@ -7389,7 +7389,7 @@ window.STUDY_DATA = {
             "Connect signal boxes to the rails o"
           ],
           "ans": 1,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "ألواح الارتكاز (Baseplates / Bearing plates) بتوزع حمل القضيب على مساحة أكبر فوق الفلنكة."
         },
         {
           "sheet": "Sheet 1",
@@ -7402,7 +7402,7 @@ window.STUDY_DATA = {
             "To prevent ballast degradation o"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "الجلب/البطانات العازلة (Insulating liners) بتمنع حدوث قِصَر كهربائي (Short circuit) لدوائر الإشارات عبر الفلنكات الخرسانية."
         },
         {
           "sheet": "Sheet 1",
@@ -7413,7 +7413,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "صح — الوظيفة الأساسية لكل المثبتات هي الحفاظ على الاتساع والمحاذاة والمنسوب تحت الأحمال التشغيلية."
         },
         {
           "sheet": "Sheet 1",
@@ -7435,7 +7435,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "صح — وسادات القضيب المطاطية بتحمي الفلنكات الخرسانية من صدمات العجلات والاهتزازات عالية التردد."
         },
         {
           "sheet": "Sheet 1",
@@ -7468,7 +7468,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "صح — الكلبسات المرنة بتحافظ على قوة تثبيت (Toe load) ثابتة على قاعدة القضيب حتى مع الاهتزاز."
         },
         {
           "sheet": "Sheet 1",
@@ -7501,7 +7501,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "صح — ألواح الارتكاز بتوزع الأحمال على مساحة أكبر فوق الفلنكات الخشبية أو الخرسانية."
         },
         {
           "sheet": "Sheet 1",
@@ -7512,7 +7512,7 @@ window.STUDY_DATA = {
             "False (خطأ)"
           ],
           "ans": 0,
-          "idea": "إجابة مؤكدة من Sheet 1 — Assembly Elements."
+          "idea": "صح — العزل الكهربائي في المثبتات ضروري عشان دوائر السكة (Track circuits) بتاعة الإشارات تشتغل صح."
         }
       ],
       "driveFolder": "https://drive.google.com/drive/folders/1ILFOorpfyhed3EjzzkniJCJFrfehB0uV",
