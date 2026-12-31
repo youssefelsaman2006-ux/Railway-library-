@@ -161,8 +161,6 @@
   function convertTextFractions(html) {
     // 1) Explicit [كسر: A | B] tags
     let out = html.replace(/\[كسر:\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\]/g, (m, num, den) => makeFracHTML(num, den));
-    // Safety: unwrap any leftover [كسر: ...] without '|' as plain text
-    out = out.replace(/\[كسر:\s*([^|\]]*?)\s*\]/g, '$1');
 
     // Protect HTML tags, URLs, and dates (e.g. 20/7/2026) from slash replacement
     const saved = [];
@@ -178,13 +176,24 @@
     out = out.replace(/([A-Za-zΑ-Ωα-ωΣΔθμνηαβπρσωλφ0-9_.²³̄]+)\s*\/\s*\(([^()]{1,42})\)/g, (m, n, d) => makeFracHTML(n, d));
     // 4) (expr) / token
     out = out.replace(/\(([^()]{1,42})\)\s*\/\s*([A-Za-zΑ-Ωα-ωΣΔθμνηαβπρσωλφ0-9_.²³̄]+)/g, (m, n, d) => makeFracHTML(n, d));
-    // 5) token / token (skipping units & Arabic text)
+    // 5) token / token — smartly distinguish math fractions from English word slashes ("or")
+    const MATH_ABBR_FRAC_RX = /^(dx\/dt|dv\/dt|dy\/dx|dl\/dt|dθ\/dt|v_?m\/v_?a|vm\/va|ke\/pe|n\/mm|kn\/m|kn\/mm|sin\/cos|ω\/t|l\/r|h\/l|f\/a|p\/a|w\/g)$/i;
+    const isPlainWord = (tok) => /^[A-Za-z]{2,}$/.test(tok) && !/^(dx|dy|dv|dt|dl|ke|pe|vm|va|f|a|p|w|g|v|r|l|h|t|m|s|d|n)$/i.test(tok);
+    const hasMathSignal = (tok) => /[0-9Α-Ωα-ωΣΔθμνηαβπρσωλφ²³̄_.]/.test(tok);
+
     out = out.replace(/(^|[\s=+,·×(:\-])([A-Za-zΑ-Ωα-ωΣΔθμνηαβπρσωλφ0-9_.²³̄]+)\s*\/\s*([A-Za-zΑ-Ωα-ωΣΔθμνηαβπρσωλφ0-9_.²³̄]+)(?=$|[\s=+,·×);.,:\-])/g,
       (full, pre, num, den) => {
-        if (UNIT_FRAC_RX.test(`${num}/${den}`)) return full;
-        // Skip common English words like "and/or", "on/off", "AC/DC", "I/O", "Q/A"
-        if (/^(and|or|on|off|ac|dc|yes|no|true|false|in|out|i|o|q|a|p|t|s|v|w)$/i.test(num) &&
-            /^(and|or|on|off|ac|dc|yes|no|true|false|in|out|i|o|q|a|p|t|s|v|w)$/i.test(den)) return full;
+        const pair = `${num}/${den}`;
+        if (UNIT_FRAC_RX.test(pair)) return full;
+        if (MATH_ABBR_FRAC_RX.test(pair)) return pre + makeFracHTML(num, den);
+        // Skip common English pairs like "and/or", "on/off", "AC/DC", "I/O", "Q/A", "BG/MG", "T/F"
+        if (/^(and|or|on|off|ac|dc|bg|mg|ng|yes|no|true|false|in|out|i|o|q|a|t|f|s|v|w|p)$/i.test(num) &&
+            /^(and|or|on|off|ac|dc|bg|mg|ng|yes|no|true|false|in|out|i|o|q|a|t|f|s|v|w|p)$/i.test(den)) return full;
+        // Keep genuine prose word pairs (e.g. "Compromise / junction", "Oval / slotted", "Baseplates / Bearing") as normal "/"
+        if (!MATH_ABBR_FRAC_RX.test(pair) && !hasMathSignal(num) && !hasMathSignal(den)) {
+          if (/^[A-Za-z]{2,}$/.test(num) && /^[A-Za-z]{2,}$/.test(den)) return full;
+          if (isPlainWord(num) || isPlainWord(den)) return full;
+        }
         return pre + makeFracHTML(num, den);
       });
 
