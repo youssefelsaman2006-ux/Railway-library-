@@ -96,13 +96,14 @@
   font-family: inherit;
 }
 .dash-chip:hover {
-  border-color: #138a5e;
-  color: #138a5e;
+  border-color: #c89428;
+  color: #c89428;
 }
 .dash-chip.continue-btn {
-  background: #138a5e;
-  color: #fff;
-  border-color: #138a5e;
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%);
+  color: #11151d;
+  border-color: rgba(255, 232, 173, 0.5);
+  font-weight: 800;
 }
 
 /* ---------- Tools Modal Shared UI ---------- */
@@ -170,8 +171,8 @@
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 800;
-  background: rgba(19, 138, 94, 0.12);
-  color: #0b5c3e;
+  background: rgba(212, 168, 67, 0.14);
+  color: #9e6208;
   margin-inline-start: 6px;
 }
 .rsl-note-area {
@@ -208,7 +209,7 @@
 }
 .glossary-ar {
   font-weight: 800;
-  color: #0b5c3e;
+  color: #b8862b;
   font-size: 0.92rem;
 }
 .glossary-def {
@@ -426,9 +427,10 @@ html[data-theme="dark"] .chip-opt.active {
 }
 html[data-theme="dark"] .dash-chip.continue-btn,
 html[data-theme="dark"] .rsl-tab.active {
-  background: #138a5e !important;
-  color: #ffffff !important;
-  border-color: #138a5e !important;
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%) !important;
+  color: #11151d !important;
+  border-color: rgba(255, 232, 173, 0.5) !important;
+  font-weight: 800 !important;
 }
 
 /* All text forced crisp white / soft silver */
@@ -501,10 +503,10 @@ html[data-theme="dark"] .topic-breakdown {
   color: #ffffff !important;
 }
 html[data-theme="dark"] .rsl-badge {
-  background: rgba(52, 211, 153, 0.22) !important;
-  color: #6ee7b7 !important;
+  background: rgba(212, 168, 67, 0.18) !important;
+  color: #e8c36a !important;
 }
-html[data-theme="dark"] .glossary-ar { color: #34d399 !important; }
+html[data-theme="dark"] .glossary-ar { color: #e8c36a !important; }
 html[data-theme="dark"] .glossary-en,
 html[data-theme="dark"] .glossary-def,
 html[data-theme="dark"] .glossary-meta { color: #f1f5f9 !important; }
@@ -726,18 +728,18 @@ html[data-theme="dark"] .rsl-dict-deep-btn {
 }
 .fc-pill:hover { border-color: #0f8b75; }
 .fc-pill.active {
-  background: #0f8b75;
-  color: #fff;
-  border-color: #0f8b75;
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%);
+  color: #11151d;
+  border-color: rgba(255, 232, 173, 0.5);
 }
 html[data-theme="dark"] .fc-pill {
   border-color: rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
 }
 html[data-theme="dark"] .fc-pill.active {
-  background: #10b981;
-  color: #06281e;
-  border-color: #10b981;
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%);
+  color: #11151d;
+  border-color: rgba(255, 232, 173, 0.5);
 }
 .fc-card-meta {
   display: flex;
@@ -804,10 +806,10 @@ html[data-theme="dark"] .fc-add-wrap {
 }
 .branch-pill:hover { border-color: #0f8b75; transform: translateY(-1px); }
 .branch-pill.active {
-  background: #0f8b75;
-  color: #fff;
-  border-color: #0f8b75;
-  box-shadow: 0 4px 12px rgba(15, 139, 117, 0.28);
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%);
+  color: #11151d;
+  border-color: rgba(255, 232, 173, 0.5);
+  box-shadow: 0 4px 12px rgba(200, 148, 40, 0.28);
 }
 html[data-theme="dark"] .branch-pill {
   background: rgba(30, 41, 59, 0.82);
@@ -815,9 +817,9 @@ html[data-theme="dark"] .branch-pill {
   border-color: rgba(255, 255, 255, 0.16);
 }
 html[data-theme="dark"] .branch-pill.active {
-  background: #10b981;
-  color: #06281e;
-  border-color: #10b981;
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%);
+  color: #11151d;
+  border-color: rgba(255, 232, 173, 0.5);
 }
 
 /* Smooth Named Shelf Pills replacing tiny dots */
@@ -1726,9 +1728,9 @@ html[data-theme="dark"] .rsl-spot-ai-head {
   font-weight: 700;
 }
 .rsl-spot-kw-btn {
-  border: 1px solid rgba(19, 138, 94, 0.38);
-  background: rgba(19, 138, 94, 0.1);
-  color: #0b5c3e;
+  border: 1px solid rgba(212, 168, 67, 0.42);
+  background: rgba(212, 168, 67, 0.12);
+  color: #9e6208;
   border-radius: 999px;
   padding: 3px 10px;
   font-family: inherit;
@@ -1737,8 +1739,8 @@ html[data-theme="dark"] .rsl-spot-ai-head {
   cursor: pointer;
 }
 html[data-theme="dark"] .rsl-spot-kw-btn {
-  color: #6ee7b7;
-  border-color: rgba(110, 231, 183, 0.35);
+  color: #e8c36a;
+  border-color: rgba(212, 168, 67, 0.42);
 }
 
 .rsl-spot-section-title {
@@ -1811,11 +1813,11 @@ html[data-theme="dark"] .rsl-spot-subj-badge {
   border-radius: 999px;
   font-size: 0.69rem;
   font-weight: 800;
-  background: rgba(19, 138, 94, 0.12);
-  color: #0b5c3e;
+  background: rgba(212, 168, 67, 0.14);
+  color: #9e6208;
 }
 html[data-theme="dark"] .rsl-spot-kind-badge {
-  color: #6ee7b7;
+  color: #e8c36a;
 }
 .rsl-spot-snippet {
   font-size: 0.8rem;
