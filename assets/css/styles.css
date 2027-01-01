@@ -2379,3 +2379,28 @@ a.rsl-dash-pill.primary,
 .aca-tool-meta {
   color: var(--rsl-gold-text) !important;
 }
+
+/* === Doctor-Spec Mock Exam Card (v79) === */
+.exam-banner-doctor {
+  margin-top: 14px !important;
+  border: 1px solid rgba(212, 168, 67, 0.5) !important;
+  background: linear-gradient(135deg, rgba(212, 168, 67, 0.12), rgba(18, 23, 34, 0.92)) !important;
+}
+.exam-banner-doctor h3 {
+  color: #f2cf78 !important;
+}
+.btn-doctor-gold {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%) !important;
+  color: #11151d !important;
+  border: 1px solid rgba(255, 232, 173, 0.5) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 18px rgba(200, 148, 40, 0.28) !important;
+}
+.btn-doctor-gold:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}

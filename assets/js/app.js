@@ -1393,6 +1393,16 @@
           <button type="button" class="btn-exam-bank" data-open-bank="1">كل الأسئلة (${subj.questions.length})</button>
         </div>
       </section>
+      ${subj.id === 'assembly-testing' ? `
+      <section class="exam-banner exam-banner-doctor">
+        <div class="exam-banner-info">
+          <h3>امتحان بنفس مواصفات الدكتور</h3>
+          <p><strong>45 درجة • ساعتان (120 دقيقة)</strong> — 20 MCQ (15 درجة) + 20 صح/غلط (10 درجات) + سؤالان مقالي بتصحيح AI (15 درجة) + تسمية الرسمة (5 درجات).</p>
+        </div>
+        <div class="exam-banner-actions">
+          <a href="./mock-exam-at.html" class="btn-exam-start btn-doctor-gold">ابدأ امتحان الدكتور ←</a>
+        </div>
+      </section>` : ''}
     ` : '';
 
     const driveNote = subj.driveFolder
