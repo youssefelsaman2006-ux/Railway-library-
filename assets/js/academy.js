@@ -161,13 +161,19 @@
     return out;
   }
 
-  // Deterministic Daily Challenge question from the real 618-Q bank
+  // Smart Daily Challenge: always picks from the nearest upcoming exam's subject,
+  // and automatically advances to the next subject as soon as each exam finishes.
   function getDailyQuestion() {
-    const all = getAllQuestions('all');
-    if (!all.length) return null;
+    const subjs = (window.STUDY_DATA && window.STUDY_DATA.subjects) || [];
+    const now = Date.now();
+    const upcoming = subjs
+      .filter(s => s.examDate && (s.questions || []).length > 0 && new Date(s.examDate).getTime() >= now)
+      .sort((a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime());
+    const pool = upcoming.length ? getAllQuestions(upcoming[0].id) : getAllQuestions('all');
+    if (!pool.length) return null;
     const td = todayISO().replace(/-/g, '');
-    const idx = parseInt(td, 10) % all.length;
-    return all[idx];
+    const idx = parseInt(td, 10) % pool.length;
+    return pool[idx];
   }
 
   // Runtime state

@@ -2319,3 +2319,63 @@ body:not([data-theme="dark"]) .rsl-report-btn {
     justify-content: center;
   }
 }
+
+/* === Unified Brushed-Gold Theme — Replace All Green Buttons & Accents (v77) === */
+:root {
+  --rsl-gold-1: #e5bb5a;
+  --rsl-gold-2: #c89428;
+  --rsl-gold-ink: #11151d;
+  --rsl-gold-soft: rgba(212, 168, 67, 0.14);
+  --rsl-gold-border: rgba(212, 168, 67, 0.48);
+  --rsl-gold-text: #e8c36a;
+}
+
+/* 1) Branch filter active pill (⚡ شعبة كهرباء / شعبة ميكانيكا / الكل) */
+.branch-pill.active,
+.branch-pill.is-active {
+  background: linear-gradient(135deg, var(--rsl-gold-1) 0%, var(--rsl-gold-2) 100%) !important;
+  color: var(--rsl-gold-ink) !important;
+  border-color: rgba(255, 232, 173, 0.5) !important;
+  box-shadow: 0 4px 16px rgba(200, 148, 40, 0.28) !important;
+  font-weight: 800 !important;
+}
+
+/* 2) Dashboard "كمّل آخر ملف" resume button & any primary green action pills */
+.rsl-dash-resume,
+.rsl-resume-btn,
+.dash-resume-btn,
+.rsl-dash-btn.primary,
+.rsl-dash-btn.is-primary,
+.rsl-dash-actions .is-primary,
+.rsl-dash-actions .rsl-btn-primary,
+#rsl-resume-btn,
+#dash-resume-btn,
+[data-resume-last],
+button.rsl-dash-pill.primary,
+a.rsl-dash-pill.primary,
+.aca-btn-primary,
+.aca-btn-accent {
+  background: linear-gradient(135deg, var(--rsl-gold-1) 0%, var(--rsl-gold-2) 100%) !important;
+  color: var(--rsl-gold-ink) !important;
+  border-color: rgba(255, 232, 173, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(200, 148, 40, 0.24) !important;
+  font-weight: 800 !important;
+}
+
+/* 3) Academy topbar "المكتبة" back button */
+.aca-nav-btn.is-back,
+#aca-back-home {
+  background: var(--rsl-gold-soft) !important;
+  color: var(--rsl-gold-text) !important;
+  border-color: var(--rsl-gold-border) !important;
+}
+.aca-nav-btn.is-back:hover,
+#aca-back-home:hover {
+  background: rgba(212, 168, 67, 0.24) !important;
+  border-color: rgba(232, 195, 106, 0.78) !important;
+}
+
+/* 4) Academy dashboard feature-card meta counters (578 سؤال حقيقي, 16 مخططات...) */
+.aca-tool-meta {
+  color: var(--rsl-gold-text) !important;
+}
