@@ -6652,10 +6652,19 @@ window.STUDY_DATA = {
       "iconType": "assembly",
       "headlineDocs": [
         {
+          "id": "at-rev-comp",
+          "title": "مراجعة شاملة — Types & Testing Final Revision (10 Pages)",
+          "meta": "PDF • 7.3 MB • مراجعة شاملة (10 صفحات) تشمل القوانين والمقارنات وبنوك الأسئلة والرسومات المفرغة",
+          "badge": "مراجعة شاملة",
+          "pdfUrl": "files/assembly-testing/at_rev_comp.pdf",
+          "thumb": "assets/previews/at_rev_comp.jpg",
+          "pages": 10
+        },
+        {
           "id": "at-rev",
-          "title": "Railway Assembly Revision (5 Pages Illustrated)",
-          "meta": "PDF • 239 KB • مراجعة مصورة من 5 صفحات",
-          "badge": "مراجعة مصورة",
+          "title": "مراجعة سريعة — Railway Assembly Revision (5 Pages Illustrated)",
+          "meta": "PDF • 239 KB • مراجعة سريعة مصورة من 5 صفحات",
+          "badge": "مراجعة سريعة",
           "pdfUrl": "files/assembly-testing/at_rev.pdf",
           "thumb": "assets/previews/at_rev.jpg",
           "pages": 5

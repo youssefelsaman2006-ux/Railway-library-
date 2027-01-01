@@ -708,6 +708,76 @@ window.ACADEMY_DATA = {
         { id: 'tg5', num: 5, pinX: 10.5, pinY: 92.5, label: 'Twist',              ar: 'الالتواء',          aliases: ['twist', 'track twist', 'التواء', 'الالتواء'] },
         { id: 'tg6', num: 6, pinX: 48.5, pinY: 75.5, label: 'Cant',               ar: 'رفع القضيب الخارجي (Cant)', aliases: ['cant', 'superelevation', 'كانت', 'رفع القضيب'] }
       ]
+    },
+    {
+      id: 'occ-at-fastening-system-14',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'عناصر منظومة تثبيت السكة الكاملة (Rail Fastening System — 14 جزء)',
+      badge: 'رسم مراجعة شاملة • Section 11 (E)',
+      source: 'Types & Testing Final Revision — Section 11 (E)',
+      imgSrc: 'assets/academy-diagrams/at_fastening_system_14.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'اكتب اسم كل عنصر من العناصر الـ 14 المرقّمة في الصورة (أنظمة التثبيت، المسامير، الألواح، المشابك).',
+      masks: [
+        { id: 'fs1',  num: 1,  pinX: 15.0, pinY: 20.5, label: 'E type',            ar: 'نظام تثبيت E-type',      aliases: ['e type', 'e-type', 'e clip', 'e-clip', 'pandrol'] },
+        { id: 'fs2',  num: 2,  pinX: 38.0, pinY: 20.5, label: 'KPO',               ar: 'نظام تثبيت KPO',         aliases: ['kpo', 'kpo type', 'k-type'] },
+        { id: 'fs3',  num: 3,  pinX: 62.5, pinY: 20.5, label: 'Nabla',             ar: 'نظام تثبيت Nabla',       aliases: ['nabla', 'nabla type', 'nabla clip'] },
+        { id: 'fs4',  num: 4,  pinX: 85.0, pinY: 20.5, label: 'SKL/Vossloh',       ar: 'نظام تثبيت SKL/Vossloh', aliases: ['skl', 'vossloh', 'skl/vossloh', 'skl-14'] },
+        { id: 'fs5',  num: 5,  pinX: 14.0, pinY: 48.0, label: 'Screw spike',       ar: 'مسمار قلاووظ',           aliases: ['screw spike', 'screw', 'مسمار قلاووظ', 'مسمار ملولب'] },
+        { id: 'fs6',  num: 6,  pinX: 44.5, pinY: 49.0, label: 'Dog/Track spike',   ar: 'مسمار كلابي (Dog spike)', aliases: ['dog spike', 'track spike', 'dog/track spike', 'dog', 'مسمار كلابي', 'دوج سبايك'] },
+        { id: 'fs7',  num: 7,  pinX: 69.5, pinY: 36.5, label: 'Bolts',             ar: 'مسامير ربط (Bolts)',     aliases: ['bolts', 'bolt', 'مسامير', 'مسمار'] },
+        { id: 'fs8',  num: 8,  pinX: 77.0, pinY: 54.0, label: 'Nuts',              ar: 'صواميل (Nuts)',          aliases: ['nuts', 'nut', 'صواميل', 'صامولة'] },
+        { id: 'fs9',  num: 9,  pinX: 11.5, pinY: 67.5, label: 'Brake block',       ar: 'لقمة فرامل',             aliases: ['brake block', 'brake shoe', 'لقمة فرامل', 'فرامل'] },
+        { id: 'fs10', num: 10, pinX: 32.0, pinY: 71.0, label: 'Fish plate',        ar: 'لوح وصل (فيش بليت)',     aliases: ['fish plate', 'fishplate', 'joint bar', 'فيش بليت', 'لوح وصل'] },
+        { id: 'fs11', num: 11, pinX: 71.5, pinY: 91.5, label: 'Washer',            ar: 'وردة (Washer)',          aliases: ['washer', 'washers', 'spring washer', 'وردة', 'واشر'] },
+        { id: 'fs12', num: 12, pinX: 91.0, pinY: 88.5, label: 'Plastic parts',     ar: 'أجزاء بلاستيكية عازلة',  aliases: ['plastic parts', 'plastic', 'insulators', 'dowels', 'أجزاء بلاستيكية'] },
+        { id: 'fs13', num: 13, pinX: 36.5, pinY: 88.0, label: 'Rail elastic clip', ar: 'مشبك قضيب مرن',          aliases: ['rail elastic clip', 'elastic clip', 'clip', 'مشبك مرن', 'كليب'] },
+        { id: 'fs14', num: 14, pinX: 27.0, pinY: 92.0, label: 'Crane rail',        ar: 'قضيب أوناش (Crane rail)', aliases: ['crane rail', 'crane', 'قضيب أوناش', 'ونش'] }
+      ]
+    },
+    {
+      id: 'occ-at-wheel-track',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'قطاع العجلة والسكة الحديدية (Wheel & Track — 8 أجزاء)',
+      badge: 'رسم مراجعة شاملة • Section 11 (I)',
+      source: 'Types & Testing Final Revision — Section 11 (I)',
+      imgSrc: 'assets/academy-diagrams/at_wheel_track.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'سمِّ جميع الأجزاء الـ 8 الموضّحة في قطاع العجلة والقضيب والفلنكة والزلط والردم.',
+      masks: [
+        { id: 'wt1', num: 1, pinX: 52.8, pinY: 8.5,  label: 'Flange',   ar: 'شفة العجلة (Flange)', aliases: ['flange', 'wheel flange', 'شفة', 'فلانجة'] },
+        { id: 'wt2', num: 2, pinX: 45.2, pinY: 16.5, label: 'Axle',     ar: 'المحور (Axle)',       aliases: ['axle', 'محور', 'أكس'] },
+        { id: 'wt3', num: 3, pinX: 11.2, pinY: 36.0, label: 'Wheel',    ar: 'العجلة (Wheel)',      aliases: ['wheel', 'عجلة', 'العجلة'] },
+        { id: 'wt4', num: 4, pinX: 12.2, pinY: 59.5, label: 'Rail',     ar: 'القضيب (Rail)',       aliases: ['rail', 'قضيب', 'القضيب'] },
+        { id: 'wt5', num: 5, pinX: 45.2, pinY: 59.0, label: 'Sleeper',  ar: 'الفلنكة (Sleeper)',   aliases: ['sleeper', 'tie', 'فلنكة', 'الفلنكة'] },
+        { id: 'wt6', num: 6, pinX: 73.2, pinY: 47.0, label: 'Spike',    ar: 'المسمار (Spike)',     aliases: ['spike', 'fastener', 'مسمار', 'سبايك'] },
+        { id: 'wt7', num: 7, pinX: 90.0, pinY: 47.0, label: 'Ballast',  ar: 'الزلط (Ballast)',     aliases: ['ballast', 'زلط', 'بلاست'] },
+        { id: 'wt8', num: 8, pinX: 92.2, pinY: 67.0, label: 'Subgrade', ar: 'تربة التأسيس (Subgrade)', aliases: ['subgrade', 'formation', 'تربة التأسيس', 'صب جريد'] }
+      ]
+    },
+    {
+      id: 'occ-at-rail-joint-types',
+      subjectId: 'assembly-testing',
+      subjectLabel: 'Assembly & Testing',
+      title: 'أنواع وصلات القضبان (Rail Joint Types — 6 أنواع)',
+      badge: 'رسم مراجعة شاملة • Section 11 (J)',
+      source: 'Types & Testing Final Revision — Section 11 (J)',
+      imgSrc: 'assets/academy-diagrams/at_rail_joint_types.jpg',
+      mode: 'pins',
+      hideExistingPins: false,
+      note: 'اتمسحت أسماء الأنواع المطبوعة من الصورة — اكتب نوع كل وصلة مرقّمة من 1 لـ 6.',
+      masks: [
+        { id: 'rjt1', num: 1, pinX: 18.8, pinY: 43.0, label: 'Supported',                     ar: 'وصلة مرتكزة (Supported)',          aliases: ['supported', 'supported joint', 'supported rail joint', 'مرتكزة'] },
+        { id: 'rjt2', num: 2, pinX: 16.5, pinY: 94.5, label: 'Suspended',                     ar: 'وصلة معلقة (Suspended)',           aliases: ['suspended', 'suspended joint', 'suspended rail joint', 'معلقة'] },
+        { id: 'rjt3', num: 3, pinX: 51.0, pinY: 41.5, label: 'Bridge joint with metal flat',  ar: 'وصلة كوبرى بعوارض معدنية مسطحة',   aliases: ['bridge joint with metal flat', 'bridge metal flat', 'bridge joint', 'metal flat'] },
+        { id: 'rjt4', num: 4, pinX: 51.0, pinY: 77.5, label: 'Bridge joint with bridge plate', ar: 'وصلة كوبرى بلوح كوبرى',           aliases: ['bridge joint with bridge plate', 'bridge plate', 'bridge joint'] },
+        { id: 'rjt5', num: 5, pinX: 76.5, pinY: 42.5, label: 'Square',                        ar: 'وصلة متقابلة / مربعة (Square)',    aliases: ['square', 'square joint', 'square rail joint', 'متقابلة', 'مربعة'] },
+        { id: 'rjt6', num: 6, pinX: 81.2, pinY: 94.0, label: 'Staggered',                     ar: 'وصلة متبادلة (Staggered)',         aliases: ['staggered', 'staggered joint', 'staggered rail joint', 'متبادلة'] }
+      ]
     }
   ],
 
