@@ -1479,7 +1479,11 @@
             <span aria-hidden="true">→</span>
             <span>الرجوع للكتب</span>
           </button>
-          <div class="nav-switcher">${switcherPills}</div>
+          <div class="nav-switcher-wrap">
+            <button type="button" class="nav-scroll-btn" id="nav-scroll-right" aria-label="المواد السابقة" title="السابق">›</button>
+            <div class="nav-switcher" id="subj-nav-switcher">${switcherPills}</div>
+            <button type="button" class="nav-scroll-btn" id="nav-scroll-left" aria-label="المواد التالية" title="التالي">‹</button>
+          </div>
         </div>
       </nav>
 
@@ -1530,6 +1534,29 @@
 
   function bindSubjectEvents(subj) {
     $('#btn-back-shelf')?.addEventListener('click', backToShelf);
+
+    const navTrack = $('#subj-nav-switcher');
+    const btnLeft = $('#nav-scroll-left');
+    const btnRight = $('#nav-scroll-right');
+    if (navTrack && btnLeft && btnRight) {
+      const syncNavArrows = () => {
+        const overflow = navTrack.scrollWidth - navTrack.clientWidth;
+        if (overflow <= 4) {
+          btnLeft.classList.add('is-hidden');
+          btnRight.classList.add('is-hidden');
+          return;
+        }
+        const pos = Math.abs(navTrack.scrollLeft);
+        btnRight.classList.toggle('is-hidden', pos <= 4);
+        btnLeft.classList.toggle('is-hidden', pos >= overflow - 4);
+      };
+      btnLeft.addEventListener('click', () => navTrack.scrollBy({ left: -240, behavior: 'smooth' }));
+      btnRight.addEventListener('click', () => navTrack.scrollBy({ left: 240, behavior: 'smooth' }));
+      navTrack.addEventListener('scroll', syncNavArrows, { passive: true });
+      window.addEventListener('resize', syncNavArrows, { passive: true });
+      requestAnimationFrame(syncNavArrows);
+      setTimeout(syncNavArrows, 120);
+    }
 
     $$('[data-switch-subj]').forEach(btn => {
       btn.addEventListener('click', () => openSubject(btn.dataset.switchSubj, false));

@@ -2106,32 +2106,65 @@ body:not([data-theme="dark"]) .rsl-report-btn {
 .subject-nav-inner #rsl-auth-chip-subj {
   flex-shrink: 0;
 }
+.nav-switcher-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .subject-nav-inner .nav-switcher {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  flex-wrap: wrap;
-  overflow: visible;
+  justify-content: flex-start;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
   padding: 2px 4px;
 }
+.subject-nav-inner .nav-switcher::-webkit-scrollbar {
+  display: none;
+}
 .subject-nav-inner .nav-pill {
-  padding: 5px 10px;
-  font-size: 0.78rem;
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  font-size: 0.8rem;
   white-space: nowrap;
 }
-@media (max-width: 960px) {
-  .subject-nav-inner .nav-switcher {
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .subject-nav-inner .nav-switcher::-webkit-scrollbar {
-    display: none;
-  }
+.nav-scroll-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s, opacity 0.18s, transform 0.18s;
+  padding-bottom: 2px;
+}
+.nav-scroll-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.05);
+}
+.nav-scroll-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  min-width: 0;
+  border: none;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
 }
 
 @media (max-width: 760px) {
@@ -2174,5 +2207,115 @@ body:not([data-theme="dark"]) .rsl-report-btn {
     padding: 0 10px;
     height: 32px;
     font-size: 0.78rem;
+  }
+}
+
+/* === Essay Upload Bar (Direct Camera + Gallery) & Sleek AI Button (v76) === */
+.es-upload-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(212, 168, 67, 0.42);
+  background: rgba(212, 168, 67, 0.05);
+}
+.es-upload-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.es-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.es-media-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  white-space: nowrap;
+}
+.es-media-btn svg {
+  flex-shrink: 0;
+}
+.es-cam-btn {
+  color: #e8c36a;
+  background: rgba(212, 168, 67, 0.12);
+  border: 1px solid rgba(212, 168, 67, 0.45);
+}
+.es-cam-btn:hover {
+  background: rgba(212, 168, 67, 0.22);
+  border-color: rgba(232, 195, 106, 0.78);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(212, 168, 67, 0.18);
+}
+.es-file-btn {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline-strong, rgba(255,255,255,0.16));
+}
+.es-file-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+/* Sleek brushed-gold AI grading button matching site theme */
+.es-ai-btn,
+#es-ai-grade,
+#occ-eval-ai {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background: linear-gradient(135deg, #e5bb5a 0%, #c89428 100%) !important;
+  color: #11151d !important;
+  border: 1px solid rgba(255, 232, 173, 0.45) !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 20px rgba(200, 148, 40, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+.es-ai-btn:hover:not(:disabled),
+#es-ai-grade:hover:not(:disabled),
+#occ-eval-ai:hover:not(:disabled) {
+  transform: translateY(-1px) !important;
+  filter: brightness(1.06) !important;
+  box-shadow: 0 8px 24px rgba(200, 148, 40, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.es-ai-btn:disabled,
+#es-ai-grade:disabled,
+#occ-eval-ai:disabled {
+  opacity: 0.65 !important;
+  cursor: wait !important;
+}
+/* Fix active question pill contrast in Essay view */
+.es-q-pill.active {
+  background: rgba(212, 168, 67, 0.18) !important;
+  color: #f3d078 !important;
+  border-color: rgba(212, 168, 67, 0.65) !important;
+  font-weight: 800 !important;
+}
+@media (max-width: 600px) {
+  .es-upload-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .es-upload-actions {
+    width: 100%;
+  }
+  .es-media-btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }

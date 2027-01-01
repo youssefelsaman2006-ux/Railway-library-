@@ -852,7 +852,7 @@
 
             <div class="occ-actions">
               <button type="button" class="aca-btn aca-btn-primary" id="occ-eval-offline">تقييم إجاباتي (فوري أوفلاين)</button>
-              <button type="button" class="aca-btn aca-btn-accent" id="occ-eval-ai" ${occAiBusy ? 'disabled' : ''}>${occAiBusy ? 'جاري التقييم بالـ AI...' : 'تقييم ذكي بالـ AI ✨'}</button>
+              <button type="button" class="aca-btn es-ai-btn" id="occ-eval-ai" ${occAiBusy ? 'disabled' : ''}>${occAiBusy ? 'جاري التقييم بالـ AI...' : 'تقييم ذكي بالـ AI ✨'}</button>
               <button type="button" class="aca-btn aca-btn-ghost" id="occ-toggle-ans">${occShowAnswers ? 'إخفاء الإجابات' : 'إظهار الإجابات النموذجية'}</button>
               <button type="button" class="aca-btn aca-btn-ghost" id="occ-reset-quiz">مسح وإعادة المحاولة</button>
             </div>
@@ -1452,14 +1452,32 @@
             <textarea class="es-textarea" id="es-ans-txt" dir="auto" placeholder="اكتب فكرة الإجابة أو خطوات الحل (عربي أو إنجليزي)...">${esc(esTyped[q.id] || '')}</textarea>
 
             <div class="es-upload-bar">
-              <strong style="font-size:0.8rem;">أو ارفع صورة حلك بخط اليد (من ورقة):</strong>
-              <input type="file" accept="image/*" id="es-photo-inp" />
-              ${photo ? `<button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" id="es-photo-clear">إزالة الصورة</button>` : ''}
+              <strong class="es-upload-label">أو أضف صورة حلك بخط اليد (من ورقة):</strong>
+              <div class="es-upload-actions">
+                <input type="file" accept="image/*" capture="environment" id="es-cam-inp" hidden />
+                <label for="es-cam-inp" class="es-media-btn es-cam-btn" title="افتح الكاميرا وصوّر الحل مباشرة">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3.5"/>
+                  </svg>
+                  <span>صوّر بالكاميرا</span>
+                </label>
+                <input type="file" accept="image/*" id="es-photo-inp" hidden />
+                <label for="es-photo-inp" class="es-media-btn es-file-btn" title="اختر صورة من المعرض أو الملفات">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="m21 15-5-5L5 21"/>
+                  </svg>
+                  <span>ارفع صورة</span>
+                </label>
+                ${photo ? `<button type="button" class="aca-btn aca-btn-ghost aca-btn-sm" id="es-photo-clear">إزالة الصورة</button>` : ''}
+              </div>
             </div>
             ${photo ? `<img class="es-photo-prev" src="${photo.dataUrl}" alt="handwritten solution" />` : ''}
 
             <div class="occ-actions">
-              <button type="button" class="aca-btn aca-btn-primary" id="es-ai-grade" ${esAiBusy ? 'disabled' : ''}>${esAiBusy ? 'جاري تصحيح إجابتك بالـ AI...' : 'تقييم ذكي بالـ AI ✨'}</button>
+              <button type="button" class="aca-btn es-ai-btn" id="es-ai-grade" ${esAiBusy ? 'disabled' : ''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"/><path d="M19 3v4M21 5h-4"/></svg><span>${esAiBusy ? 'جاري تصحيح إجابتك بالـ AI...' : 'تقييم ذكي بالـ AI'}</span></button>
               <button type="button" class="aca-btn aca-btn-ghost" id="es-toggle-model">${esShowModel[q.id] ? 'إخفاء الإجابة النموذجية' : 'إظهار الإجابة النموذجية'}</button>
             </div>
 
@@ -1488,7 +1506,7 @@
     }));
     if (!q) return;
     root.querySelector('#es-ans-txt')?.addEventListener('input', (e) => { esTyped[q.id] = e.target.value; });
-    root.querySelector('#es-photo-inp')?.addEventListener('change', (e) => {
+    const handleEsPhoto = (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const r = new FileReader();
@@ -1499,7 +1517,9 @@
         renderEssay(root);
       };
       r.readAsDataURL(file);
-    });
+    };
+    root.querySelector('#es-cam-inp')?.addEventListener('change', handleEsPhoto);
+    root.querySelector('#es-photo-inp')?.addEventListener('change', handleEsPhoto);
     root.querySelector('#es-photo-clear')?.addEventListener('click', () => { delete esPhoto[q.id]; renderEssay(root); });
     root.querySelector('#es-ai-grade')?.addEventListener('click', () => gradeEssayWithAI(q, root));
     root.querySelector('#es-toggle-model')?.addEventListener('click', () => { esShowModel[q.id] = !esShowModel[q.id]; renderEssay(root); });
