@@ -310,7 +310,7 @@ function buildAuthChipInner(user) {
     return {
       cls: 'signed-out',
       title: 'تسجيل الدخول لحفظ تقدمك بين الأجهزة',
-      html: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span class="rsl-auth-inline-label">دخول</span>`
+      html: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span class="rsl-auth-inline-label">الدخول</span>`
     };
   }
   const label = (user.displayName || (user.email ? user.email.split('@')[0] : 'حسابي')).split(' ')[0];

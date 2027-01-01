@@ -156,7 +156,7 @@
       '</span></span>';
   }
 
-  const UNIT_FRAC_RX = /^(km\/h|m\/s|m\/s²|m\/s2|N\/m|N\/mm²|N\/mm2|kN\/m|kV\/m|kg\/m|kg\/m³|kg\/m3|kcal\/kg|kgf\/s|kcal\/h|cm³\/min|cm3\/min|L\/h|L\/min|m³\/s|m3\/s|rad\/s|rev\/min|km\/h\/s|A\/mm²|W\/m²|J\/kg|V\/m|Hz\/s|t\/axle|c\/s)$/i;
+  const UNIT_FRAC_RX = /^(km\/h|m\/s|m\/s²|m\/s2|N\/m|N\/mm²|N\/mm2|kN\/m|kV\/m|kg\/m|kg\/m³|kg\/m3|kcal\/kg|kJ\/kg|kJ\/kg·K|kJ\/kg\.K|kgf\/s|kcal\/h|cm³\/min|cm3\/min|L\/h|L\/min|m³\/s|m3\/s|rad\/s|rev\/min|km\/h\/s|A\/mm²|W\/m²|J\/kg|V\/m|Hz\/s|t\/axle|c\/s)$/i;
 
   function convertTextFractions(html) {
     // 1) Explicit [كسر: A | B] tags
