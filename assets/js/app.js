@@ -1444,7 +1444,7 @@
           ${lecSums.map((lec, idx) => {
             const col = RSP_COLORS[idx % RSP_COLORS.length];
             return `
-            <details class="sum-card rsp-card" style="--rsp-col:${col};"${idx === 0 ? ' open' : ''}>
+            <details class="sum-card rsp-card" data-rsl-rep-added="1" style="--rsp-col:${col};"${idx === 0 ? ' open' : ''}>
               <summary class="rsp-header">
                 <div class="rsp-h-ar" dir="rtl">
                   <span class="rsp-num">${esc(lec.num)}</span>
@@ -1462,6 +1462,7 @@
                     <div class="sum-ar rsp-ar-line" dir="rtl">${fmtRspText(pt.ar)}</div>
                   </div>
                 `).join('')}
+                <button type="button" class="rsl-report-btn" data-inline-rep="${esc(lec.title || lec.arTitle || 'ملخص محاضرة')}">⚑ بلّغ عن غلطة</button>
               </div>
             </details>`;
           }).join('')}
@@ -1705,7 +1706,23 @@
     }
   };
   window.addEventListener('rsl-branch-changed', () => window.RSL_REFRESH_PROGRESS());
-  window.addEventListener('rsl-sync-updated', () => window.RSL_REFRESH_PROGRESS());
+  window.addEventListener('rsl-sync-updated', () => {
+    state.progress = loadProgress();
+    window.RSL_BRANCH = getBranch();
+    updateTopbarCount();
+    renderEvalPanel();
+    // Only re-render subject progress bar softly without wiping DOM/scroll position
+    if (state.currentSubjectId) {
+      const subj = getSubject(state.currentSubjectId);
+      if (subj) {
+        const prog = calcProgress(subj);
+        const fill = document.querySelector('#view-subject .progress-fill');
+        const meta = document.querySelector('#view-subject .progress-meta span.tabular');
+        if (fill) fill.style.width = prog.pct + '%';
+        if (meta) meta.textContent = `${prog.done} من ${prog.total} (${prog.pct}%)`;
+      }
+    }
+  });
   function closeReader() {
     $('#reader-modal').classList.remove('open');
     document.body.style.overflow = '';
@@ -2721,10 +2738,20 @@
       const subjEl = document.querySelector('.subject-title-en, .subject-hero-title, h1');
       const defaultSubj = (location.hash.startsWith('#subject/') ? location.hash.slice(9) : (subjEl?.textContent || 'المكتبة')).trim();
 
-      // Attach inside quiz ideas / questions / summaries (idempotent)
-      const targets = document.querySelectorAll('.q-card, .q-idea, .bank-item, .summary-card, .lec-summary-card, .fm-ref-card, .sum-card');
+      // Wire pre-rendered inline report buttons inside summaries (zero layout shift!)
+      document.querySelectorAll('[data-inline-rep]').forEach((btn) => {
+        if (btn.dataset.rslRepBound) return;
+        btn.dataset.rslRepBound = '1';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReportModal(defaultSubj, btn.dataset.inlineRep || 'ملخص محاضرة');
+        });
+      });
+
+      // Attach inside quiz ideas / questions / bank items (idempotent, never re-mutates .sum-card)
+      const targets = document.querySelectorAll('.q-card, .q-idea, .bank-item, .summary-card, .lec-summary-card, .fm-ref-card');
       targets.forEach((el, idx) => {
-        if (el.dataset.rslRepAdded) return;
+        if (el.dataset.rslRepAdded || el.querySelector(':scope > .rsl-report-btn')) return;
         el.dataset.rslRepAdded = '1';
         const qHead = el.querySelector('.q-text, .q-title, h3, h4, .summary-title, .lec-title, strong');
         const label = (qHead?.textContent || `عنصر #${idx + 1}`).trim().slice(0, 65);
@@ -2740,7 +2767,15 @@
       });
     }
 
-    const obs = new MutationObserver(() => {
+    const obs = new MutationObserver((mutations) => {
+      // Ignore countdown ticks & our own button inserts so nothing ever jitters or loops
+      const relevant = mutations.some((m) => {
+        if (!m.addedNodes || !m.addedNodes.length) return false;
+        const t = m.target;
+        if (t && (t.id === 'cd-units' || t.id === 'cd-label' || (t.closest && t.closest('#hero-countdown')))) return false;
+        return Array.from(m.addedNodes).some((n) => n.nodeType === 1 && !n.classList?.contains('rsl-report-btn'));
+      });
+      if (!relevant) return;
       clearTimeout(window.__rslRepT);
       window.__rslRepT = setTimeout(injectReportButtons, 180);
     });

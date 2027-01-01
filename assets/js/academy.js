@@ -270,22 +270,7 @@
     else if (currentTab === 'essay') renderEssay(root);
     else if (currentTab === 'planner') renderPlanner(root);
 
-    const moreBtn = root.querySelector('#aca-more-btn');
-    const moreMenu = root.querySelector('#aca-more-menu');
-    if (moreBtn && moreMenu) {
-      moreBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const open = moreMenu.classList.toggle('open');
-        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      document.addEventListener('click', function closeMore(ev) {
-        if (!moreMenu.isConnected) { document.removeEventListener('click', closeMore); return; }
-        if (!moreMenu.contains(ev.target) && ev.target !== moreBtn) {
-          moreMenu.classList.remove('open');
-          moreBtn.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
+    // #aca-more-btn is handled via permanent event delegation in mount()
     // Nav & tab clicks are handled via permanent event delegation in mount()
   }
 
@@ -1632,6 +1617,25 @@
     if (root && !root.dataset.acaDelegated) {
       root.dataset.acaDelegated = '1';
       root.addEventListener('click', (e) => {
+        const moreToggle = e.target.closest('#aca-more-btn');
+        if (moreToggle) {
+          e.preventDefault();
+          e.stopPropagation();
+          const menu = root.querySelector('#aca-more-menu');
+          if (menu) {
+            const willOpen = !menu.classList.contains('open');
+            menu.classList.toggle('open', willOpen);
+            moreToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          }
+          return;
+        }
+        // Close mobile "المزيد" menu on any click outside it
+        const openMenu = root.querySelector('#aca-more-menu.open');
+        if (openMenu && !openMenu.contains(e.target)) {
+          openMenu.classList.remove('open');
+          const mb = root.querySelector('#aca-more-btn');
+          if (mb) mb.setAttribute('aria-expanded', 'false');
+        }
         const back = e.target.closest('#aca-back-home');
         if (back) { e.preventDefault(); closeAcademy(); return; }
         const tabBtn = e.target.closest('[data-aca-tab]');
@@ -1680,6 +1684,7 @@
         if (e.target.closest('#aca-ex-new')) { stopExamTimer(); activeExam = null; renderExam(root); return; }
         if (tabBtn && tabBtn.dataset.acaTab) {
           e.preventDefault();
+          root.querySelector('#aca-more-menu')?.classList.remove('open');
           openAcademy(tabBtn.dataset.acaTab);
         }
       });

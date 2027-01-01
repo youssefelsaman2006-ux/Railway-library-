@@ -6703,6 +6703,17 @@ window.STUDY_DATA = {
       ],
       "assignments": [
         {
+          "id": "at-rev2",
+          "num": "R2",
+          "title": "Revision 2 — Types & Testing Question Bank",
+          "ar": "40 سؤال تفاعلي (MCQ + صح/غلط) + أسئلة مقالي",
+          "pages": 6,
+          "size": "172 KB",
+          "pdfUrl": "files/assembly-testing/at_rev_2.pdf",
+          "thumb": "assets/previews/at_rev_2.jpg",
+          "quizSheet": "Revision 2 (40 Qs)"
+        },
+        {
           "id": "at-sh1",
           "num": "S1",
           "title": "Sheet 01 — Answers (Assembly Elements)",
@@ -7522,6 +7533,486 @@ window.STUDY_DATA = {
           ],
           "ans": 0,
           "idea": "صح — العزل الكهربائي في المثبتات ضروري عشان دوائر السكة (Track circuits) بتاعة الإشارات تشتغل صح."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "1. What is the primary purpose of railway fastenings?",
+          "options": [
+            "Increase train speed",
+            "Secure rails to sleepers and maintain gauge",
+            "Reduce station noise",
+            "Support signals"
+          ],
+          "ans": 1,
+          "idea": "الوظيفة الأساسية لمثبتات السكة هي تثبيت القضبان على الفلنكات والحفاظ على اتساع السكة (gauge)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "2. Which component is used to connect two rails together?",
+          "options": [
+            "Sleeper",
+            "Fish Plate",
+            "Ballast",
+            "Tie Rod"
+          ],
+          "ans": 1,
+          "idea": "لوح التوصيل (Fish Plate) هو القطعة المعدنية التي تربط نهايتي قضيبين ببعض."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "3. Pandrol clips are classified as:",
+          "options": [
+            "Rail joints",
+            "Welded connections",
+            "Elastic rail fastenings",
+            "Track circuits"
+          ],
+          "ans": 2,
+          "idea": "كليبسات باندرول (Pandrol clips) تُصنّف كمثبتات مرنة (Elastic rail fastenings)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "4. Which fastening is commonly used on timber sleepers?",
+          "options": [
+            "Dog spike",
+            "Spring clip",
+            "Weld joint",
+            "Clamp plate"
+          ],
+          "ans": 3,
+          "idea": "الإجابة المظلّلة في المراجعة هي Clamp plate (مع العلم إن الـ Dog spike برضه مشهور جداً على الفلنكات الخشب في الكتب القياسية)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "5. Continuous Welded Rail (CWR) has:",
+          "options": [
+            "More joints",
+            "Less maintenance",
+            "Higher noise",
+            "Lower stability"
+          ],
+          "ans": 1,
+          "idea": "القضيب الملحوم المستمر (CWR) بيقلل الوصلات وبالتالي صيانته أقل بكتير."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "6. Fish bolts are used with:",
+          "options": [
+            "Cranes",
+            "Rail joints",
+            "Ballast",
+            "Sleepers"
+          ],
+          "ans": 1,
+          "idea": "مسامير الـ Fish bolts تُستخدم مع وصلات القضبان (Rail joints) لشد ألواح التوصيل."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "7. Which test is commonly used to detect internal cracks in rails?",
+          "options": [
+            "Paint test",
+            "Visual inspection",
+            "Ultrasonic testing",
+            "Hammer test"
+          ],
+          "ans": 2,
+          "idea": "الفحص بالموجات فوق الصوتية (Ultrasonic testing) هو المستخدم لاكتشاف الشروخ الداخلية في القضبان."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "8. Rail joints mainly accommodate:",
+          "options": [
+            "Passenger movement",
+            "Rail connections",
+            "Signal operation",
+            "Ballast cleaning"
+          ],
+          "ans": 1,
+          "idea": "وصلات القضبان وظيفتها الأساسية ربط القضبان ببعضها واستيعاب اتصالها."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "9. Base plates are installed between:",
+          "options": [
+            "Rail and sleeper",
+            "Rail and ballast",
+            "Sleeper and ballast",
+            "Rail and fish plate"
+          ],
+          "ans": 0,
+          "idea": "ألواح الارتكاز (Base plates) بتركب بين القضيب والفلنكة لتوزيع الأحمال وحماية الفلنكة."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "10. Failure of fastenings may cause:",
+          "options": [
+            "Increased passenger capacity",
+            "Track misalignment",
+            "Reduced maintenance",
+            "Lower axle load"
+          ],
+          "ans": 1,
+          "idea": "تلف أو فشل المثبتات ممكن يسبب انحراف وعدم استقامة السكة (Track misalignment)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF1. Fastenings maintain track gauge.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — المثبتات تحافظ على اتساع السكة (track gauge) واستقرارها."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF2. Fish plates connect two rails.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — ألواح التوصيل (Fish plates) تربط نهايتي قضيبين ببعض."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF3. Pandrol clips are rigid fasteners.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — Pandrol clips مثبتات مرنة (elastic)، وليست صلبة (rigid)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF4. Rail joints require inspection.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — وصلات القضبان نقطة ضعف وتحتاج فحص دوري."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF5. CWR contains fewer joints.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — القضبان الملحومة المستمرة (CWR) فيها وصلات أقل بكتير."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF6. Fastenings have no effect on safety.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — المثبتات عنصر أمان أساسي جداً ضد الانحراف أو خروج القطار عن القضبان."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF7. Dog spikes are used on timber sleepers.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — مسامير الـ Dog spikes تُستخدم لتثبيت القضبان على الفلنكات الخشبية."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF8. Corrosion can damage fastenings.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الصدأ والتآكل (Corrosion) من أهم أسباب تلف المثبتات."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF9. Ultrasonic testing detects hidden cracks.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الموجات فوق الصوتية تكشف الشروخ الداخلية المخفية."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "TF10. Base plates distribute loads.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — ألواح الارتكاز توزع أحمال العجل على مساحة أكبر من الفلنكة."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-1. The main purpose of the Falling Weight (Tup) Test is to evaluate:",
+          "options": [
+            "Chemical composition",
+            "Dynamic impact toughness",
+            "Electrical conductivity",
+            "Rail alignment"
+          ],
+          "ans": 1,
+          "idea": "اختبار الوزن الساقط (Tup Test) يقيس متانة الصدم الديناميكية (Dynamic impact toughness) للقضيب."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-2. In the Tup Test, what is dropped onto the rail sample?",
+          "options": [
+            "Concrete block",
+            "Sleeper",
+            "Heavy iron mass (tup)",
+            "Wheelset"
+          ],
+          "ans": 2,
+          "idea": "تُسقط كتلة حديد ثقيلة (tup) على عينة القضيب لاختبار تحمّل الصدم."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-3. The minimum Ultimate Tensile Strength (UTS) required for rail steel is:",
+          "options": [
+            "500 N/mm²",
+            "600 N/mm²",
+            "720 N/mm²",
+            "900 N/mm²"
+          ],
+          "ans": 2,
+          "idea": "الحد الأدنى لمقاومة الشد القصوى (UTS) لصلب القضبان هو 720 N/mm²."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-4. The minimum elongation required during the tensile test is:",
+          "options": [
+            "5%",
+            "8%",
+            "10%",
+            "12%"
+          ],
+          "ans": 3,
+          "idea": "الحد الأدنى للاستطالة في اختبار الشد لصلب القضبان هو 12%."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-5. The Hammer/Web Ductility Test primarily examines:",
+          "options": [
+            "Rail head wear",
+            "Rail web toughness",
+            "Ballast resistance",
+            "Track gauge"
+          ],
+          "ans": 1,
+          "idea": "اختبار المطرقة/الويب (Hammer/Web Ductility Test) يفحص متانة ومرونة جذع القضيب (web)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-6. During the Hammer Test, the hammer mass is approximately:",
+          "options": [
+            "2 kg",
+            "3 kg",
+            "4.5 kg",
+            "8 kg"
+          ],
+          "ans": 2,
+          "idea": "كتلة المطرقة المستخدمة في اختبار المطرقة حوالي 4.5 كجم."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-7. Phosphorus and Sulfur content in second-quality rails must be:",
+          "options": [
+            "Less than 0.05%",
+            "Less than 0.5%",
+            "Less than 1%",
+            "Less than 2%"
+          ],
+          "ans": 0,
+          "idea": "نسبة الفوسفور والكبريت في قضبان الدرجة الثانية يجب أن تكون أقل من 0.05%."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-8. Second-quality rails are normally used on:",
+          "options": [
+            "High-speed lines",
+            "Metro tunnels",
+            "Slower yard tracks and sidings",
+            "Airport runways"
+          ],
+          "ans": 2,
+          "idea": "قضبان الدرجة الثانية تُستخدم عادةً في الأحواش والسكك الجانبية بطيئة السرعة (yards & sidings)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-9. Maximum profile variance for second-quality rails is:",
+          "options": [
+            "±0.2 mm",
+            "±0.5 mm",
+            "±1 mm",
+            "±2 mm"
+          ],
+          "ans": 1,
+          "idea": "أقصى سماحية في تفاوت المقطع (profile variance) لقضبان الدرجة الثانية هي ±0.5 مم."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "mcq",
+          "q": "QB-10. Sleepers are subjected to which structural test?",
+          "options": [
+            "Compression only",
+            "Torsion only",
+            "3-point bending test",
+            "Magnetic test"
+          ],
+          "ans": 2,
+          "idea": "الفلنكات تُختبر إنشائياً باختبار الانحناء ثلاثي النقاط (3-point bending test)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF1. A rail passing the Tup Test should not show visible fractures.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — القضيب الناجح في اختبار Tup يجب ألا يظهر به أي كسور ظاهرة."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF2. Rail tensile specimens are taken from the rail head region.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — عيّنات اختبار الشد تُؤخذ من منطقة رأس القضيب (rail head)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF3. Standard concrete sleepers are suitable for all turnout locations.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — التحويلات (turnouts) تحتاج فلنكات خاصة وليست فلنكات خرسانية قياسية."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF4. Sleepers may be thrown during transport if carefully handled afterward.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — يُمنع إلقاء الفلنكات أثناء النقل لأن ذلك يسبب شروخ خفية أو كسر."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF5. Sleepers help maintain railway gauge stability.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الفلنكات تحفظ ثبات اتساع السكة (gauge)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF6. Fastener torque should be periodically checked during maintenance.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — عزم شد المثبتات يجب مراجعته دورياً أثناء الصيانة."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF7. Concrete sleepers are widely used on Egyptian Railways.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — الفلنكات الخرسانية مستخدمة على نطاق واسع في سكك حديد مصر (ENR)."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF8. Concrete sleepers are less durable than timber sleepers in Egypt's climate.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 1,
+          "idea": "خطأ — الفلنكات الخرسانية أكثر تحمّلاً ومتانة من الخشب في مناخ مصر."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF9. Rail web ductility is evaluated using hammer impacts.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — مرونة ومتانة جذع القضيب (web) تُقيّم بصدمات المطرقة."
+        },
+        {
+          "sheet": "Revision 2 (40 Qs)",
+          "type": "tf",
+          "q": "QB-TF10. Sleeper spacing must strictly follow design requirements.",
+          "options": [
+            "True (صح)",
+            "False (خطأ)"
+          ],
+          "ans": 0,
+          "idea": "صح — المسافة بين الفلنكات يجب أن تلتزم بدقة بالمتطلبات التصميمية."
         }
       ],
       "driveFolder": "https://drive.google.com/drive/folders/1ILFOorpfyhed3EjzzkniJCJFrfehB0uV",

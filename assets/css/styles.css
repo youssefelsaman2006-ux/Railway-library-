@@ -1862,15 +1862,15 @@ summary:focus-visible,
 .aca-more-menu {
   display: none;
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
-  min-width: 170px;
+  min-width: 185px;
   background: #1c1a18;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(226, 163, 58, 0.35);
   border-radius: 12px;
   padding: 6px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-  z-index: 600;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58);
+  z-index: 2000;
   flex-direction: column;
   gap: 4px;
 }
@@ -1915,6 +1915,8 @@ summary:focus-visible,
 
   /* Academy mobile topbar: show core tabs + "المزيد" button */
   .aca-topbar {
+    position: relative !important;
+    z-index: 600 !important;
     padding: 10px !important;
     overflow: visible !important;
   }
@@ -2075,19 +2077,61 @@ body:not([data-theme="dark"]) .rsl-report-btn {
   flex-shrink: 0;
 }
 /* When signed in, show pure circular photo avatar */
-.home-topbar #rsl-auth-chip-home:not(.signed-out) {
+.home-topbar #rsl-auth-chip-home:not(.signed-out),
+#rsl-auth-chip-subj:not(.signed-out) {
   width: 36px;
   height: 36px;
+  min-width: 36px;
   padding: 0;
   border-radius: 50%;
   justify-content: center;
+  flex-shrink: 0;
 }
-.home-topbar #rsl-auth-chip-home:not(.signed-out) .rsl-auth-inline-pic {
+.home-topbar #rsl-auth-chip-home:not(.signed-out) .rsl-auth-inline-pic,
+#rsl-auth-chip-subj:not(.signed-out) .rsl-auth-inline-pic {
   width: 32px;
   height: 32px;
 }
-.home-topbar #rsl-auth-chip-home:not(.signed-out) .rsl-auth-inline-label {
+.home-topbar #rsl-auth-chip-home:not(.signed-out) .rsl-auth-inline-label,
+#rsl-auth-chip-subj:not(.signed-out) .rsl-auth-inline-label {
   display: none;
+}
+
+/* Subject topbar: ensure all subject pills are visible on desktop & never overlapped by auth avatar */
+.subject-nav-inner {
+  max-width: min(100%, 1440px);
+  gap: 12px;
+}
+.subject-nav-inner .btn-back,
+.subject-nav-inner #rsl-auth-chip-subj {
+  flex-shrink: 0;
+}
+.subject-nav-inner .nav-switcher {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  overflow: visible;
+  padding: 2px 4px;
+}
+.subject-nav-inner .nav-pill {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .subject-nav-inner .nav-switcher {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subject-nav-inner .nav-switcher::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
@@ -2115,11 +2159,14 @@ body:not([data-theme="dark"]) .rsl-report-btn {
     border-radius: 50% !important;
     background: transparent !important;
   }
-  .home-topbar #rsl-auth-chip-home:not(.signed-out) {
+  .home-topbar #rsl-auth-chip-home:not(.signed-out),
+  #rsl-auth-chip-subj:not(.signed-out) {
     width: 34px;
     height: 34px;
+    min-width: 34px;
   }
-  .home-topbar #rsl-auth-chip-home:not(.signed-out) .rsl-auth-inline-pic {
+  .home-topbar #rsl-auth-chip-home:not(.signed-out) .rsl-auth-inline-pic,
+  #rsl-auth-chip-subj:not(.signed-out) .rsl-auth-inline-pic {
     width: 30px;
     height: 30px;
   }
