@@ -1557,11 +1557,13 @@
           return;
         }
         const pos = Math.abs(navTrack.scrollLeft);
-        btnRight.classList.toggle('is-hidden', pos <= 4);
-        btnLeft.classList.toggle('is-hidden', pos >= overflow - 4);
+        btnLeft.classList.toggle('is-hidden', pos <= 4);
+        btnRight.classList.toggle('is-hidden', pos >= overflow - 4);
       };
-      btnLeft.addEventListener('click', () => navTrack.scrollBy({ left: -240, behavior: 'smooth' }));
-      btnRight.addEventListener('click', () => navTrack.scrollBy({ left: 240, behavior: 'smooth' }));
+      // Match natural physical motion of items in RTL:
+      // Left arrow (‹) slides items LEFT (toward 0), Right arrow (›) slides items RIGHT (toward -overflow)
+      btnLeft.addEventListener('click', () => navTrack.scrollBy({ left: 240, behavior: 'smooth' }));
+      btnRight.addEventListener('click', () => navTrack.scrollBy({ left: -240, behavior: 'smooth' }));
       navTrack.addEventListener('scroll', syncNavArrows, { passive: true });
       window.addEventListener('resize', syncNavArrows, { passive: true });
       requestAnimationFrame(syncNavArrows);
