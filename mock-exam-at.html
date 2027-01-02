@@ -295,6 +295,11 @@
     border-radius: 11px; background: var(--card-2); border: 1px solid var(--line);
   }
   .diag-field.ok { border-color: var(--ok); background: var(--ok-bg); }
+  
+  .diag-field.near { border-color: var(--rsl-gold-1); background: var(--rsl-gold-soft); }
+  .diag-ai-msg { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; font-family: var(--font-ar); }
+  .diag-ai-msg.ok { color: var(--ok); }
+  .diag-ai-msg.near { color: var(--rsl-gold-text); }
   .diag-field.bad { border-color: var(--bad); background: var(--bad-bg); }
   .diag-field .pnum {
     width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto;
@@ -569,7 +574,31 @@ const DIAGRAMS = [{"id": "rjt", "title": "Rail Joint Types (أنواع وصلا�
 })();
 
 const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9ء-ي]+/g, ' ').trim();
+const norm = (s) => String(s || '')
+  .toLowerCase()
+  .replace(/[أإآٱ]/g, 'ا')
+  .replace(/ة/g, 'ه')
+  .replace(/ى/g, 'ي')
+  .replace(/[\u064B-\u0652]/g, '')
+  .replace(/[^a-z0-9\u0600-\u06FF\s]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i-1] === b[j-1]
+        ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+    }
+  }
+  return dp[m][n];
+}
 
 let mcqs = MCQS_SRC.slice();
 let tfs = TFS_SRC.slice();
@@ -578,7 +607,8 @@ let mcqAns = {};
 let tfAns = {};
 let essayTxt = {};
 let essayPhoto = {};
-let essayAI = {};       // { [id]: { status: 'loading'|'ok'|'err'|'empty', score: number, text: string } }
+let essayAI = {};
+let diagAI = null; // { status:'loading'|'ok'|'offline', items:{ [num]: { status:'ok'|'near'|'bad', msg:'' } }, note:'' }       // { [id]: { status: 'loading'|'ok'|'err'|'empty', score: number, text: string } }
 
 const SEEN_DIAG_KEY = 'at_mock_seen_diags_v1';
 function pickNextDiagIdx(currentIdx = -1) {
@@ -628,15 +658,26 @@ function countDiagFilled(d) {
   return d.pins.filter(p => (diagVals[d.id + '_' + p.num] || '').trim().length > 0).length;
 }
 function countDiagCorrect(d) {
-  return d.pins.filter(p => matchPin(diagVals[d.id + '_' + p.num], p)).length;
+  return d.pins.filter(p => offlinePinStatus(diagVals[d.id + '_' + p.num], p).status === 'ok').length;
 }
+function getPinEval(d, p) {
+  if (diagAI && diagAI.items && diagAI.items[p.num]) return diagAI.items[p.num];
+  return offlinePinStatus(diagVals[d.id + '_' + p.num], p);
+}
+
 function getAllDiagStats() {
   const d = DIAGRAMS[activeDiagIdx];
   const totalPins = d.pins.length;
   const totalFilled = countDiagFilled(d);
-  const totalCorrect = countDiagCorrect(d);
-  const pts = Math.round((totalCorrect / Math.max(1, totalPins)) * 5 * 100) / 100;
-  return { totalPins, totalCorrect, totalFilled, pts, diag: d };
+  let weighted = 0;
+  let fullRight = 0;
+  d.pins.forEach(p => {
+    const ev = getPinEval(d, p);
+    if (ev.status === 'ok') { weighted += 1; fullRight += 1; }
+    else if (ev.status === 'near') { weighted += 0.5; }
+  });
+  const pts = Math.round((weighted / Math.max(1, totalPins)) * 5 * 100) / 100;
+  return { totalPins, totalCorrect: fullRight, weighted, totalFilled, pts, diag: d };
 }
 
 function updateProgress() {
@@ -816,27 +857,32 @@ async function gradeSingleEssay(item) {
   essayAI[id] = { status: 'loading', score: null, text: 'جاري تصحيح إجابتك بالذكاء الاصطناعي...' };
   renderEssays();
   try {
-    const payload = {
-      prompt: `You are grading a railway engineering final exam essay worth 7.5 marks.
-Question: ${item.q}
-Model Answer: ${item.model}
-Rubric: ${item.rubric}
-Student text: ${ans || '(see attached handwritten photo)'}
+    const prompt = [
+      'أنت أستاذ هندسة سكك حديدية تصحّح سؤالاً مقالياً في امتحان فاينل قيمته 7.5 درجة.',
+      'تسامح مع الأخطاء الإملائية البسيطة طالما المعنى الهندسي صحيح.',
+      'Question: ' + item.q,
+      'Model Answer: ' + item.model,
+      'Rubric: ' + item.rubric,
+      'Student text: ' + (ans || '(راجع الصورة المرفقة للحل بخط اليد)'),
+      'أول سطر لازم يكون بالظبط كده بدون أي كلام قبله: SCORE: X / 7.5',
+      'حيث X رقم من 0 إلى 7.5 (ممكن أنصاف زي 5.5 أو 6).',
+      'بعد كده اكتب بالعربي المصري البسيط إيه الصح في إجابته وإيه اللي ناقص، بدون أي نجوم أو هاشتاج.'
+    ].join('\n\n');
 
-FIRST line MUST be strictly: SCORE: X / 7.5
-where X is a fair numeric score between 0 and 7.5 (can use halves like 5.5 or 6).
-Then on the next lines, reply in friendly, concise Egyptian Arabic explaining what is correct and what is missing.`,
-    };
-    if (photo) payload.image = { mimeType: photo.mimeType, data: photo.data };
     const res = await fetch(AI_PROXY, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        question: prompt,
+        context: 'Subject: Types & Testing of Assembly Elements | Final Mock Exam Essay',
+        history: [],
+        image: photo ? { mimeType: photo.mimeType, data: photo.data } : undefined,
+      }),
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const raw = String(data.reply || data.text || data.answer || '').trim();
-    if (!raw) throw new Error('Empty response');
+    const raw = String(data.answer || data.text || data.reply || '').trim();
+    if (!raw) throw new Error('Empty AI reply');
     const score = parseAiScore(raw);
     const cleanedText = raw.replace(/^SCORE\s*[:=][^\n]*\n?/i, '').trim() || raw;
     essayAI[id] = { status: 'ok', score: (score !== null ? score : 0), text: cleanedText };
@@ -850,6 +896,88 @@ Then on the next lines, reply in friendly, concise Egyptian Arabic explaining wh
   renderEssays();
 }
 
+function offlinePinStatus(val, pin) {
+  const nv = norm(val);
+  if (!nv) return { status: 'bad', msg: 'فاضي' };
+  const cands = [pin.label, pin.ar, ...(pin.aliases || [])].map(norm).filter(Boolean);
+  if (cands.some(c => nv === c || (c.length >= 3 && (nv.includes(c) || c.includes(nv))))) {
+    return { status: 'ok', msg: 'صح ✓' };
+  }
+  // Fuzzy Levenshtein tolerance for typos (1-2 chars depending on length)
+  const bestDist = Math.min(...cands.map(c => lev(nv, c)));
+  const maxLen = Math.max(nv.length, 3);
+  if (bestDist <= (maxLen <= 5 ? 1 : 2)) {
+    return { status: 'ok', msg: 'صح (تسامح إملائي) ✓' };
+  }
+  if (bestDist <= Math.ceil(maxLen * 0.4)) {
+    return { status: 'near', msg: 'قريب جداً من الصح (نصف درجة)' };
+  }
+  return { status: 'bad', msg: 'غلط' };
+}
+
+async function gradeActiveDiagramWithAI() {
+  const d = DIAGRAMS[activeDiagIdx];
+  const anyFilled = d.pins.some(p => (diagVals[d.id + '_' + p.num] || '').trim().length > 0);
+  if (!anyFilled) {
+    const items = {};
+    d.pins.forEach(p => { items[p.num] = { status: 'bad', msg: 'فاضي' }; });
+    diagAI = { status: 'ok', items, note: '' };
+    renderDiag();
+    return;
+  }
+  diagAI = { status: 'loading', items: {}, note: 'جاري تصحيح الرسمة بالـ AI مع التسامح في الأخطاء الإملائية...' };
+  renderDiag();
+  try {
+    const itemsPrompt = d.pins.map(p => {
+      const val = (diagVals[d.id + '_' + p.num] || '').trim();
+      return `#${p.num}: Student="${val || '(empty)'}" | Correct="${p.label}" (${p.ar})`;
+    }).join('\n');
+
+    const prompt = [
+      'أنت أستاذ هندسة سكك حديدية تصحّح سؤال تسمية أجزاء الرسمة (Identify the Drawing).',
+      'تسامح جداً مع الأخطاء الإملائية البسيطة (حرف ناقص أو زايد، ه/ة، ي/ى، أ/ا، عربي أو إنجليزي أو فرانكو) — لو المعنى نفسه صحيح احسبه "ok"!',
+      'استخدم "near" فقط لو الإجابة قريبة جداً أو ناقصة جزء بسيط، و"bad" لو غلط تماماً أو فاضية.',
+      'أرجع JSON فقط بهذا الشكل بدون أي كلام إضافي أو markdown:',
+      '{"results":[{"num":1,"status":"ok|near|bad","msg":"ملاحظة قصيرة جداً بالعربي"}]}',
+      'القائمة:',
+      itemsPrompt
+    ].join('\n');
+
+    const res = await fetch(AI_PROXY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: prompt,
+        context: 'Diagram: ' + d.title,
+        history: [],
+      }),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const raw = String(data.answer || data.text || data.reply || '').trim();
+    const mJson = raw.match(/\{[\s\S]*\}/);
+    if (!mJson) throw new Error('No JSON');
+    const parsed = JSON.parse(mJson[0]);
+    if (!Array.isArray(parsed.results)) throw new Error('Invalid results');
+
+    const items = {};
+    d.pins.forEach((p, idx) => {
+      const found = parsed.results.find(r => Number(r.num) === p.num) || parsed.results[idx];
+      if (found && ['ok', 'near', 'bad'].includes(found.status)) {
+        items[p.num] = { status: found.status, msg: String(found.msg || '') };
+      } else {
+        items[p.num] = offlinePinStatus(diagVals[d.id + '_' + p.num], p);
+      }
+    });
+    diagAI = { status: 'ok', items, note: 'تم التصحيح بالـ AI (مع التسامح الإملائي) ✓' };
+  } catch (err) {
+    const items = {};
+    d.pins.forEach(p => { items[p.num] = offlinePinStatus(diagVals[d.id + '_' + p.num], p); });
+    diagAI = { status: 'offline', items, note: 'تم التصحيح التلقائي الذكي (مع التسامح في الأخطاء الإملائية)' };
+  }
+  renderDiag();
+}
+
 function renderDiag() {
   const d = DIAGRAMS[activeDiagIdx];
   const ds = getAllDiagStats();
@@ -861,13 +989,18 @@ function renderDiag() {
 
   const statusPill = document.getElementById('diag-status-pill');
   if (statusPill) {
-    statusPill.textContent = graded
-      ? `درجة الرسمة: ${ds.totalCorrect} / ${ds.totalPins} جزء (${ds.pts} / 5)`
-      : `مكتمل: ${ds.totalFilled} / ${ds.totalPins} جزء • تدريب (${seenCount}/${DIAGRAMS.length})`;
+    if (graded && diagAI && diagAI.status === 'loading') {
+      statusPill.textContent = 'جاري تصحيح الرسمة بالـ AI...';
+    } else if (graded) {
+      statusPill.textContent = `درجة الرسمة: ${ds.weighted} / ${ds.totalPins} جزء (${ds.pts} / 5)`;
+    } else {
+      statusPill.textContent = `مكتمل: ${ds.totalFilled} / ${ds.totalPins} جزء • تدريب (${seenCount}/${DIAGRAMS.length})`;
+    }
   }
 
+  const aiNote = (graded && diagAI && diagAI.note) ? ` • ${diagAI.note}` : '';
   document.getElementById('diag-hint').textContent = graded
-    ? (d.title + ' — ' + d.hint)
+    ? (d.title + ' — ' + d.hint + aiNote)
     : (`رسمة الامتحان (${d.pins.length} أجزاء) • ` + d.hint);
 
   document.getElementById('diag-stage').innerHTML = `<img src="${d.img}" alt="Exam diagram" />` +
@@ -876,13 +1009,14 @@ function renderDiag() {
   document.getElementById('diag-inputs').innerHTML = d.pins.map(p => {
     const key = d.id + '_' + p.num;
     const val = diagVals[key] || '';
-    const ok = graded && matchPin(val, p);
-    const cls = graded ? (ok ? 'diag-field ok' : 'diag-field bad') : 'diag-field';
+    const ev = graded ? getPinEval(d, p) : null;
+    const cls = graded ? (`diag-field ${ev.status}`) : 'diag-field';
     return `<div class="${cls}">
       <span class="pnum">${p.num}</span>
       <div style="flex:1;min-width:0;">
         <input type="text" data-dkey="${key}" value="${val.replace(/"/g, '&quot;')}" dir="auto" ${graded ? 'disabled' : ''} placeholder="اكتب اسم الجزء..." />
-        ${graded && !ok ? `<span class="diag-ans-hint">الصح: ${p.label} — ${p.ar}</span>` : ''}
+        ${graded && ev.msg ? `<span class="diag-ai-msg ${ev.status}">${ev.msg}</span>` : ''}
+        ${graded && ev.status !== 'ok' ? `<span class="diag-ans-hint">الصح: ${p.label} — ${p.ar}</span>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -925,9 +1059,10 @@ function refreshScorePanel() {
 
   document.getElementById('sc-mcq').textContent = mcqPts + ' / 15';
   document.getElementById('sc-tf').textContent = tfPts + ' / 10';
-  document.getElementById('sc-diag').textContent = dPts + ' / 5 (' + ds.totalCorrect + '/' + ds.totalPins + ')';
+  document.getElementById('sc-diag').textContent = (diagAI && diagAI.status === 'loading') ? 'جاري التصحيح...' : (dPts + ' / 5 (' + ds.weighted + '/' + ds.totalPins + ')');
 
-  if (essayPending) {
+  const diagPending = Boolean(diagAI && diagAI.status === 'loading');
+  if (essayPending || diagPending) {
     document.getElementById('sc-essay').textContent = 'جاري التصحيح...';
     document.getElementById('sc-total').textContent = (Math.round((mcqPts + tfPts + dPts) * 100) / 100) + ' / 30 (+مقالي)';
     document.getElementById('score-msg').textContent = 'تم تصحيح الـ MCQ وصح/غلط والرسمة — جاري تصحيح السؤالين المقالي بالـ AI الآن...';
@@ -961,7 +1096,7 @@ document.getElementById('btn-swap-diag').addEventListener('click', () => {
 document.getElementById('btn-shuffle-exam').addEventListener('click', () => {
   mcqs = shuffle(MCQS_SRC); tfs = shuffle(TFS_SRC); essayPair = shuffle(ESSAYS_SRC).slice(0, 2);
   activeDiagIdx = pickNextDiagIdx(activeDiagIdx);
-  mcqAns = {}; tfAns = {}; diagVals = {}; essayTxt = {}; essayPhoto = {}; essayAI = {};
+  mcqAns = {}; tfAns = {}; diagVals = {}; essayTxt = {}; essayPhoto = {}; essayAI = {}; diagAI = null;
   graded = false; gradingInProgress = false; filterWrongOnly = false;
   secsLeft = 120 * 60; timerRunning = true;
   document.getElementById('btn-submit-exam').disabled = false;
@@ -986,7 +1121,7 @@ document.getElementById('btn-submit-exam').addEventListener('click', async () =>
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   // Grade both essays in parallel with AI
-  await Promise.allSettled(essayPair.map(e => gradeSingleEssay(e)));
+  await Promise.allSettled([gradeActiveDiagramWithAI(), ...essayPair.map(e => gradeSingleEssay(e))]);
   gradingInProgress = false;
   refreshScorePanel(); updateProgress();
 });
@@ -998,7 +1133,7 @@ document.getElementById('btn-review-wrong').addEventListener('click', () => {
 });
 
 document.getElementById('btn-reset-all').addEventListener('click', () => {
-  mcqAns = {}; tfAns = {}; diagVals = {}; essayTxt = {}; essayPhoto = {}; essayAI = {};
+  mcqAns = {}; tfAns = {}; diagVals = {}; essayTxt = {}; essayPhoto = {}; essayAI = {}; diagAI = null;
   activeDiagIdx = pickNextDiagIdx(activeDiagIdx);
   graded = false; gradingInProgress = false; filterWrongOnly = false;
   secsLeft = 120 * 60; timerRunning = true;
