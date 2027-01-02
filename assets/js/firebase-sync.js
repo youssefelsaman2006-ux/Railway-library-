@@ -58,6 +58,22 @@ const SYNC_KEYS = [
 ];
 
 const LAST_TS_KEY = 'rsl_last_local_change';
+const SYNC_OWNER_KEY = 'rsl_sync_owner_uid_v1';
+const USER_DATA_KEYS = SYNC_KEYS.filter((k) => k !== 'rsl_theme_v1' && k !== 'rsl_branch_v1');
+
+function clearLocalSyncBag() {
+  isApplyingRemote = true;
+  try {
+    for (const k of USER_DATA_KEYS) {
+      try { localStorage.removeItem(k); } catch {}
+    }
+    try { localStorage.removeItem(SYNC_OWNER_KEY); } catch {}
+    try { localStorage.removeItem(LAST_TS_KEY); } catch {}
+  } finally {
+    isApplyingRemote = false;
+  }
+  lastPushedHash = '';
+}
 const MAX_CHATS = 30;
 const MAX_SYNC_MSG_LEN = 24;
 
@@ -106,6 +122,8 @@ function mergeObjectsDeep(a, b) {
     if (vb === undefined || vb === null) continue;
     if (va && vb && typeof va === 'object' && typeof vb === 'object' && !Array.isArray(va) && !Array.isArray(vb)) {
       out[k] = mergeObjectsDeep(va, vb);
+    } else if (typeof va === 'boolean' && typeof vb === 'boolean') {
+      out[k] = va || vb;
     } else {
       out[k] = vb;
     }
@@ -458,6 +476,15 @@ function attachRealtimeListener(user) {
     unsubSnapshot = null;
   }
   if (!db || !user) return;
+  // P0: Prevent previous user's cached local data from ever merging into a new account
+  try {
+    const prevOwner = localStorage.getItem(SYNC_OWNER_KEY);
+    if (prevOwner && prevOwner !== user.uid) {
+      clearLocalSyncBag();
+      notifyUiUpdated(USER_DATA_KEYS);
+    }
+    localStorage.setItem(SYNC_OWNER_KEY, user.uid);
+  } catch {}
   const ref = doc(db, 'users', user.uid);
   unsubSnapshot = onSnapshot(ref, (snap) => {
     if (!snap.exists()) {
@@ -858,10 +885,15 @@ function renderAuthModal() {
     });
     const doSignOutAndOpenLogin = async (reopen) => {
       try {
+        if (currentUser) {
+          try { await pushNow(currentUser); } catch {}
+        }
         if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
         await signOut(auth);
+        clearLocalSyncBag();
         currentUser = null;
         updateAuthButton(null);
+        notifyUiUpdated(USER_DATA_KEYS);
         if (reopen) {
           authModalMode = 'login';
           renderAuthModal();

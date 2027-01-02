@@ -1,12 +1,13 @@
 /* Railway Study Library — Offline Service Worker (GitHub Pages compatible)
  * Strictly caches ONLY the app shell + files explicitly fetched/cached by the student.
  */
-const SHELL_CACHE = 'rsl-shell-v87';
-const FILES_CACHE = 'rsl-files-v87';
+const SHELL_CACHE = 'rsl-shell-v88';
+const FILES_CACHE = 'rsl-files-v88';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './mock-exam-at.html',
   './manifest.json',
   './apple-touch-icon.png',
   './favicon-32.png',
@@ -52,7 +53,17 @@ const SHELL_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {})).then(() => self.skipWaiting())
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      const results = await Promise.allSettled(
+        SHELL_ASSETS.map((asset) => cache.add(asset))
+      );
+      const failed = results
+        .map((r, i) => (r.status === 'rejected' ? SHELL_ASSETS[i] : null))
+        .filter(Boolean);
+      if (failed.length) {
+        console.warn('[SW] Some shell assets failed to cache:', failed);
+      }
+    }).then(() => self.skipWaiting())
   );
 });
 
