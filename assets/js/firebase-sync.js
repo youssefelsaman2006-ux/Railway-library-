@@ -381,7 +381,6 @@ function updateAuthFab(user) {
 
 function updateAuthButton(user, statusText) {
   updateAuthFab(user);
-  updateAuthFab(null);
   const btn = document.getElementById('rsl-auth-btn');
   if (!btn) return;
   if (statusText) {
